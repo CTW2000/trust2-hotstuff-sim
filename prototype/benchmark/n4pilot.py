@@ -12,7 +12,13 @@ baseline          leaders in turn, by sorted key (upstream)
 baseline-drawn    leaders drawn by a hash of the round
 trust2            Trust 2.0
 
-    mkdir -p results-n4 && (setsid nohup python3 n4pilot.py 1-3 > results-n4/run.log 2>&1 < /dev/null &)"""
+    mkdir -p results-n4 && (setsid nohup python3 n4pilot.py 1-3 > results-n4/run.log 2>&1 < /dev/null &)
+
+The other two groups with n = 4 (DESIGN.md 15.63, "the other two groups"): the three input rates of the
+throughput-latency curve at which neither build times out (r7_xt: 50,000, 100,000 and 200,000 tx/s) and the three
+database workloads (wl: YCSB A and B, SmallBank, every node executing its ledger), base network, the same three arms
+on the key sets of the blocks named (the blocks 1-9 have the slow order of the rotation, 10-12 the fast one):
+    (setsid nohup python3 n4pilot.py more 10 > results-n4/run-more-10.log 2>&1 < /dev/null &)"""
 import os
 import sys
 
@@ -38,7 +44,31 @@ def main(blocks, nodes=4, duration=30):
     print("n4pilot done", flush=True)
 
 
+def more(blocks, nodes=4, duration=30):
+    """The rates of r7_xt without timeouts and the workloads of wl, with the keys of the blocks."""
+    from execstat import stats as exec_stats
+    for block in blocks:
+        keys = os.path.abspath(f"{OUT}/keys/n{nodes}-block-{block}")
+        assert os.path.isdir(keys), f"no keys of block {block}"
+        shift = (block - 1) % len(ARMS)
+        arms = ARMS[shift:] + ARMS[:shift]
+        for rate in (50_000, 100_000, 200_000):
+            for tag, arm in arms:
+                config = dict(rep=block, keys_dir=keys, nodes=nodes, net="base", rate=rate, epoch_length=25, **arm)
+                if p5.run("n4xt", config, duration) is None:
+                    print(f"FAILED {tag} rate {rate} block {block}", flush=True)
+        for workload in ("ycsb-a", "ycsb-b", "smallbank"):
+            for tag, arm in arms:
+                config = dict(rep=block, keys_dir=keys, nodes=nodes, net="base", epoch_length=25, workload=workload,
+                              **arm)
+                if p5.run("n4wl", config, duration, extra=exec_stats) is None:
+                    print(f"FAILED {tag} {workload} block {block}", flush=True)
+    print("n4pilot more done", flush=True)
+
+
 def blocks_of(arg):
+    if "," in arg:
+        return [int(x) for x in arg.split(",")]
     if "-" in arg:
         first, last = arg.split("-")
         return range(int(first), int(last) + 1)
@@ -46,4 +76,7 @@ def blocks_of(arg):
 
 
 if __name__ == "__main__":      # the pool of the log parser starts a fork server that imports this file again
-    main(blocks_of(sys.argv[1]) if len(sys.argv) > 1 else [1], nodes=int(sys.argv[2]) if len(sys.argv) > 2 else 4)
+    if len(sys.argv) > 2 and sys.argv[1] == "more":
+        more(blocks_of(sys.argv[2]))
+    else:
+        main(blocks_of(sys.argv[1]) if len(sys.argv) > 1 else [1], nodes=int(sys.argv[2]) if len(sys.argv) > 2 else 4)
