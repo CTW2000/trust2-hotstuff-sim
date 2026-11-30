@@ -1,7 +1,11 @@
-"""Timeline around every AT accusation of a run: who proposed, who timed out, who was in which epoch."""
-import glob, json, re, sys, tarfile, tempfile, shutil
+"""Timeline around every AT accusation of a run: who proposed, who timed out, who was in which epoch.
+
+The runs of another batch: ACC_OUT=results-pilot60 ACC_LOGS=pilot_logs python3 probe59/acctrace.py <tag> ..."""
+import glob, json, os, re, sys, tarfile, tempfile, shutil
 from collections import defaultdict
 from datetime import datetime
+
+OUT, LOGS = os.environ.get("ACC_OUT", "results-trial"), os.environ.get("ACC_LOGS", "trial_logs")
 
 def ts(line):
     return datetime.fromisoformat(line[1:24]).timestamp()
@@ -65,4 +69,4 @@ def trace(path, facts, span=4):
 
 if __name__ == "__main__":
     for tag in sys.argv[1:]:
-        trace(f"results-trial/trial_logs/{tag}.tgz", f"results-trial/facts/{tag}.json")
+        trace(f"{OUT}/{LOGS}/{tag}.tgz", f"{OUT}/facts/{tag}.json")

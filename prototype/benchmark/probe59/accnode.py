@@ -1,10 +1,12 @@
-"""For an accused node: when its ledger moved around the accused round (holes), and its epoch entries."""
-import re, sys, tarfile, tempfile, shutil, glob
+"""For an accused node: when its ledger moved around the accused round (holes), and its epoch entries.
+
+The runs of another batch: ACC_OUT=results-pilot60 ACC_LOGS=pilot_logs python3 probe59/accnode.py <tag> <node> <round>"""
+import os, re, sys, tarfile, tempfile, shutil, glob
 from datetime import datetime
 def ts(line): return datetime.fromisoformat(line[1:24]).timestamp()
 tag, node, R = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
 d = tempfile.mkdtemp()
-with tarfile.open(f"results-trial/trial_logs/{tag}.tgz") as tar:
+with tarfile.open(f"{os.environ.get('ACC_OUT', 'results-trial')}/{os.environ.get('ACC_LOGS', 'trial_logs')}/{tag}.tgz") as tar:
     tar.extractall(d)
 base = min(ts(l) for log in glob.glob(d + "/logs/node-*.log") for l in open(log) if "] Proposed B" in l)
 led, events = [], []

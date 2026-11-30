@@ -1,0 +1,77 @@
+
+=== late-holder-both-b4.tgz: accusation of round 1068, against node 11 (Tc1ZacaYKOBn7Vcz); last terminal block before it: (43, 1051) (epoch entered, terminal round); next: (44, 1076)
+  round 1064: proposed by [node 17 at 156.963 (epoch 43)]; 10 nodes time out 157.963-158.031
+  round 1065: proposed by [node 11 at 157.092 (epoch 43)]; 51 nodes time out 158.093-159.171
+  round 1066: proposed by [node 29 at 159.124 (epoch 43)]; 1 nodes time out 160.169-160.169
+  round 1067: proposed by [node 1 at 159.257 (epoch 43)]; 29 nodes time out 160.258-160.325
+  round 1068: proposed by [node 11 at 162.105 (epoch 43)]; 32 nodes time out 160.389-161.393  <-- accused round
+  round 1069: proposed by [node 30 at 161.452 (epoch 43)]; 31 nodes time out 162.428-162.453
+  round 1070: proposed by [node 6 at 162.497 (epoch 43)]; no timeout
+  round 1071: proposed by [node 14 at 162.613 (epoch 43)]; no timeout
+  round 1072: proposed by [node 5 at 162.778 (epoch 43)]; no timeout
+  epoch 43 (terminal B1051): entered by 31 nodes from 155.675 (node 16) to 155.803; at rounds [1053]; the accused entered at 155.803
+  epoch 44 (terminal B1076): entered by 31 nodes from 163.703 (node 30) to 163.936; at rounds [1078]; the accused entered at 163.768
+    warn 159.105 node 5: Received more than one vote from Tc1ZacaYKOBn7Vcz
+    warn 159.106 node 8: Received more than one vote from Tc1ZacaYKOBn7Vcz
+    warn 159.106 node 20: Received more than one vote from Tc1ZacaYKOBn7Vcz
+    warn 159.108 node 2: Received more than one vote from Tc1ZacaYKOBn7Vcz
+    warn 159.108 node 14: Received more than one vote from Tc1ZacaYKOBn7Vcz
+    warn 159.108 node 26: Received more than one vote from Tc1ZacaYKOBn7Vcz
+    warn 159.109 node 23: Received more than one vote from Tc1ZacaYKOBn7Vcz
+    warn 159.118 node 14: Received more than one vote from 1oRJmJwudfoUasCa
+    warn 159.119 node 5: Received more than one vote from sTQsaYVChCVY8I9M
+    warn 159.120 node 2: Received more than one vote from sTQsaYVChCVY8I9M
+    warn 159.120 node 11: Received more than one vote from 1oRJmJwudfoUasCa
+    warn 159.120 node 11: Received more than one vote from sTQsaYVChCVY8I9M
+  the accusation reached the ledger of node 0 at 162.840
+  the accused node proposed in rounds near: [1065, 1068, 1079, 1080]
+
+=== late-holder-b6.tgz: accusation of round 78, against node 11 (pbnQHcQiNPxAj9Zm); last terminal block before it: (4, 75) (epoch entered, terminal round); next: (5, 100)
+  round 74: proposed by [node 18 at 9.316 (epoch 3)]; 2 nodes time out 10.381-11.397
+  round 75: proposed by [node 14 at 9.425 (epoch 3)]; no timeout
+  round 76: proposed by [node 7 at 9.552 (epoch 3)]; 2 nodes time out 10.598-10.619
+  round 77: proposed by [node 16 at 9.678 (epoch 4)]; 28 nodes time out 10.679-10.745
+  round 78: proposed by [node 11 at 12.020 (epoch 4)]; 30 nodes time out 11.807-11.839  <-- accused round
+  round 79: proposed by [node 29 at 11.893 (epoch 4)]; no timeout
+  round 80: proposed by [node 2 at 12.157 (epoch 4)]; no timeout
+  round 81: proposed by [node 5 at 12.330 (epoch 4)]; 6 nodes time out 13.341-13.392
+  round 82: proposed by [node 13 at 12.456 (epoch 4)]; 25 nodes time out 13.456-13.523
+  epoch 4 (terminal B75): entered by 31 nodes from 9.678 (node 16) to 12.008; at rounds [77]; the accused entered at 12.008
+  epoch 5 (terminal B100): entered by 31 nodes from 16.207 (node 5) to 16.667; at rounds [102]; the accused entered at 16.222
+    warn 9.752 node 11: No weight table for epoch 4
+    warn 9.844 node 11: No weight table for epoch 4
+    warn 10.686 node 11: No weight table for epoch 4
+    warn 10.737 node 11: No weight table for epoch 4
+    warn 10.754 node 11: No weight table for epoch 4
+    warn 10.755 node 11: No weight table for epoch 4
+    warn 10.755 node 11: No weight table for epoch 4
+    warn 10.766 node 11: No weight table for epoch 4
+    warn 10.770 node 11: No weight table for epoch 4
+    warn 10.771 node 11: No weight table for epoch 4
+    warn 10.776 node 11: No weight table for epoch 4
+    warn 10.784 node 11: No weight table for epoch 4
+  the accusation reached the ledger of node 0 at 12.391
+  the accused node proposed in rounds near: [78, 103]
+== late-holder-both-b4 node 11, accused round 1068
+  ledger pause: B1063 at 157.092, then B1064 at 159.434 (pause 2.34 s)
+  ledger pause: B1066 at 159.435, then B1067 at 162.790 (pause 3.36 s)
+  152.354 Entered epoch 42 at round 1028 (terminal block B1026)
+  155.803 Entered epoch 43 at round 1053 (terminal block B1051)
+  157.092 Proposed B1065 at epoch 43
+  160.389 Timeout reached for round 1068
+  161.393 Timeout reached for round 1068
+  162.105 Proposed B1068 at epoch 43
+  163.768 Entered epoch 44 at round 1078 (terminal block B1076)
+  163.813 Proposed B1079 at epoch 44
+  163.947 Proposed B1080 at epoch 44
+  167.046 Entered epoch 45 at round 1103 (terminal block B1101)
+== late-holder-b6 node 11, accused round 78
+  ledger pause: B43 at 5.722, then B44 at 10.937 (pause 5.22 s)
+  ledger pause: B72 at 10.955, then B73 at 12.008 (pause 1.05 s)
+  ledger pause: B80 at 12.500, then B81 at 13.995 (pause 1.49 s)
+  ledger pause: B135 at 20.608, then B136 at 22.117 (pause 1.51 s)
+  6.814 Entered epoch 3 at round 52 (terminal block B50)
+  12.008 Entered epoch 4 at round 77 (terminal block B75)
+  12.020 Proposed B78 at epoch 4
+  16.222 Entered epoch 5 at round 102 (terminal block B100)
+  16.336 Proposed B103 at epoch 5
