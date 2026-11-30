@@ -20,6 +20,9 @@ late-holder-both       Trust 2.0 with both
 
 Every run keeps its logs (results-pilot60/pilot_logs/) for latesrc.py and probe59/. One block first:
     mkdir -p results-pilot60 && (setsid nohup python3 pilot60.py 1 > results-pilot60/run-1.log 2>&1 < /dev/null &)
+The repetitions (DESIGN.md 15.60, fixed there before the runs): blocks 2-9 with four arms, the baseline and Trust 2.0,
+each without the changes and with both; within a block the order of the four rotates with the block number:
+    (setsid nohup python3 pilot60.py 2-9 four > results-pilot60/run-rep.log 2>&1 < /dev/null &)
 A run whose facts file exists is skipped; while results-pilot60/pause exists the batch waits before its next run."""
 import json
 import os
@@ -39,15 +42,17 @@ DURATION = 180
 RETRY = 1000
 BASE = dict(nodes=31, net="base", scenario="late", epoch_length=25, late_p=0.1)
 HOLDER = dict(build="trust2", proof_holder_leads=True)
+FOUR = ("late-baseline", "late-baseline-both", "late-holder", "late-holder-both")
 
 
-def cells(block):
+def cells(block, only=None):
     arms = [("late-baseline", dict(build="baseline")),
             ("late-holder", dict(HOLDER)),
             ("late-holder-cache", dict(HOLDER, verified_cache=True)),
             ("late-holder-retry", dict(HOLDER, sync_retry_delay=RETRY)),
             ("late-holder-both", dict(HOLDER, verified_cache=True, sync_retry_delay=RETRY)),
             ("late-baseline-both", dict(build="baseline", verified_cache=True, sync_retry_delay=RETRY))]
+    arms = [(tag, arm) for tag, arm in arms if not only or tag in only]
     shift = (block - 1) % len(arms)
     return arms[shift:] + arms[:shift]
 
@@ -73,9 +78,7 @@ def main(blocks, duration=DURATION, only=None):
         shared = f"results-trial/keys/block-{block}"
         if not os.path.isdir(keys) and os.path.isdir(shared):
             shutil.copytree(shared, keys)
-        for tag, arm in cells(block):
-            if only and tag not in only:
-                continue
+        for tag, arm in cells(block, only):
             path = f"{OUT}/facts/{tag}-b{block}.json"
             if os.path.exists(path):
                 continue
@@ -103,4 +106,4 @@ if __name__ == "__main__":      # the pool of the log parser starts a fork serve
         shutil.rmtree(OUT, ignore_errors=True)
         main(blocks=(1,), duration=40, only=("late-holder-both", "late-baseline-both"))
     else:
-        main(blocks_of(sys.argv[1]) if len(sys.argv) > 1 else [1])
+        main(blocks_of(sys.argv[1]) if len(sys.argv) > 1 else [1], only=FOUR if "four" in sys.argv[2:] else None)
