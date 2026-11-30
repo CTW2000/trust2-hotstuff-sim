@@ -97,10 +97,15 @@ fn tables(roster: &Committee, config: EpochConfig, culprit: PublicKey) -> Vec<Co
 }
 
 /// The first epoch number that gives the schedule the script needs (the leader of a round is drawn from the epoch
-/// number and the round): Z leads round 22 by the second table and rounds 23 to 25 by the third; neither AH nor
-/// R2 leads round 26, so their votes of round 25 go over the network; AS and AH do not lead rounds 23 and 24 of
-/// the second epoch, where they sit and time out; and one of AH, R1, R2 leads a round from 4 to 9, so the double
-/// vote gets into a block of the first epoch.
+/// number and the round). A block is from the leader that the table of its QC's epoch gives its round (DESIGN.md
+/// §15.62): Z leads rounds 22 and 24 by the second table, for N1 and N', the two blocks of the third epoch on C,
+/// and rounds 23 and 25 by the third, for N2 and N''. Neither AH nor R2 leads round 26, so their votes of round 25
+/// go over the network; AS and AH do not lead round 23 of the second epoch, where they sit and time out (round 24
+/// is Z's); and one of AH, R1, R2 leads a round from 4 to 9, so the double vote gets into a block of the first
+/// epoch. Z also leads round 21 by the second table, so the QC of the terminal block is the script's, with every
+/// vote: in the arm without H5 a node that gathers it stops at the first quorum of the second table, which need not
+/// be one of the third, and the verifier of the evidence package holds every certificate past the end of an epoch
+/// to H5.
 fn first_epoch(weights: [Stake; 5], config: EpochConfig) -> EpochNumber {
     let names: Vec<PublicKey> = keypairs().into_iter().map(|(name, _)| name).collect();
     let base = tables(&roster(weights, 1, 0), config, names[AS]);
@@ -108,11 +113,15 @@ fn first_epoch(weights: [Stake; 5], config: EpochConfig) -> EpochNumber {
         .find(|first| {
             let w: Vec<Committee> = (0..3).map(|k| Committee { epoch: first + k as u128, ..base[k].clone() }).collect();
             let leads = |table: usize, round: Round, who: usize| leader(&w[table], round) == names[who];
-            leads(1, 22, Z)
-                && (23..=25).all(|round| leads(2, round, Z))
+            leads(1, 21, Z)
+                && leads(1, 22, Z)
+                && leads(1, 24, Z)
+                && leads(2, 23, Z)
+                && leads(2, 25, Z)
                 && !leads(2, 26, AH)
                 && !leads(2, 26, R2)
-                && (23..=24).all(|round| !leads(1, round, AS) && !leads(1, round, AH))
+                && !leads(1, 23, AS)
+                && !leads(1, 23, AH)
                 && (4..=9).any(|round| [AH, R1, R2].iter().any(|who| leads(0, round, *who)))
         })
         .expect("no epoch number gives the schedule")
@@ -380,10 +389,12 @@ impl World {
         timeout
     }
 
-    /// A block of Z for a round it leads, on `qc` and `tc`, naming the tables of the schedule.
+    /// A block of Z for a round it leads, on `qc` and `tc`, naming the tables of the schedule. The table of the
+    /// QC's epoch names the leader: the one before for a block of an epoch on a QC of the epoch before (§15.62).
     fn block_by(&self, who: usize, round: Round, qc: QC, tc: Option<TC>) -> Block {
-        assert!(self.leader_of(round) == self.names[who], "{} does not lead round {}", NAMES[who], round);
         let (k, start) = Self::epoch_at(round);
+        let by = if k > 0 && qc.epoch + 1 == self.first + k as EpochNumber { k - 1 } else { k };
+        assert!(leader(&self.tables[by], round) == self.names[who], "{} does not lead round {}", NAMES[who], round);
         let next_table = match round >= start + LENGTH {
             true => table_digest(&self.tables[k + 1]),
             false => Digest::default(),

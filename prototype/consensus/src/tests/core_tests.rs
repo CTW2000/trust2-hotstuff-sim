@@ -100,6 +100,7 @@ fn core_on_with(
         g2_window: 0,
         g2_no_reputation: false,
         aptos_failure_percent: 0,
+        no_proof_holder: faults.no_proof_holder,
     };
     Core::spawn(
         name,
@@ -863,6 +864,7 @@ fn node_in(committee: Committee, store: Store, faults: Faults, length: Round) ->
             g2_window: 0,
             g2_no_reputation: false,
             aptos_failure_percent: 0,
+            no_proof_holder: faults.no_proof_holder,
         },
         Inclusion::new(Duration::from_millis(500), false),
         faults,
@@ -1622,9 +1624,17 @@ fn qc_in(block: &Block) -> QC {
     QC { hash: block.digest(), round: block.round, epoch: block.epoch, votes }
 }
 
-/// Block `round` of `epoch` on `qc` (and `tc`), naming the fixture table of its epoch, by the right leader.
+/// Block `round` of `epoch` on `qc` (and `tc`), naming the fixture table of its epoch, by the right leader: the one
+/// the table of the QC's epoch gives the round (DESIGN.md §15.62), so the first block of an epoch, whose QC is of the
+/// epoch before, is from the leader of the old table.
 fn block_in(qc: QC, tc: Option<TC>, round: Round, epoch: EpochNumber) -> Block {
-    let (author, secret) = leader_in(epoch, round);
+    let by = if qc.epoch + 1 == epoch { qc.epoch } else { epoch };
+    block_by_the_leader_of(by, qc, tc, round, epoch)
+}
+
+/// Block `round` of `epoch` on `qc` (and `tc`) by the leader that the table of epoch `by` gives the round.
+fn block_by_the_leader_of(by: EpochNumber, qc: QC, tc: Option<TC>, round: Round, epoch: EpochNumber) -> Block {
+    let (author, secret) = leader_in(by, round);
     let mut block = Block::new_from_key_with_tc(qc, tc, author, round, Vec::new(), &secret);
     block.epoch = epoch;
     block.table = table_at(epoch);
@@ -1660,6 +1670,85 @@ fn handover_chain() -> Vec<Block> {
     let b13 = block_in(qc_in(&b12), None, 13, EPOCH + 1);
     let b14 = block_in(qc_in(&b13), None, 14, EPOCH + 1);
     vec![b9, b10, b11, b12, b13, b14]
+}
+
+/// A round from 13 on that the tables of the two epochs of the handover fixtures give to different members, the
+/// first of them `who` if given.
+fn round_with_two_leaders(who: Option<PublicKey>) -> Round {
+    (13..200)
+        .find(|round| {
+            let (old, new) = (leader_in(EPOCH, *round).0, leader_in(EPOCH + 1, *round).0);
+            old != new && who.map_or(true, |who| old == who)
+        })
+        .expect("the two tables agree on every round")
+}
+
+#[tokio::test]
+async fn the_first_block_of_an_epoch_is_from_the_leader_of_the_old_table() {
+    // DESIGN.md §15.62: the rounds after B11, the commit proof of the terminal block B10, time out. The first block of
+    // the next epoch comes later, on the QC of B11 and a TC: its QC is of the old epoch, and the old table names its
+    // leader. The same block from the leader the new table gives the round is refused. With the comparison switch
+    // it is the other way round: the old table keeps only round 12.
+    let round = round_with_two_leaders(None);
+    for (no_proof_holder, tag) in [(false, "rule"), (true, "comparison")] {
+        let faults = Faults { no_proof_holder, ..Faults::default() };
+        let path = format!(".db_test_the_first_block_of_an_epoch_{}", tag);
+        let (mut node, mut rx_proposer) = node_with_epochs(store_at(&path), faults, 10);
+        tokio::spawn(async move { while rx_proposer.recv().await.is_some() {} });
+        let chain = handover_chain();
+        for block in &chain[..3] {
+            node.handle_proposal(block).await.unwrap();
+        }
+        let qc = qc_in(&chain[2]);
+        let tc = tc_in(round - 1, EPOCH + 1, &qc);
+        let from = |by| block_by_the_leader_of(by, qc.clone(), Some(tc.clone()), round, EPOCH + 1);
+        let (right, wrong) = if no_proof_holder { (EPOCH + 1, EPOCH) } else { (EPOCH, EPOCH + 1) };
+
+        let outcome = node.handle_proposal(&from(wrong)).await;
+        assert!(matches!(outcome, Err(ConsensusError::WrongLeader { .. })), "{}: {:?}", tag, outcome);
+        assert_eq!(node.last_voted_round, 11, "{}", tag);
+        node.handle_proposal(&from(right)).await.unwrap();
+        assert_eq!((node.epochs.epoch(), node.last_voted_round), (EPOCH + 1, round), "{}", tag);
+    }
+}
+
+#[tokio::test]
+async fn the_leader_of_the_old_table_proposes_until_a_block_of_the_new_epoch_is_certified() {
+    // DESIGN.md §15.62: the node holds B11, the commit proof of the terminal block, and a TC brings it to a round
+    // that the old table gives to it and the new table to another member. Its high QC is still of the old epoch,
+    // so no block of the new epoch is certified: it leads the round and proposes the first block of the new epoch.
+    // With the comparison switch it does not.
+    let (name, _) = leader_keys(1);
+    let round = round_with_two_leaders(Some(name));
+    for (no_proof_holder, tag) in [(false, "rule"), (true, "comparison")] {
+        let faults = Faults { no_proof_holder, ..Faults::default() };
+        let path = format!(".db_test_the_leader_of_the_old_table_proposes_{}", tag);
+        let (mut node, mut rx_proposer) = node_with_epochs(store_at(&path), faults, 10);
+        assert_eq!(node.name, name);
+        // What the node asks its proposer to make: (round, round of the QC, epoch).
+        let (tx_made, mut rx_made) = tokio::sync::mpsc::unbounded_channel();
+        tokio::spawn(async move {
+            while let Some(message) = rx_proposer.recv().await {
+                if let ProposerMessage::Make { round, qc, committee, .. } = message {
+                    let _ = tx_made.send((round, qc.round, committee.epoch));
+                }
+            }
+        });
+        let chain = handover_chain();
+        for block in &chain[..3] {
+            node.handle_proposal(block).await.unwrap();
+        }
+        let qc = qc_in(&chain[2]);
+        node.handle_tc(tc_in(round - 1, EPOCH + 1, &qc)).await.unwrap();
+        assert_eq!((node.epochs.epoch(), node.round), (EPOCH + 1, round), "{}", tag);
+
+        let mut made = Vec::new();
+        while let Ok(Some(proposal)) = timeout(Duration::from_millis(200), rx_made.recv()).await {
+            made.push(proposal);
+        }
+        let expected = if no_proof_holder { vec![] } else { vec![(round, 11, EPOCH + 1)] };
+        assert_eq!(made.into_iter().filter(|(r, ..)| *r == round).collect::<Vec<_>>(), expected, "{}", tag);
+    }
 }
 
 #[tokio::test]
@@ -1786,10 +1875,10 @@ async fn a_block_on_a_tc_of_the_old_epoch(tag: &str, faults: Faults) -> (Round, 
     }
     node.epochs.set_table(next.clone());
 
-    // Blocks that name the two tables of this run, each by the leader its table gives the round (round 12, the first
-    // of the next epoch, keeps the leader of the old table).
+    // Blocks that name the two tables of this run, each by the leader that the table of its QC's epoch gives the
+    // round: a block of the next epoch on a QC of the old one is from the leader of the old table (§15.62).
     let make = |qc: QC, tc: Option<TC>, round: Round, epoch: EpochNumber| {
-        let table = if epoch == EPOCH || round == 12 { &old } else { &next };
+        let table = if epoch == EPOCH || qc.epoch == EPOCH { &old } else { &next };
         let author = leader(table, round);
         let (_, secret) = keys().into_iter().find(|(key, _)| *key == author).unwrap();
         let mut block = Block::new_from_key_with_tc(qc, tc, author, round, Vec::new(), &secret);

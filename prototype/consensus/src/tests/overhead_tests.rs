@@ -144,6 +144,7 @@ fn overhead() {
             g2_window: 0,
             g2_no_reputation: false,
             aptos_failure_percent: 0,
+            no_proof_holder: false,
         };
         let mut epochs = Epochs::new(&committee, config);
         let mut changes = Vec::new();

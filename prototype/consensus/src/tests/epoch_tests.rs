@@ -18,6 +18,7 @@ fn config(length: Round) -> EpochConfig {
         g2_window: 0,
         g2_no_reputation: false,
         aptos_failure_percent: 0,
+        no_proof_holder: false,
     }
 }
 
@@ -313,6 +314,78 @@ fn first_round_of_an_epoch_keeps_the_previous_leader() {
     assert!((33..60).any(|u| leader(&old, u) != leader(&new, u)));
     // ... but the first round of the new epoch, 32, keeps the old leader.
     assert_eq!(leader(&new, 32), leader(&old, 32));
+}
+
+// Three epoch changes with every round of one member accused: it may lead in the table of the epoch before the
+// current one and not in the current one, so the two tables give different leaders.
+fn two_tables(config: EpochConfig) -> Epochs {
+    let mut epochs = Epochs::new(&committee(), config);
+    let silent = leader(epochs.current(), 1);
+    for k in 1..=3 {
+        let table = epochs.current().clone();
+        let accused: Vec<Round> = (10 * k - 9..=10 * k).filter(|u| leader(&table, *u) == silent).collect();
+        epochs.record(&accusing(table.epoch, 10 * k, &accused));
+        epochs.enter_next(&block(table.epoch, 10 * k));
+    }
+    epochs
+}
+
+// The first block of `epoch` on the chain: its QC is of the epoch before.
+fn first_block(epoch: EpochNumber, round: Round, qc_round: Round) -> Block {
+    let qc = QC { epoch: epoch - 1, round: qc_round, ..QC::default() };
+    Block { epoch, round, qc, ..Block::default() }
+}
+
+#[test]
+fn the_old_table_leads_up_to_the_first_block_of_an_epoch() {
+    // DESIGN.md §15.62: while no block of the new epoch is certified, the table of the epoch before names the
+    // leader. On the ledger that is every round up to the first block of the epoch on the chain, whose QC is of the
+    // epoch before; the new table leads from the round after it. Here the first block comes late (the rounds before
+    // it timed out), at a round the two tables give to different members.
+    let mut epochs = two_tables(config(10));
+    let new = epochs.epoch();
+    let old = new - 1;
+    let (old_table, new_table) = (epochs.tables[&old].clone(), epochs.tables[&new].clone());
+    let first = epochs.first_rounds[&new];
+    assert_eq!(first, 32, "until the first block is recorded: the first round of the epoch");
+    let late = (first + 1..first + 30).find(|u| leader(&old_table, *u) != leader(&new_table, *u)).unwrap();
+
+    epochs.record(&first_block(new, late, first - 1));
+    assert_eq!(epochs.first_rounds[&new], late + 1);
+    // A later block of the epoch, whose QC is of the epoch itself, does not move it.
+    epochs.record(&Block { qc: QC { epoch: new, round: late, ..QC::default() }, ..block(new, late + 1) });
+    assert_eq!(epochs.first_rounds[&new], late + 1);
+
+    let index = |name| epochs.members.binary_search_by_key(&name, |(n, _)| *n).ok();
+    let of = |round, accused_in| leader_index(&epochs.tables, &epochs.first_rounds, &epochs.members, round, accused_in);
+    for round in first..=late {
+        // Accused by members that had entered the new epoch, accused by members still in the old one, not accused.
+        for accused_in in [Some(new), Some(old), None] {
+            assert_eq!(of(round, accused_in), index(leader(&old_table, round)), "round {}", round);
+        }
+    }
+    assert_ne!(of(late, Some(new)), index(leader(&new_table, late)));
+    for round in late + 1..late + 10 {
+        assert_eq!(of(round, Some(new)), index(leader(&new_table, round)), "round {}", round);
+        assert_eq!(of(round, None), index(leader(&new_table, round)), "round {}", round);
+    }
+    // An accusation of such a round is logged and counted against the leader of the old table.
+    assert_eq!(epochs.accused(late, new), Some(leader(&old_table, late)));
+}
+
+#[test]
+fn comparison_switch_keeps_the_boundary_at_the_first_round() {
+    // Without the rule (EpochConfig::no_proof_holder, as before §15.62) the new table leads from the round after
+    // the first of its epoch wherever the first block is.
+    let mut epochs = two_tables(EpochConfig { no_proof_holder: true, ..config(10) });
+    let new = epochs.epoch();
+    let (old_table, new_table) = (epochs.tables[&(new - 1)].clone(), epochs.tables[&new].clone());
+    let first = epochs.first_rounds[&new];
+    let late = (first + 1..first + 30).find(|u| leader(&old_table, *u) != leader(&new_table, *u)).unwrap();
+    epochs.record(&first_block(new, late, first - 1));
+    assert_eq!(epochs.first_rounds[&new], first);
+    assert_eq!(epochs.accused(late, new), Some(leader(&new_table, late)));
+    assert_eq!(epochs.accused(late, new - 1), Some(leader(&old_table, late)));
 }
 
 fn with_otxs(round: Round, otxs: Vec<Otx>) -> Block {

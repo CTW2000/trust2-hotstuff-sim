@@ -207,5 +207,6 @@ pub(crate) fn epoch_config(parameters: &Parameters) -> EpochConfig {
         g2_window: parameters.g2_window,
         g2_no_reputation: parameters.g2_no_reputation,
         aptos_failure_percent: parameters.aptos_failure_percent,
+        no_proof_holder: parameters.no_proof_holder,
     }
 }

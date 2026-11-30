@@ -94,6 +94,10 @@ pub struct EpochConfig {
     pub g2_no_reputation: bool,
     /// LeaderRule::Aptos failure threshold in percent, 0 for aptos-core's (DESIGN.md §15.20).
     pub aptos_failure_percent: u64,
+    /// Comparison (DESIGN.md §15.58, §15.62), with the same switch of the node: the table of an epoch leads from
+    /// the round after the one that keeps the old leader (terminal + 3) wherever its first block is, not from the
+    /// round after that block.
+    pub no_proof_holder: bool,
 }
 
 pub struct Epochs {
@@ -119,7 +123,10 @@ pub struct Epochs {
     ledger: EpochNumber,
     ledger_start: Round,
     tables: BTreeMap<EpochNumber, Committee>,
-    /// First round of each kept epoch (a round's leader comes from the table of its epoch).
+    /// The round from which the table of each kept epoch names the leader on the ledger. The table of the epoch
+    /// before names it until a block of the new epoch is certified (DESIGN.md §15.62), so this is the round after
+    /// the first block of the epoch on the chain. Until that block is recorded it stands at the first round of the
+    /// epoch, terminal + 2, which itself keeps the old leader (`Committee::handover`).
     first_rounds: BTreeMap<EpochNumber, Round>,
     /// G2 inclusion attestations on the ledger (DESIGN.md §12.4): committed blocks of the rounds not yet
     /// processed, and for the rounds before them the highest nonce of each owner.
@@ -151,8 +158,10 @@ struct LedgerBlock {
     keys: HashSet<(PublicKey, u64)>,
 }
 
-/// The member that led `round`: by the table of the epoch its accusation was made in (`accused_in`), which is the
-/// table the accusers went by, or else by the table of the epoch the round falls in.
+/// The member that led `round`: by the table that names the leader of that round on the ledger (`first_rounds`),
+/// or by the table of the epoch its accusation was made in (`accused_in`) if that one is older. The accusers of
+/// an older epoch went by its table. Those of the new epoch went by the old table too while no block of the new
+/// epoch was certified (DESIGN.md §15.62), which on the ledger is every round up to the first block of the epoch.
 fn leader_index(
     tables: &BTreeMap<EpochNumber, Committee>,
     first_rounds: &BTreeMap<EpochNumber, Round>,
@@ -160,9 +169,11 @@ fn leader_index(
     round: Round,
     accused_in: Option<EpochNumber>,
 ) -> Option<usize> {
-    let epoch = accused_in.or_else(|| {
-        first_rounds.iter().rev().find(|(_, first)| **first <= round).map(|(e, _)| *e)
-    })?;
+    let on_ledger = first_rounds.iter().rev().find(|(_, first)| **first <= round).map(|(e, _)| *e);
+    let epoch = match (accused_in, on_ledger) {
+        (Some(accused_in), Some(on_ledger)) => accused_in.min(on_ledger),
+        (accused_in, on_ledger) => accused_in.or(on_ledger)?,
+    };
     let name = leader(tables.get(&epoch)?, round);
     members.binary_search_by_key(&name, |(n, _)| *n).ok()
 }
@@ -432,6 +443,15 @@ impl Epochs {
     /// comparison (DESIGN.md §15.12) read other facts: LeaderRule::Failed the rounds the block skips, LeaderRule::
     /// Aptos its proposer, failed proposers and voters; LeaderRule::None nothing.
     pub fn record(&mut self, block: &Block) {
+        // The first block of an epoch on the chain, the one whose QC is of the epoch before: the old table named
+        // the leader up to its round, the new one does from the next (DESIGN.md §15.62). A QC of round 0 is the
+        // empty one of a block built without a parent, never that of such a block.
+        let first_of_epoch = block.epoch != self.origin && block.qc.round > 0 && block.qc.epoch + 1 == block.epoch;
+        if !self.config.no_proof_holder && first_of_epoch {
+            if let Some(first) = self.first_rounds.get_mut(&block.epoch) {
+                *first = (*first).max(block.round + 1);
+            }
+        }
         match self.config.leader_rule {
             LeaderRule::Trust2 => self.record_accusations(block),
             LeaderRule::Failed => {
@@ -493,10 +513,15 @@ impl Epochs {
             if !self.noted.insert(accusation.round) {
                 continue;
             }
-            if let Some(table) = self.tables.get(&accusation.epoch) {
-                info!("G2: accusation of round {} led by {}", accusation.round, leader(table, accusation.round));
+            if let Some(name) = self.accused(accusation.round, accusation.epoch) {
+                info!("G2: accusation of round {} led by {}", accusation.round, name);
             }
         }
+    }
+
+    /// The member an accusation of `round` made in `epoch` counts against.
+    fn accused(&self, round: Round, epoch: EpochNumber) -> Option<PublicKey> {
+        leader_index(&self.tables, &self.first_rounds, &self.members, round, Some(epoch)).map(|i| self.members[i].0)
     }
 
     fn record_accusations(&mut self, block: &Block) {
@@ -505,8 +530,8 @@ impl Epochs {
             // fact of a round counts, against the leader of that round in the table of the accusation's epoch.
             let counts = accusation.round > self.reputation.done()
                 && !self.reputation.facts().contains_key(&accusation.round);
-            if let Some(table) = self.tables.get(&accusation.epoch).filter(|_| counts) {
-                info!("G2: accusation of round {} led by {}", accusation.round, leader(table, accusation.round));
+            if let Some(name) = self.accused(accusation.round, accusation.epoch).filter(|_| counts) {
+                info!("G2: accusation of round {} led by {}", accusation.round, name);
             }
             self.reputation.record(accusation.round, accusation.epoch);
         }
