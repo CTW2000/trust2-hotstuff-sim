@@ -11,6 +11,10 @@ pub type EpochNumber = u128;
 pub struct Parameters {
     pub timeout_delay: u64,
     pub sync_retry_delay: u64,
+    /// Trial, as in the Trust 2.0 prototype (prototype/DESIGN.md §15.60): remember which signature checks have
+    /// passed and do not compute them again.
+    #[serde(default)]
+    pub verified_cache: bool,
 }
 
 impl Default for Parameters {
@@ -18,6 +22,7 @@ impl Default for Parameters {
         Self {
             timeout_delay: 5_000,
             sync_retry_delay: 10_000,
+            verified_cache: false,
         }
     }
 }
@@ -27,6 +32,9 @@ impl Parameters {
         // NOTE: These log entries are used to compute performance.
         info!("Timeout delay set to {} rounds", self.timeout_delay);
         info!("Sync retry delay set to {} ms", self.sync_retry_delay);
+        if self.verified_cache {
+            info!("Remembering verified signatures (trial)");
+        }
     }
 }
 

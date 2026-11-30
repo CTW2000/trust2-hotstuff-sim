@@ -67,7 +67,11 @@ impl Synchronizer {
             let mut pending = HashSet::new();
             let mut requests = HashMap::new();
 
-            let timer = sleep(Duration::from_millis(TIMER_ACCURACY));
+            // Trial (DESIGN.md §15.60): with a retry delay below twice TIMER_ACCURACY the pending requests are
+            // checked every half delay, or the retry would come no sooner than before. With the default delay of
+            // 10 s nothing changes.
+            let tick = TIMER_ACCURACY.min(sync_retry_delay / 2).max(50);
+            let timer = sleep(Duration::from_millis(tick));
             tokio::pin!(timer);
             loop {
                 tokio::select! {
@@ -125,7 +129,7 @@ impl Synchronizer {
                                 network.broadcast(addresses, Bytes::from(message)).await;
                             }
                         }
-                        timer.as_mut().reset(Instant::now() + Duration::from_millis(TIMER_ACCURACY));
+                        timer.as_mut().reset(Instant::now() + Duration::from_millis(tick));
                     }
                 }
             }

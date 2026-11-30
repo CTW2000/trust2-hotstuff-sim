@@ -36,7 +36,7 @@ LOCK = f"/tmp/{os.environ.get('USER', 'user')}_ttru_bench.lock"
 
 
 def node_parameters(args):
-    consensus = {"timeout_delay": args.timeout_delay, "sync_retry_delay": 10_000,
+    consensus = {"timeout_delay": args.timeout_delay, "sync_retry_delay": args.sync_retry_delay,
                  "epoch_length": args.epoch_length, "entity_cap_ppm": args.entity_cap_ppm,
                  "class_cap_ppm": args.class_cap_ppm, "attest_guard": args.attest_guard,
                  "l_max_ppm": args.l_max_ppm, "governance_malicious": args.governance_malicious}
@@ -62,6 +62,8 @@ def node_parameters(args):
         consensus["forward_qc"] = True
     if getattr(args, "proof_holder_leads", False):           # trial: the old table leads until the epoch's first block (§15.58)
         consensus["proof_holder_leads"] = True
+    if getattr(args, "verified_cache", False):               # trial: signature checks that passed are remembered (§15.60)
+        consensus["verified_cache"] = True
     if getattr(args, "target_names", None):                  # targeted framing: whom the colluders frame (§15.27)
         consensus["frame_targets"] = args.target_names
     return {
@@ -384,6 +386,11 @@ def main():
     ap.add_argument("--proof-holder-leads", action="store_true",
                     help="trial (DESIGN.md §15.58): the old table names the leader until a block of the new epoch is "
                          "certified, so the holder of the commit proof proposes the first block of the epoch")
+    ap.add_argument("--verified-cache", action="store_true",
+                    help="trial (DESIGN.md §15.60): a signature check that passed is remembered and not computed again; "
+                         "both builds")
+    ap.add_argument("--sync-retry-delay", type=int, default=10_000,
+                    help="ms after which a block still missing is asked of every node (trial §15.60: 1000); both builds")
     ap.add_argument("--broadcast-votes", action="store_true",
                     help="send every vote to all members, as aptos-core does by default (DESIGN.md §15.42)")
     ap.add_argument("--forward-qc", action="store_true",

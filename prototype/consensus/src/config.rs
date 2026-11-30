@@ -141,6 +141,10 @@ pub struct Parameters {
     /// is kept only at the round terminal + 2.
     #[serde(default)]
     pub proof_holder_leads: bool,
+    /// Trial (DESIGN.md §15.60): remember which signature checks have passed and do not compute them again
+    /// (crypto::remember_verified). No check accepts anything else with it.
+    #[serde(default)]
+    pub verified_cache: bool,
 }
 
 fn default_attest_guard() -> u64 {
@@ -202,6 +206,7 @@ impl Default for Parameters {
             forward_qc: false,
             lossy_store: false,
             proof_holder_leads: false,
+            verified_cache: false,
         }
     }
 }
@@ -238,6 +243,9 @@ impl Parameters {
         info!("Epoch length set to {} rounds", self.epoch_length);
         info!("Suspension cap L_max set to {} ppm", self.l_max_ppm);
         info!("Attestation guard set to {} ms", self.attest_guard);
+        if self.verified_cache {
+            info!("Remembering verified signatures (trial)");
+        }
         if self.censor {
             info!("Censoring the observed transactions of victim accounts (experiment)");
         }
