@@ -230,6 +230,8 @@ async fn a_retry_asks_only_for_what_is_missing() {
     for received in join_all(recorders).await {
         let received = received.unwrap();
         assert_eq!(received.iter().filter(|x| **x == held).count(), 1, "a block we hold was asked for again");
-        assert_eq!(received.iter().filter(|x| **x == gap).count(), 2, "the missing block was not asked for again");
+        // With a retry delay below twice TIMER_ACCURACY the requests are checked every half delay (trial, DESIGN.md
+        // §15.60; here the delay is 0), so the missing block is asked for more than once more.
+        assert!(received.iter().filter(|x| **x == gap).count() >= 2, "the missing block was not asked for again");
     }
 }
