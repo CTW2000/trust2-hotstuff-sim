@@ -54,6 +54,7 @@ impl Consensus {
     ) {
         // NOTE: This log entry is used to compute performance.
         parameters.log();
+        crypto::remember_verified(parameters.verified_cache);
 
         let (tx_consensus, rx_consensus) = channel(CHANNEL_CAPACITY);
         let (tx_loopback, rx_loopback) = channel(CHANNEL_CAPACITY);

@@ -11,6 +11,14 @@ pub type EpochNumber = u128;
 pub struct Parameters {
     pub timeout_delay: u64,
     pub sync_retry_delay: u64,
+    /// As in the Trust 2.0 prototype (prototype/DESIGN.md §15.60, adopted in §15.61): a signature check that passed
+    /// is remembered and not computed again. Off: every check is computed, as before.
+    #[serde(default = "default_verified_cache")]
+    pub verified_cache: bool,
+}
+
+fn default_verified_cache() -> bool {
+    true
 }
 
 impl Default for Parameters {
@@ -18,6 +26,7 @@ impl Default for Parameters {
         Self {
             timeout_delay: 5_000,
             sync_retry_delay: 10_000,
+            verified_cache: default_verified_cache(),
         }
     }
 }
@@ -27,6 +36,9 @@ impl Parameters {
         // NOTE: These log entries are used to compute performance.
         info!("Timeout delay set to {} rounds", self.timeout_delay);
         info!("Sync retry delay set to {} ms", self.sync_retry_delay);
+        if !self.verified_cache {
+            info!("Not remembering verified signatures (comparison)");
+        }
     }
 }
 

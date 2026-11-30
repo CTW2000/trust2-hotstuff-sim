@@ -135,6 +135,14 @@ pub struct Parameters {
     /// machine does when it loses power (`Store::new_lossy`).
     #[serde(default)]
     pub lossy_store: bool,
+    /// A signature check that passed is remembered and not computed again (DESIGN.md §15.60, adopted in §15.61;
+    /// crypto::remember_verified). No check accepts anything else with it. Off: every check is computed, as before.
+    #[serde(default = "default_verified_cache")]
+    pub verified_cache: bool,
+}
+
+fn default_verified_cache() -> bool {
+    true
 }
 
 fn default_attest_guard() -> u64 {
@@ -195,6 +203,7 @@ impl Default for Parameters {
             broadcast_votes: false,
             forward_qc: false,
             lossy_store: false,
+            verified_cache: default_verified_cache(),
         }
     }
 }
@@ -231,6 +240,9 @@ impl Parameters {
         info!("Epoch length set to {} rounds", self.epoch_length);
         info!("Suspension cap L_max set to {} ppm", self.l_max_ppm);
         info!("Attestation guard set to {} ms", self.attest_guard);
+        if !self.verified_cache {
+            info!("Not remembering verified signatures (comparison)");
+        }
         if self.censor {
             info!("Censoring the observed transactions of victim accounts (experiment)");
         }

@@ -60,6 +60,8 @@ def node_parameters(args):
         consensus["broadcast_votes"] = True
     if getattr(args, "forward_qc", False):                   # with them, the QC goes to the next leader (§15.44)
         consensus["forward_qc"] = True
+    if getattr(args, "no_verified_cache", False):            # every signature check is computed, as before §15.61
+        consensus["verified_cache"] = False
     if getattr(args, "target_names", None):                  # targeted framing: whom the colluders frame (§15.27)
         consensus["frame_targets"] = args.target_names
     return {
@@ -384,6 +386,9 @@ def main():
     ap.add_argument("--forward-qc", action="store_true",
                     help="with --broadcast-votes: a member that assembles a QC sends it to the next leader "
                          "(DESIGN.md §15.44)")
+    ap.add_argument("--no-verified-cache", action="store_true",
+                    help="compute every signature check, as before DESIGN.md §15.61 (by default a check that passed "
+                         "is remembered and not computed again); both builds")
     ap.add_argument("--lossy-store", action="store_true",
                     help="a killed node loses what it had not synced, as after a loss of power (DESIGN.md §15.33)")
     ap.add_argument("--g2-no-reputation", action="store_true",

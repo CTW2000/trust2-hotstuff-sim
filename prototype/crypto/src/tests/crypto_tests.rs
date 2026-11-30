@@ -94,6 +94,53 @@ fn verify_valid_batch() {
 }
 
 #[test]
+fn remembered_checks_accept_the_same() {
+    // DESIGN.md §15.60. The other tests of this file may run with the memory on meanwhile: they hold with
+    // it as without it.
+    remember_verified(true);
+    let message: &[u8] = b"Remembered";
+    let digest = message.digest();
+    let other: &[u8] = b"Another message";
+    let other = other.digest();
+    let mut keys = keys();
+    let (public_key, secret_key) = keys.pop().unwrap();
+    let (stranger, _) = keys.pop().unwrap();
+    let signature = Signature::new(&digest, &secret_key);
+
+    // A check that passed is remembered, and passes again.
+    assert!(!known(&fingerprint(1, &digest, std::iter::once((&public_key, &signature)))));
+    assert!(signature.verify(&digest, &public_key).is_ok());
+    assert!(known(&fingerprint(1, &digest, std::iter::once((&public_key, &signature)))));
+    assert!(signature.verify(&digest, &public_key).is_ok());
+
+    // The same signature over another digest, or by another key, is another check: it fails and is not remembered.
+    assert!(signature.verify(&other, &public_key).is_err());
+    assert!(signature.verify(&digest, &stranger).is_err());
+    assert!(signature.verify(&other, &public_key).is_err());
+    assert!(!known(&fingerprint(1, &other, std::iter::once((&public_key, &signature)))));
+
+    // A batch: remembered as a whole, apart from the single check; a batch with one bad signature fails each time.
+    let mut batch = vec![(public_key, signature.clone())];
+    assert!(Signature::verify_batch(&digest, &batch).is_ok());
+    assert!(Signature::verify_batch(&digest, &batch).is_ok());
+    assert!(Signature::verify_batch(&other, &batch).is_err());
+    batch.push((stranger, Signature::default()));
+    assert!(Signature::verify_batch(&digest, &batch).is_err());
+    assert!(Signature::verify_batch(&digest, &batch).is_err());
+
+    // Only the last REMEMBERED checks are kept.
+    for i in 0..REMEMBERED + 10 {
+        let mut print = [0u8; 32];
+        print[..8].copy_from_slice(&(i as u64).to_le_bytes());
+        print[31] = 0xff;
+        note(print);
+    }
+    let size = VERIFIED.lock().unwrap().as_ref().map_or(0, |verified| verified.known.len());
+    assert!(size <= REMEMBERED);
+    remember_verified(false);
+}
+
+#[test]
 fn verify_invalid_batch() {
     // Make 2 valid signatures.
     let message: &[u8] = b"Hello, world!";
