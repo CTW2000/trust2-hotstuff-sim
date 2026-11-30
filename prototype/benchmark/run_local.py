@@ -62,6 +62,8 @@ def node_parameters(args):
         consensus["forward_qc"] = True
     if getattr(args, "no_verified_cache", False):            # every signature check is computed, as before §15.61
         consensus["verified_cache"] = False
+    if getattr(args, "no_proof_holder", False):              # the old leader only at terminal + 2, as before §15.62
+        consensus["no_proof_holder"] = True
     if getattr(args, "target_names", None):                  # targeted framing: whom the colluders frame (§15.27)
         consensus["frame_targets"] = args.target_names
     return {
@@ -381,6 +383,9 @@ def main():
     ap.add_argument("--no-h5", action="store_true",
                     help="ablation (DESIGN.md §15.34): certificates past the end of an epoch need no quorum of the "
                          "next table")
+    ap.add_argument("--no-proof-holder", action="store_true",
+                    help="comparison (DESIGN.md §15.58, §15.62): the table of the epoch before names the leader only at "
+                         "the round terminal + 2, not until a block of the new epoch is certified")
     ap.add_argument("--broadcast-votes", action="store_true",
                     help="send every vote to all members, as aptos-core does by default (DESIGN.md §15.42)")
     ap.add_argument("--forward-qc", action="store_true",

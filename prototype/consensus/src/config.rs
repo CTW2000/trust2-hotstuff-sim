@@ -139,6 +139,12 @@ pub struct Parameters {
     /// crypto::remember_verified). No check accepts anything else with it. Off: every check is computed, as before.
     #[serde(default = "default_verified_cache")]
     pub verified_cache: bool,
+    /// Comparison (DESIGN.md §15.58, §15.62): the table of the epoch before names the leader only at the round
+    /// terminal + 2. By default it does so until a block of the new epoch is certified, so the member that holds
+    /// the commit proof of the terminal block proposes the first block of the epoch at whatever round that proof
+    /// forms.
+    #[serde(default)]
+    pub no_proof_holder: bool,
 }
 
 fn default_verified_cache() -> bool {
@@ -204,6 +210,7 @@ impl Default for Parameters {
             forward_qc: false,
             lossy_store: false,
             verified_cache: default_verified_cache(),
+            no_proof_holder: false,
         }
     }
 }

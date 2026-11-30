@@ -128,6 +128,7 @@ impl Consensus {
                 no_h5: parameters.no_h5,
                 broadcast_votes: parameters.broadcast_votes,
                 forward_qc: parameters.forward_qc,
+                no_proof_holder: parameters.no_proof_holder,
             },
             signature_service.clone(),
             store.clone(),
