@@ -1,0 +1,124 @@
+##### poststall
+
+baseline: 31 lone stalls followed by four blocks
+  timeout -> block s+1: mean 65 ms, median 64, 90th 99
+  s+1 -> s+2: mean 152 ms, median 144, 90th 162
+  s+2 -> s+3: mean 124 ms, median 112, 90th 133
+  s+3 -> s+4: mean 124 ms, median 125, 90th 133
+  batches in block s+1: mean 447; block s existed in 100%; nodes timing out in s+1: mean 0.00, in s+2: 0.00
+  s+1 -> s+2 when block s existed: mean 152 ms (31)
+  round length by the number of batches in the block (rounds away from stalls):
+    0-30: 1 rounds, mean 108 ms, median 108
+    30-60: 971 rounds, mean 123 ms, median 113
+    60-100: 102 rounds, mean 128 ms, median 114
+    100-200: 12 rounds, mean 132 ms, median 120
+    200-1000000: 2 rounds, mean 120 ms, median 120
+
+baseline-both: 18 lone stalls followed by four blocks
+  timeout -> block s+1: mean 60 ms, median 62, 90th 84
+  s+1 -> s+2: mean 116 ms, median 110, 90th 129
+  s+2 -> s+3: mean 122 ms, median 112, 90th 140
+  s+3 -> s+4: mean 123 ms, median 116, 90th 148
+  batches in block s+1: mean 452; block s existed in 100%; nodes timing out in s+1: mean 0.00, in s+2: 0.00
+  s+1 -> s+2 when block s existed: mean 116 ms (18)
+  round length by the number of batches in the block (rounds away from stalls):
+    0-30: 1 rounds, mean 106 ms, median 106
+    30-60: 1178 rounds, mean 121 ms, median 115
+    60-100: 98 rounds, mean 122 ms, median 112
+    100-200: 6 rounds, mean 119 ms, median 123
+    200-1000000: 1 rounds, mean 118 ms, median 118
+
+holder: 27 lone stalls followed by four blocks
+  timeout -> block s+1: mean 81 ms, median 77, 90th 112
+  s+1 -> s+2: mean 227 ms, median 219, 90th 283
+  s+2 -> s+3: mean 172 ms, median 163, 90th 245
+  s+3 -> s+4: mean 139 ms, median 131, 90th 198
+  batches in block s+1: mean 466; block s existed in 100%; nodes timing out in s+1: mean 0.00, in s+2: 0.00
+  s+1 -> s+2 when block s existed: mean 227 ms (27)
+  round length by the number of batches in the block (rounds away from stalls):
+    0-30: 2 rounds, mean 119 ms, median 119
+    30-60: 695 rounds, mean 126 ms, median 127
+    60-100: 122 rounds, mean 130 ms, median 129
+    100-200: 36 rounds, mean 132 ms, median 130
+    200-1000000: 4 rounds, mean 132 ms, median 135
+
+holder-cache: 22 lone stalls followed by four blocks
+  timeout -> block s+1: mean 78 ms, median 83, 90th 95
+  s+1 -> s+2: mean 129 ms, median 132, 90th 136
+  s+2 -> s+3: mean 165 ms, median 129, 90th 136
+  s+3 -> s+4: mean 130 ms, median 126, 90th 146
+  batches in block s+1: mean 496; block s existed in 95%; nodes timing out in s+1: mean 0.00, in s+2: 0.05
+  s+1 -> s+2 when block s existed: mean 129 ms (21)
+  s+1 -> s+2 when block s did not exist: mean 135 ms (1)
+  round length by the number of batches in the block (rounds away from stalls):
+    0-30: 3 rounds, mean 106 ms, median 106
+    30-60: 769 rounds, mean 126 ms, median 126
+    60-100: 129 rounds, mean 135 ms, median 128
+    100-200: 27 rounds, mean 127 ms, median 127
+    200-1000000: 3 rounds, mean 139 ms, median 138
+
+holder-retry: 13 lone stalls followed by four blocks
+  timeout -> block s+1: mean 101 ms, median 95, 90th 131
+  s+1 -> s+2: mean 196 ms, median 207, 90th 233
+  s+2 -> s+3: mean 176 ms, median 160, 90th 243
+  s+3 -> s+4: mean 125 ms, median 129, 90th 136
+  batches in block s+1: mean 464; block s existed in 100%; nodes timing out in s+1: mean 0.00, in s+2: 0.00
+  s+1 -> s+2 when block s existed: mean 196 ms (13)
+  round length by the number of batches in the block (rounds away from stalls):
+    0-30: 3 rounds, mean 108 ms, median 109
+    30-60: 917 rounds, mean 126 ms, median 126
+    60-100: 135 rounds, mean 133 ms, median 129
+    100-200: 36 rounds, mean 132 ms, median 128
+    200-1000000: 5 rounds, mean 139 ms, median 133
+
+holder-both: 20 lone stalls followed by four blocks
+  timeout -> block s+1: mean 66 ms, median 69, 90th 86
+  s+1 -> s+2: mean 129 ms, median 131, 90th 150
+  s+2 -> s+3: mean 126 ms, median 121, 90th 140
+  s+3 -> s+4: mean 136 ms, median 130, 90th 200
+  batches in block s+1: mean 476; block s existed in 100%; nodes timing out in s+1: mean 0.00, in s+2: 0.00
+  s+1 -> s+2 when block s existed: mean 129 ms (20)
+  round length by the number of batches in the block (rounds away from stalls):
+    0-30: 5 rounds, mean 132 ms, median 108
+    30-60: 895 rounds, mean 127 ms, median 127
+    60-100: 117 rounds, mean 128 ms, median 127
+    100-200: 30 rounds, mean 127 ms, median 126
+    200-1000000: 6 rounds, mean 124 ms, median 118
+
+##### holes
+baseline: commits behind the first node by more than 0.5 s 2.49%, 1 s 2.11%, 3 s 0.77%; share of node-time with the ledger more than 0.5/1/3 s behind: 6.65%/6.17%/0.90%; episodes of more than 3 s per 180 s of a run: 21.8
+baseline-both: commits behind the first node by more than 0.5 s 1.14%, 1 s 0.73%, 3 s 0.00%; share of node-time with the ledger more than 0.5/1/3 s behind: 3.93%/3.53%/0.00%; episodes of more than 3 s per 180 s of a run: 0.0
+holder: commits behind the first node by more than 0.5 s 2.89%, 1 s 2.54%, 3 s 0.99%; share of node-time with the ledger more than 0.5/1/3 s behind: 8.07%/7.75%/1.22%; episodes of more than 3 s per 180 s of a run: 27.5
+holder-cache: commits behind the first node by more than 0.5 s 2.50%, 1 s 2.14%, 3 s 0.80%; share of node-time with the ledger more than 0.5/1/3 s behind: 7.19%/6.70%/0.87%; episodes of more than 3 s per 180 s of a run: 20.9
+holder-retry: commits behind the first node by more than 0.5 s 1.23%, 1 s 0.73%, 3 s 0.00%; share of node-time with the ledger more than 0.5/1/3 s behind: 4.52%/3.83%/0.00%; episodes of more than 3 s per 180 s of a run: 0.9
+holder-both: commits behind the first node by more than 0.5 s 1.27%, 1 s 0.80%, 3 s 0.00%; share of node-time with the ledger more than 0.5/1/3 s behind: 5.03%/4.32%/0.00%; episodes of more than 3 s per 180 s of a run: 0.0
+
+##### frozen
+
+baseline: 1 runs; node-time with the ledger frozen (> 2.0 s behind): 2.00%, episodes per 180 s 21.8; rounds whose next author is frozen: 25 of 1242 (2.01%); stalled rounds whose next author is frozen: 1 of 36 (2.8%)
+
+baseline-both: 1 runs; node-time with the ledger frozen (> 2.0 s behind): 0.03%, episodes per 180 s 0.9; rounds whose next author is frozen: 1 of 1379 (0.07%); stalled rounds whose next author is frozen: 0 of 23 (0.0%)
+
+holder: 1 runs; node-time with the ledger frozen (> 2.0 s behind): 2.46%, episodes per 180 s 27.5; rounds whose next author is frozen: 27 of 1017 (2.65%); stalled rounds whose next author is frozen: 3 of 41 (7.3%)
+   late-holder-b1: accusation of round 777 (node 21), 26 rounds after the last terminal block; accused frozen: True; epoch entered late (proof formed late): False
+
+holder-cache: 1 runs; node-time with the ledger frozen (> 2.0 s behind): 2.02%, episodes per 180 s 23.7; rounds whose next author is frozen: 11 of 1077 (1.02%); stalled rounds whose next author is frozen: 1 of 38 (2.6%)
+
+holder-retry: 1 runs; node-time with the ledger frozen (> 2.0 s behind): 0.09%, episodes per 180 s 1.9; rounds whose next author is frozen: 0 of 1182 (0.00%); stalled rounds whose next author is frozen: 0 of 20 (0.0%)
+
+holder-both: 1 runs; node-time with the ledger frozen (> 2.0 s behind): 0.11%, episodes per 180 s 2.9; rounds whose next author is frozen: 2 of 1159 (0.17%); stalled rounds whose next author is frozen: 1 of 26 (3.8%)
+
+##### commitpath
+baseline: 1085 clean blocks. created r->r+1 mean 124.1 ms, r+1->r+2 123.2, created(r+2)->first commit of r: mean 1.9 median 0.0; first committer is the author of r+2 in 85%; author of r+2 commits r after 50.9 ms (median 0.0); median node after 54.9 ms; 21st node after 64.5 ms
+   first commit after created(r+2), by 10 ms bins: -10:15%, 0:70%, 10:15%, 20:0%
+baseline-both: 1283 clean blocks. created r->r+1 mean 121.2 ms, r+1->r+2 121.2, created(r+2)->first commit of r: mean 1.5 median 0.0; first committer is the author of r+2 in 87%; author of r+2 commits r after 12.7 ms (median 0.0); median node after 53.8 ms; 21st node after 64.3 ms
+   first commit after created(r+2), by 10 ms bins: -30:0%, -10:14%, 0:74%, 10:12%, 30:0%
+holder: 817 clean blocks. created r->r+1 mean 132.0 ms, r+1->r+2 128.5, created(r+2)->first commit of r: mean 1.5 median 0.0; first committer is the author of r+2 in 87%; author of r+2 commits r after 74.5 ms (median 0.0); median node after 54.5 ms; 21st node after 64.5 ms
+   first commit after created(r+2), by 10 ms bins: -10:23%, 0:65%, 10:12%, 20:0%
+holder-cache: 884 clean blocks. created r->r+1 mean 127.5 ms, r+1->r+2 126.8, created(r+2)->first commit of r: mean 1.5 median 0.0; first committer is the author of r+2 in 87%; author of r+2 commits r after 32.1 ms (median 0.0); median node after 54.7 ms; 21st node after 64.7 ms
+   first commit after created(r+2), by 10 ms bins: -10:21%, 0:67%, 10:12%, 20:0%
+holder-retry: 1039 clean blocks. created r->r+1 mean 129.1 ms, r+1->r+2 127.7, created(r+2)->first commit of r: mean 1.4 median 0.0; first committer is the author of r+2 in 88%; author of r+2 commits r after 8.5 ms (median 0.0); median node after 54.3 ms; 21st node after 64.5 ms
+   first commit after created(r+2), by 10 ms bins: -10:22%, 0:66%, 10:11%, 30:0%
+holder-both: 995 clean blocks. created r->r+1 mean 127.6 ms, r+1->r+2 127.4, created(r+2)->first commit of r: mean 1.4 median 0.0; first committer is the author of r+2 in 88%; author of r+2 commits r after 13.7 ms (median 0.0); median node after 53.9 ms; 21st node after 64.2 ms
+   first commit after created(r+2), by 10 ms bins: -10:22%, 0:66%, 10:12%
+
