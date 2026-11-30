@@ -80,7 +80,10 @@ impl Consensus {
         );
 
         // Make the leader election module.
-        let leader_elector = LeaderElector::new(committee.clone());
+        let leader_elector = match parameters.drawn_leaders {
+            true => LeaderElector::drawn(committee.clone()),
+            false => LeaderElector::new(committee.clone()),
+        };
 
         // Make the mempool driver.
         let mempool_driver = MempoolDriver::new(store.clone(), tx_mempool, tx_loopback.clone());

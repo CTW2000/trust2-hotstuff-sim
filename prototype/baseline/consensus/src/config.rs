@@ -15,6 +15,10 @@ pub struct Parameters {
     /// is remembered and not computed again. Off: every check is computed, as before.
     #[serde(default = "default_verified_cache")]
     pub verified_cache: bool,
+    /// Comparison (prototype/DESIGN.md §15.63): the leader of a round is drawn by a hash of the round instead of
+    /// taken in turn (`LeaderElector::drawn`).
+    #[serde(default)]
+    pub drawn_leaders: bool,
 }
 
 fn default_verified_cache() -> bool {
@@ -27,6 +31,7 @@ impl Default for Parameters {
             timeout_delay: 5_000,
             sync_retry_delay: 10_000,
             verified_cache: default_verified_cache(),
+            drawn_leaders: false,
         }
     }
 }
@@ -38,6 +43,9 @@ impl Parameters {
         info!("Sync retry delay set to {} ms", self.sync_retry_delay);
         if !self.verified_cache {
             info!("Not remembering verified signatures (comparison)");
+        }
+        if self.drawn_leaders {
+            info!("Leaders drawn by hash, not in turn (comparison)");
         }
     }
 }

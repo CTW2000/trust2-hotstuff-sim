@@ -64,6 +64,8 @@ def node_parameters(args):
         consensus["verified_cache"] = False
     if getattr(args, "no_proof_holder", False):              # the old leader only at terminal + 2, as before §15.62
         consensus["no_proof_holder"] = True
+    if getattr(args, "drawn_leaders", False):                # the baseline draws its leaders by hash (§15.63)
+        consensus["drawn_leaders"] = True
     if getattr(args, "target_names", None):                  # targeted framing: whom the colluders frame (§15.27)
         consensus["frame_targets"] = args.target_names
     return {
@@ -383,6 +385,9 @@ def main():
     ap.add_argument("--no-h5", action="store_true",
                     help="ablation (DESIGN.md §15.34): certificates past the end of an epoch need no quorum of the "
                          "next table")
+    ap.add_argument("--drawn-leaders", action="store_true",
+                    help="comparison (DESIGN.md §15.63), baseline only: the leader of a round is drawn by a hash of "
+                         "the round, as Trust 2.0 draws it at equal weights, instead of taken in turn")
     ap.add_argument("--no-proof-holder", action="store_true",
                     help="comparison (DESIGN.md §15.58, §15.62): the table of the epoch before names the leader only at "
                          "the round terminal + 2, not until a block of the new epoch is certified")
