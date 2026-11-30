@@ -106,6 +106,11 @@ def m_base_no_nu(licensed, w, cap, u_max):
     return [next(lw) if c else next(uw) for c in licensed]
 
 
+def m_fixed_boundary(self, block):  # the new table leads from terminal + 3 wherever the first block of its epoch is
+    self.begun.add(block["epoch"])
+    return orig_feed(self, block)
+
+
 def m_no_handover(self, terminal):
     orig_enter(self, terminal)
     self.tables[self.current]["handover"] = None
@@ -142,6 +147,7 @@ MUTANTS = [
     ("成员余数归最后一个成员", lambda: setattr(R.Replay, "split", m_split_last)),
     ("U 不取 n_U·cap", lambda: setattr(R, "base_weights", m_base_no_nu)),
     ("新纪元首视图不保留旧领导者", lambda: setattr(R.Replay, "enter_next", m_no_handover)),
+    ("新表不等本纪元的第一个块就开始领导", lambda: setattr(R.Replay, "feed", m_fixed_boundary)),
     ("下一张表在 G_e 才算（只提前一个纪元）", lambda: setattr(R.Replay, "enter_next", m_one_ahead)),
 ]
 

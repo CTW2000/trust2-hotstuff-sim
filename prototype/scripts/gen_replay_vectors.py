@@ -87,7 +87,7 @@ def generate(case):
     checks = {"late_dropped": 0, "lag_kept": 0, "suffix_ignored": 0}
     for u in range(1, case["rounds"] + 1):
         epoch = rep.epoch_of_round(u)
-        lead = rep.leader_of(u)
+        lead = rep.leader_now(u)
         suffix = rep.current > rep.origin and u == rep.start + 1
         if suffix:
             # H4: the child of the terminal block, of the old epoch: it carries the commit proof and is not on

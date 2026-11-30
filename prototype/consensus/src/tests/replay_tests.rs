@@ -6,7 +6,7 @@
 //! reputations, exclusions, suspensions, bars and the G1 queue, every weight table, and the leader of every round.
 
 use super::*;
-use crate::messages::{Accusation, Evidence, SignedTimeout, Vote};
+use crate::messages::{Accusation, Evidence, SignedTimeout, Vote, QC};
 use crypto::Signature;
 use serde::Deserialize;
 use serde_json::{json, Value};
@@ -201,12 +201,23 @@ fn ledger_replay_matches_the_reference() {
         // Replay as Core::commit does, keeping every table: Epochs keeps only the latest few.
         let mut tables: BTreeMap<EpochNumber, Committee> = epochs.tables().map(|t| (t.epoch, t.clone())).collect();
         let mut handovers = case.handovers.iter();
+        // The round from which the table of each epoch names the leader (Epochs keeps only the latest few), and the
+        // epochs whose first block has been replayed.
+        let mut led_from: BTreeMap<EpochNumber, Round> = BTreeMap::new();
+        let mut begun: HashSet<EpochNumber> = HashSet::new();
+        begun.insert(case.origin);
         for b in &case.blocks {
-            let block = block(b);
+            let mut block = block(b);
             if epochs.after_terminal(&block) {
                 continue;
             }
+            if begun.insert(b.epoch) {
+                // The first block of its epoch on the chain: a vector has no QCs, the block of a node carries one of
+                // the epoch before, by which Epochs knows it (DESIGN.md §15.62).
+                block.qc = QC { epoch: b.epoch - 1, round: b.round - 1, ..QC::default() };
+            }
             epochs.record(&block);
+            led_from.extend(epochs.first_rounds.iter().map(|(e, first)| (*e, *first)));
             if epochs.is_terminal(&block) {
                 epochs.enter_next(&block);
                 let h = handovers.next().unwrap_or_else(|| panic!("{}: unexpected terminal block {}", name, b.round));
@@ -228,10 +239,10 @@ fn ledger_replay_matches_the_reference() {
             assert_eq!(table.handover, t.handover.map(|(u, m)| (u, key(m))), "{}: handover of W_{}", name, t.epoch);
         }
 
-        // The leader of every round, by the table of its epoch (an epoch starts at its handover round).
-        let first = |e: &EpochNumber| if *e == case.origin { Some(0) } else { tables[e].handover.map(|(u, _)| u) };
+        // The leader of every round, by the table that names it on the ledger: that of an epoch from the round
+        // after its first block (DESIGN.md §15.62).
         for (u, expected) in (1..).zip(&case.leaders) {
-            let epoch = tables.keys().filter(|e| first(e).map_or(false, |f| f <= u)).max().unwrap();
+            let epoch = led_from.iter().filter(|(_, first)| **first <= u).map(|(e, _)| e).max().unwrap();
             assert_eq!(leader(&tables[epoch], u), key(*expected), "{}: leader of round {}", name, u);
         }
     }

@@ -367,6 +367,7 @@ class Replay:
         self.origin = self.current = self.ledger = origin
         self.start = self.ledger_start = 0
         self.tables, self.first_rounds, self.terminals = {}, {origin: 0}, {}
+        self.begun = {origin}  # the epochs whose first block is on the ledger
         for e in (origin, origin + 1):
             self.tables[e] = self.make_table(e)
         self.handovers = []  # what each terminal block did, for the vectors
@@ -398,11 +399,23 @@ class Replay:
     # -- leaders
 
     def epoch_of_round(self, round_):
+        """The epoch whose table names the leader of the round on the ledger (`first_rounds`)."""
         return max(e for e, first in self.first_rounds.items() if first <= round_)
 
     def leader_of(self, round_, accused_in=None):
-        epoch = accused_in if accused_in is not None else self.epoch_of_round(round_)
+        """By the table that names the leader of the round on the ledger, or by the table of the epoch its
+        accusation was made in if that one is older (DESIGN.md 15.62)."""
+        epoch = self.epoch_of_round(round_)
+        if accused_in is not None:
+            epoch = min(epoch, accused_in)
         return leader(self.tables[epoch], round_)
+
+    def leader_now(self, round_):
+        """Who is to propose in `round_`, the next round of the chain: while no block of the current epoch is on
+        the ledger, the table of the epoch before names the leader (DESIGN.md 15.62)."""
+        if self.current in self.begun:
+            return leader(self.tables[self.current], round_)
+        return leader(self.tables[self.current - 1], round_)
 
     # -- the ledger
 
@@ -416,6 +429,10 @@ class Replay:
         """The next committed block in chain order. Returns True if it was the terminal block of its epoch."""
         if self.after_terminal(block):
             return False  # H4: off the ledger
+        if block["epoch"] not in self.begun:
+            # The first block of its epoch on the chain: its table leads from the next round (DESIGN.md 15.62).
+            self.begun.add(block["epoch"])
+            self.first_rounds[block["epoch"]] = max(self.first_rounds[block["epoch"]], block["round"] + 1)
         for round_, epoch in block.get("accusations", []):
             self.reputation.record(round_, epoch)
         for member, kind, sign_epoch in block.get("evidence", []):
