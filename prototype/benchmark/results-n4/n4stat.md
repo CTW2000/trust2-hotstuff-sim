@@ -1,4 +1,4 @@
-# The normal case with the baseline drawing its leaders by hash (DESIGN.md 15.63): 54 runs
+# The normal case with the baseline drawing its leaders by hash (DESIGN.md 15.63): 72 runs
 
 ## n = 4, base network
 
@@ -13,10 +13,13 @@
 | 7 | 326 (9.8) | 327 (9.9) | 329 (9.9) | +0.9% | +0.6% | 0, 0, 0 |
 | 8 | 327 (9.8) | 325 (9.8) | 332 (9.8) | +1.5% | +2.2% | 0, 0, 0 |
 | 9 | 325 (9.9) | 326 (9.8) | 329 (9.9) | +1.2% | +0.9% | 0, 0, 0 |
+| 10 | 282 (11.8) | 327 (9.8) | 335 (9.7) | +18.8% | +2.4% | 0, 0, 0 |
+| 11 | 282 (11.9) | 328 (9.8) | 334 (9.7) | +18.4% | +1.8% | 0, 0, 0 |
+| 12 | 282 (11.8) | 329 (9.8) | 336 (9.8) | +19.1% | +2.1% | 0, 0, 0 |
 
-Trust 2.0 against baseline: median +1.5%, from +0.3% to +4.0% (9 blocks)
+Trust 2.0 against baseline: median +3.2%, from +0.3% to +19.1% (12 blocks)
 
-Trust 2.0 against baseline-drawn: median +2.2%, from -0.6% to +3.4% (9 blocks)
+Trust 2.0 against baseline-drawn: median +2.1%, from -0.6% to +3.4% (12 blocks)
 
 ## n = 4, wide network
 
@@ -31,8 +34,11 @@ Trust 2.0 against baseline-drawn: median +2.2%, from -0.6% to +3.4% (9 blocks)
 | 7 | 618 (5.1) | 608 (5.2) | 622 (5.2) | +0.6% | +2.3% | 0, 0, 0 |
 | 8 | 609 (5.2) | 614 (5.2) | 620 (5.2) | +1.8% | +1.0% | 0, 0, 0 |
 | 9 | 618 (5.1) | 606 (5.2) | 619 (5.2) | +0.2% | +2.1% | 0, 0, 0 |
+| 10 | 540 (6.0) | 614 (5.2) | 621 (5.2) | +15.0% | +1.1% | 0, 0, 0 |
+| 11 | 545 (6.0) | 622 (5.2) | 624 (5.2) | +14.5% | +0.3% | 0, 0, 0 |
+| 12 | 545 (6.0) | 619 (5.2) | 622 (5.2) | +14.1% | +0.5% | 0, 0, 0 |
 
-Trust 2.0 against baseline: median +1.3%, from +0.2% to +3.4% (9 blocks)
+Trust 2.0 against baseline: median +1.4%, from +0.2% to +15.0% (12 blocks)
 
-Trust 2.0 against baseline-drawn: median +2.1%, from +0.0% to +3.1% (9 blocks)
+Trust 2.0 against baseline-drawn: median +1.6%, from +0.0% to +3.1% (12 blocks)
 
