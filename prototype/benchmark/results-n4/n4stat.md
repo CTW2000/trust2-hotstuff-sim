@@ -1,4 +1,4 @@
-# The normal case with the baseline drawing its leaders by hash (DESIGN.md 15.63): 18 runs
+# The normal case with the baseline drawing its leaders by hash (DESIGN.md 15.63): 54 runs
 
 ## n = 4, base network
 
@@ -7,10 +7,16 @@
 | 1 | 324 (9.9) | 327 (9.9) | 325 (9.9) | +0.3% | -0.6% | 0, 0, 0 |
 | 2 | 326 (9.8) | 327 (9.8) | 338 (9.6) | +3.7% | +3.4% | 0, 0, 0 |
 | 3 | 327 (9.8) | 328 (9.8) | 337 (9.6) | +3.1% | +2.7% | 0, 0, 0 |
+| 4 | 327 (9.8) | 325 (9.9) | 328 (9.9) | +0.3% | +0.9% | 0, 0, 0 |
+| 5 | 326 (9.9) | 328 (9.9) | 339 (9.7) | +4.0% | +3.4% | 0, 0, 0 |
+| 6 | 326 (9.9) | 328 (9.8) | 337 (9.6) | +3.4% | +2.7% | 0, 0, 0 |
+| 7 | 326 (9.8) | 327 (9.9) | 329 (9.9) | +0.9% | +0.6% | 0, 0, 0 |
+| 8 | 327 (9.8) | 325 (9.8) | 332 (9.8) | +1.5% | +2.2% | 0, 0, 0 |
+| 9 | 325 (9.9) | 326 (9.8) | 329 (9.9) | +1.2% | +0.9% | 0, 0, 0 |
 
-Trust 2.0 against baseline: median +3.1%, from +0.3% to +3.7% (3 blocks)
+Trust 2.0 against baseline: median +1.5%, from +0.3% to +4.0% (9 blocks)
 
-Trust 2.0 against baseline-drawn: median +2.7%, from -0.6% to +3.4% (3 blocks)
+Trust 2.0 against baseline-drawn: median +2.2%, from -0.6% to +3.4% (9 blocks)
 
 ## n = 4, wide network
 
@@ -19,8 +25,14 @@ Trust 2.0 against baseline-drawn: median +2.7%, from -0.6% to +3.4% (3 blocks)
 | 1 | 617 (5.1) | 622 (5.1) | 626 (5.2) | +1.5% | +0.6% | 0, 0, 0 |
 | 2 | 623 (5.1) | 612 (5.2) | 631 (5.1) | +1.3% | +3.1% | 0, 0, 0 |
 | 3 | 621 (5.1) | 613 (5.2) | 629 (5.2) | +1.3% | +2.6% | 0, 0, 0 |
+| 4 | 611 (5.2) | 614 (5.2) | 614 (5.2) | +0.5% | +0.0% | 0, 0, 0 |
+| 5 | 609 (5.2) | 616 (5.2) | 630 (5.1) | +3.4% | +2.3% | 0, 0, 0 |
+| 6 | 620 (5.1) | 615 (5.2) | 628 (5.2) | +1.3% | +2.1% | 0, 0, 0 |
+| 7 | 618 (5.1) | 608 (5.2) | 622 (5.2) | +0.6% | +2.3% | 0, 0, 0 |
+| 8 | 609 (5.2) | 614 (5.2) | 620 (5.2) | +1.8% | +1.0% | 0, 0, 0 |
+| 9 | 618 (5.1) | 606 (5.2) | 619 (5.2) | +0.2% | +2.1% | 0, 0, 0 |
 
-Trust 2.0 against baseline: median +1.3%, from +1.3% to +1.5% (3 blocks)
+Trust 2.0 against baseline: median +1.3%, from +0.2% to +3.4% (9 blocks)
 
-Trust 2.0 against baseline-drawn: median +2.6%, from +0.6% to +3.1% (3 blocks)
+Trust 2.0 against baseline-drawn: median +2.1%, from +0.0% to +3.1% (9 blocks)
 
