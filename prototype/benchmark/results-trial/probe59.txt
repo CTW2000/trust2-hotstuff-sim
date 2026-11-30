@@ -1,0 +1,369 @@
+##### commitpath
+baseline: 7854 clean blocks. created r->r+1 mean 125.9 ms, r+1->r+2 125.3, created(r+2)->first commit of r: mean 1.6 median 0.0; first committer is the author of r+2 in 87%; author of r+2 commits r after 48.3 ms (median 0.0); median node after 54.3 ms; 21st node after 64.3 ms
+   first commit after created(r+2), by 10 ms bins: -30:0%, -20:0%, -10:16%, 0:71%, 10:13%, 20:0%
+e0: 7793 clean blocks. created r->r+1 mean 129.6 ms, r+1->r+2 127.2, created(r+2)->first commit of r: mean 1.6 median 0.0; first committer is the author of r+2 in 87%; author of r+2 commits r after 55.4 ms (median 0.0); median node after 54.3 ms; 21st node after 64.4 ms
+   first commit after created(r+2), by 10 ms bins: -10:21%, 0:66%, 10:13%, 20:0%, 30:0%, 40:0%
+e25: 7770 clean blocks. created r->r+1 mean 129.7 ms, r+1->r+2 126.8, created(r+2)->first commit of r: mean 1.4 median 0.0; first committer is the author of r+2 in 87%; author of r+2 commits r after 35.5 ms (median 0.0); median node after 54.4 ms; 21st node after 64.5 ms
+   first commit after created(r+2), by 10 ms bins: -40:0%, -10:22%, 0:66%, 10:12%, 20:0%, 30:0%
+holder: 8065 clean blocks. created r->r+1 mean 130.3 ms, r+1->r+2 127.4, created(r+2)->first commit of r: mean 1.4 median 0.0; first committer is the author of r+2 in 88%; author of r+2 commits r after 40.8 ms (median 0.0); median node after 54.3 ms; 21st node after 64.4 ms
+   first commit after created(r+2), by 10 ms bins: -30:0%, -10:22%, 0:66%, 10:12%, 20:0%, 30:0%, 40:0%
+
+##### b2cdist
+
+baseline: 8445 blocks, 525797 batches; per batch mean 258.7 ms, per block mean 254.3
+  0.0-0.2 s: blocks 0.0%, batches 0.0%, contribution 0.0 ms
+  0.2-0.3 s: blocks 91.7%, batches 90.5%, contribution 223.6 ms
+  0.3-0.4 s: blocks 7.1%, batches 8.1%, contribution 26.8 ms
+  0.4-0.6 s: blocks 0.7%, batches 1.0%, contribution 4.3 ms
+  0.6-1.0 s: blocks 0.4%, batches 0.4%, contribution 3.3 ms
+  1.0-99.0 s: blocks 0.1%, batches 0.1%, contribution 0.7 ms
+  slow (>= 0.4 s) by rounds r, r+1, r+2 (B: block created; t: nodes that timed out), batches %: [B B B] 1.11, [B/t<11 B B/t<11] 0.08, [B/t<11 B B] 0.07, [B/t<11 B/t<11 B] 0.04, [B B/t<11 B/t>=11] 0.04, [B B/t<11 B] 0.04, [B B B/t<11] 0.03, [B B/t<11 B/t<11] 0.02
+
+e0: 8341 blocks, 525051 batches; per batch mean 282.3 ms, per block mean 260.5
+  0.0-0.2 s: blocks 0.0%, batches 0.0%, contribution 0.0 ms
+  0.2-0.3 s: blocks 89.4%, batches 74.1%, contribution 183.3 ms
+  0.3-0.4 s: blocks 9.0%, batches 21.2%, contribution 74.8 ms
+  0.4-0.6 s: blocks 1.3%, batches 4.2%, contribution 18.3 ms
+  0.6-1.0 s: blocks 0.2%, batches 0.4%, contribution 3.2 ms
+  1.0-99.0 s: blocks 0.2%, batches 0.2%, contribution 2.7 ms
+  slow (>= 0.4 s) by rounds r, r+1, r+2 (B: block created; t: nodes that timed out), batches %: [B B B] 4.12, [B/t<11 B/t<11 B] 0.17, [B/t<11 B B] 0.12, [B/t<11 B/t>=11 B] 0.11, [B/t<11 B/t<11 B/t>=11] 0.10, [B B/t<11 B/t<11] 0.09, [B B B/t<11] 0.04, [B B/t<11 B/t>=11] 0.02
+
+e25: 9237 blocks, 647901 batches; per batch mean 290.2 ms, per block mean 260.2
+  0.0-0.2 s: blocks 0.0%, batches 0.0%, contribution 0.0 ms
+  0.2-0.3 s: blocks 89.2%, batches 71.2%, contribution 176.7 ms
+  0.3-0.4 s: blocks 8.8%, batches 19.9%, contribution 69.8 ms
+  0.4-0.6 s: blocks 1.7%, batches 8.1%, contribution 35.8 ms
+  0.6-1.0 s: blocks 0.1%, batches 0.3%, contribution 2.1 ms
+  1.0-99.0 s: blocks 0.2%, batches 0.5%, contribution 5.9 ms
+  slow (>= 0.4 s) by rounds r, r+1, r+2 (B: block created; t: nodes that timed out), batches %: [B B B] 6.50, [B - B] 0.79, [B/t<11 B B] 0.45, [B/t<11 B B/t<11] 0.30, [B B -] 0.25, [B B B/t<11] 0.11, [B B/t<11 B/t>=11] 0.11, [B B/t<11 B/t<11] 0.10
+
+holder: 9505 blocks, 645964 batches; per batch mean 284.8 ms, per block mean 260.7
+  0.0-0.2 s: blocks 0.0%, batches 0.0%, contribution 0.0 ms
+  0.2-0.3 s: blocks 88.6%, batches 72.6%, contribution 179.8 ms
+  0.3-0.4 s: blocks 9.5%, batches 21.0%, contribution 74.1 ms
+  0.4-0.6 s: blocks 1.6%, batches 5.8%, contribution 25.9 ms
+  0.6-1.0 s: blocks 0.2%, batches 0.5%, contribution 3.7 ms
+  1.0-99.0 s: blocks 0.1%, batches 0.1%, contribution 1.4 ms
+  slow (>= 0.4 s) by rounds r, r+1, r+2 (B: block created; t: nodes that timed out), batches %: [B B B] 4.73, [B - B] 0.69, [B B B/t<11] 0.24, [B B -] 0.16, [B/t<11 B B] 0.14, [B/t<11 B/t<11 B/t>=11] 0.10, [B B/t<11 B/t>=11] 0.08, [B/t<11 -/t<11 B/t>=11] 0.08
+
+##### poststall
+
+baseline: 214 lone stalls followed by four blocks
+  timeout -> block s+1: mean 73 ms, median 78, 90th 92
+  s+1 -> s+2: mean 146 ms, median 144, 90th 168
+  s+2 -> s+3: mean 125 ms, median 126, 90th 136
+  s+3 -> s+4: mean 138 ms, median 127, 90th 154
+  batches in block s+1: mean 455; block s existed in 100%; nodes timing out in s+1: mean 0.00, in s+2: 0.04
+  s+1 -> s+2 when block s existed: mean 146 ms (213)
+  s+1 -> s+2 when block s did not exist: mean 139 ms (1)
+  round length by the number of batches in the block (rounds away from stalls):
+    0-30: 34 rounds, mean 125 ms, median 127
+    30-60: 6961 rounds, mean 125 ms, median 125
+    60-100: 783 rounds, mean 127 ms, median 126
+    100-200: 99 rounds, mean 130 ms, median 128
+    200-1000000: 19 rounds, mean 133 ms, median 127
+
+e0: 207 lone stalls followed by four blocks
+  timeout -> block s+1: mean 83 ms, median 87, 90th 103
+  s+1 -> s+2: mean 212 ms, median 213, 90th 246
+  s+2 -> s+3: mean 163 ms, median 161, 90th 181
+  s+3 -> s+4: mean 133 ms, median 129, 90th 142
+  batches in block s+1: mean 455; block s existed in 98%; nodes timing out in s+1: mean 0.01, in s+2: 0.04
+  s+1 -> s+2 when block s existed: mean 212 ms (203)
+  s+1 -> s+2 when block s did not exist: mean 192 ms (4)
+  round length by the number of batches in the block (rounds away from stalls):
+    0-30: 40 rounds, mean 121 ms, median 123
+    30-60: 6728 rounds, mean 126 ms, median 126
+    60-100: 928 rounds, mean 130 ms, median 128
+    100-200: 119 rounds, mean 138 ms, median 131
+    200-1000000: 15 rounds, mean 143 ms, median 132
+
+e25: 218 lone stalls followed by four blocks
+  timeout -> block s+1: mean 83 ms, median 87, 90th 105
+  s+1 -> s+2: mean 205 ms, median 208, 90th 258
+  s+2 -> s+3: mean 160 ms, median 158, 90th 185
+  s+3 -> s+4: mean 134 ms, median 129, 90th 169
+  batches in block s+1: mean 457; block s existed in 99%; nodes timing out in s+1: mean 0.03, in s+2: 0.01
+  s+1 -> s+2 when block s existed: mean 205 ms (215)
+  s+1 -> s+2 when block s did not exist: mean 188 ms (3)
+  round length by the number of batches in the block (rounds away from stalls):
+    0-30: 42 rounds, mean 123 ms, median 126
+    30-60: 6675 rounds, mean 125 ms, median 126
+    60-100: 1172 rounds, mean 130 ms, median 128
+    100-200: 279 rounds, mean 135 ms, median 130
+    200-1000000: 19 rounds, mean 132 ms, median 130
+
+holder: 224 lone stalls followed by four blocks
+  timeout -> block s+1: mean 81 ms, median 79, 90th 105
+  s+1 -> s+2: mean 212 ms, median 212, 90th 252
+  s+2 -> s+3: mean 162 ms, median 158, 90th 183
+  s+3 -> s+4: mean 137 ms, median 130, 90th 156
+  batches in block s+1: mean 459; block s existed in 99%; nodes timing out in s+1: mean 0.01, in s+2: 0.01
+  s+1 -> s+2 when block s existed: mean 212 ms (221)
+  s+1 -> s+2 when block s did not exist: mean 206 ms (3)
+  round length by the number of batches in the block (rounds away from stalls):
+    0-30: 40 rounds, mean 121 ms, median 125
+    30-60: 6919 rounds, mean 126 ms, median 126
+    60-100: 1193 rounds, mean 132 ms, median 128
+    100-200: 306 rounds, mean 134 ms, median 129
+    200-1000000: 23 rounds, mean 137 ms, median 135
+
+##### gapdist
+
+baseline: 8434 gaps without a stall, not across a handover; contribution to the mean wait 125.4 ms
+  right after a gap with a stall, gap 0-0.2 s: 221 (2.62%), batches 2.9%, mean wait 396 ms, contribution 11.3 ms; rounds spanned mean 1.00; nodes timing out inside mean 0.0; author behind 0%
+  right after a gap with a stall, gap 0.2-0.35 s: 7 (0.08%), batches 0.1%, mean wait 215 ms, contribution 0.3 ms; rounds spanned mean 1.00; nodes timing out inside mean 0.0; author behind 0%
+  others, gap 0-0.2 s: 8007 (94.94%), batches 72.6%, mean wait 143 ms, contribution 103.5 ms; rounds spanned mean 1.00; nodes timing out inside mean 0.0; author behind 0%
+  others, gap 0.2-0.35 s: 177 (2.10%), batches 3.1%, mean wait 194 ms, contribution 6.0 ms; rounds spanned mean 1.00; nodes timing out inside mean 0.0; author behind 0%
+  others, gap 0.35-0.7 s: 10 (0.12%), batches 0.4%, mean wait 307 ms, contribution 1.2 ms; rounds spanned mean 1.00; nodes timing out inside mean 0.0; author behind 0%
+  others, gap 0.7-99 s: 12 (0.14%), batches 0.7%, mean wait 455 ms, contribution 3.2 ms; rounds spanned mean 1.00; nodes timing out inside mean 1.0; author behind 0%
+  long gaps (>= 0.35 s, not after a stall) by rounds since the last terminal block: [(None, 22)]
+
+e0: 8331 gaps without a stall, not across a handover; contribution to the mean wait 126.2 ms
+  right after a gap with a stall, gap 0-0.2 s: 71 (0.85%), batches 1.0%, mean wait 250 ms, contribution 2.5 ms; rounds spanned mean 1.00; nodes timing out inside mean 0.1; author behind 0%
+  right after a gap with a stall, gap 0.2-0.35 s: 137 (1.64%), batches 2.5%, mean wait 307 ms, contribution 7.7 ms; rounds spanned mean 1.00; nodes timing out inside mean 0.0; author behind 0%
+  right after a gap with a stall, gap 0.35-0.7 s: 3 (0.04%), batches 0.1%, mean wait 420 ms, contribution 0.5 ms; rounds spanned mean 1.00; nodes timing out inside mean 0.0; author behind 0%
+  others, gap 0-0.2 s: 7910 (94.95%), batches 73.0%, mean wait 144 ms, contribution 105.1 ms; rounds spanned mean 1.00; nodes timing out inside mean 0.0; author behind 0%
+  others, gap 0.2-0.35 s: 192 (2.30%), batches 3.4%, mean wait 191 ms, contribution 6.4 ms; rounds spanned mean 1.00; nodes timing out inside mean 0.0; author behind 0%
+  others, gap 0.35-0.7 s: 9 (0.11%), batches 0.3%, mean wait 320 ms, contribution 1.1 ms; rounds spanned mean 1.00; nodes timing out inside mean 0.2; author behind 0%
+  others, gap 0.7-99 s: 9 (0.11%), batches 0.6%, mean wait 499 ms, contribution 3.0 ms; rounds spanned mean 1.00; nodes timing out inside mean 1.7; author behind 0%
+  long gaps (>= 0.35 s, not after a stall) by rounds since the last terminal block: [(None, 18)]
+
+e25: 8846 gaps without a stall, not across a handover; contribution to the mean wait 135.0 ms
+  right after a gap with a stall, gap 0-0.2 s: 107 (1.21%), batches 1.3%, mean wait 392 ms, contribution 5.0 ms; rounds spanned mean 1.00; nodes timing out inside mean 0.0; author behind 2%
+  right after a gap with a stall, gap 0.2-0.35 s: 160 (1.81%), batches 2.5%, mean wait 341 ms, contribution 8.4 ms; rounds spanned mean 1.00; nodes timing out inside mean 0.0; author behind 0%
+  right after a gap with a stall, gap 0.35-0.7 s: 2 (0.02%), batches 0.1%, mean wait 280 ms, contribution 0.2 ms; rounds spanned mean 1.00; nodes timing out inside mean 0.0; author behind 0%
+  right after a gap with a stall, gap 0.7-99 s: 1 (0.01%), batches 0.0%, mean wait 419 ms, contribution 0.2 ms; rounds spanned mean 1.00; nodes timing out inside mean 2.0; author behind 0%
+  others, gap 0-0.2 s: 8376 (94.69%), batches 63.3%, mean wait 180 ms, contribution 114.2 ms; rounds spanned mean 1.00; nodes timing out inside mean 0.0; author behind 5%
+  others, gap 0.2-0.35 s: 185 (2.09%), batches 2.6%, mean wait 178 ms, contribution 4.6 ms; rounds spanned mean 1.00; nodes timing out inside mean 0.0; author behind 11%
+  others, gap 0.35-0.7 s: 7 (0.08%), batches 0.2%, mean wait 252 ms, contribution 0.4 ms; rounds spanned mean 1.00; nodes timing out inside mean 0.1; author behind 0%
+  others, gap 0.7-99 s: 8 (0.09%), batches 0.4%, mean wait 502 ms, contribution 1.9 ms; rounds spanned mean 1.12; nodes timing out inside mean 1.8; author behind 62%
+  long gaps (>= 0.35 s, not after a stall) by rounds since the last terminal block: [(4, 2), (5, 1), (9, 3), (11, 1), (12, 1), (15, 1), (18, 1), (20, 3), (21, 2)]
+
+holder: 9100 gaps without a stall, not across a handover; contribution to the mean wait 123.2 ms
+  right after a gap with a stall, gap 0-0.2 s: 91 (1.00%), batches 1.0%, mean wait 253 ms, contribution 2.5 ms; rounds spanned mean 1.00; nodes timing out inside mean 0.1; author behind 9%
+  right after a gap with a stall, gap 0.2-0.35 s: 171 (1.88%), batches 2.6%, mean wait 364 ms, contribution 9.6 ms; rounds spanned mean 1.00; nodes timing out inside mean 0.1; author behind 1%
+  right after a gap with a stall, gap 0.35-0.7 s: 4 (0.04%), batches 0.1%, mean wait 541 ms, contribution 0.6 ms; rounds spanned mean 1.00; nodes timing out inside mean 0.0; author behind 0%
+  others, gap 0-0.2 s: 8596 (94.46%), batches 64.6%, mean wait 158 ms, contribution 102.2 ms; rounds spanned mean 1.00; nodes timing out inside mean 0.0; author behind 5%
+  others, gap 0.2-0.35 s: 219 (2.41%), batches 3.1%, mean wait 178 ms, contribution 5.4 ms; rounds spanned mean 1.00; nodes timing out inside mean 0.0; author behind 14%
+  others, gap 0.35-0.7 s: 12 (0.13%), batches 0.3%, mean wait 336 ms, contribution 1.1 ms; rounds spanned mean 1.00; nodes timing out inside mean 0.2; author behind 17%
+  others, gap 0.7-99 s: 7 (0.08%), batches 0.4%, mean wait 482 ms, contribution 1.7 ms; rounds spanned mean 1.00; nodes timing out inside mean 3.0; author behind 29%
+  long gaps (>= 0.35 s, not after a stall) by rounds since the last terminal block: [(0, 1), (3, 1), (4, 1), (5, 1), (7, 3), (8, 1), (11, 1), (12, 2), (13, 2), (14, 1), (15, 1), (16, 1), (19, 2), (20, 1)]
+
+##### waitdist
+
+baseline: 392824 batches (72.6%) in blocks ending an ordinary gap; mean wait 143 ms, median 106
+  wait 0-0.2 s: 97.28% of them, contribution to the arm's mean wait 74.4 ms; a stall between birth and block in 0%
+  wait 0.2-0.4 s: 0.97% of them, contribution to the arm's mean wait 1.5 ms; a stall between birth and block in 0%
+  wait 1-2 s: 1.00% of them, contribution to the arm's mean wait 12.0 ms; a stall between birth and block in 100%
+  wait 2-4 s: 0.67% of them, contribution to the arm's mean wait 12.7 ms; a stall between birth and block in 100%
+  wait 4-99 s: 0.09% of them, contribution to the arm's mean wait 2.8 ms; a stall between birth and block in 100%
+
+e0: 395088 batches (73.0%) in blocks ending an ordinary gap; mean wait 144 ms, median 108
+  wait 0-0.2 s: 97.25% of them, contribution to the arm's mean wait 75.6 ms; a stall between birth and block in 0%
+  wait 0.2-0.4 s: 1.18% of them, contribution to the arm's mean wait 1.9 ms; a stall between birth and block in 0%
+  wait 1-2 s: 0.78% of them, contribution to the arm's mean wait 9.9 ms; a stall between birth and block in 100%
+  wait 2-4 s: 0.61% of them, contribution to the arm's mean wait 11.6 ms; a stall between birth and block in 100%
+  wait 4-99 s: 0.18% of them, contribution to the arm's mean wait 6.1 ms; a stall between birth and block in 100%
+
+e25: 425797 batches (63.3%) in blocks ending an ordinary gap; mean wait 180 ms, median 109
+  wait 0-0.2 s: 95.75% of them, contribution to the arm's mean wait 64.6 ms; a stall between birth and block in 0%
+  wait 0.2-0.4 s: 1.32% of them, contribution to the arm's mean wait 1.8 ms; a stall between birth and block in 0%
+  wait 0.4-1 s: 0.05% of them, contribution to the arm's mean wait 0.3 ms; a stall between birth and block in 91%
+  wait 1-2 s: 0.99% of them, contribution to the arm's mean wait 10.8 ms; a stall between birth and block in 100%
+  wait 2-4 s: 1.61% of them, contribution to the arm's mean wait 28.3 ms; a stall between birth and block in 100%
+  wait 4-99 s: 0.29% of them, contribution to the arm's mean wait 8.5 ms; a stall between birth and block in 100%
+
+holder: 432984 batches (64.6%) in blocks ending an ordinary gap; mean wait 158 ms, median 108
+  wait 0-0.2 s: 96.57% of them, contribution to the arm's mean wait 66.5 ms; a stall between birth and block in 0%
+  wait 0.2-0.4 s: 1.32% of them, contribution to the arm's mean wait 1.8 ms; a stall between birth and block in 0%
+  wait 0.4-1 s: 0.01% of them, contribution to the arm's mean wait 0.0 ms; a stall between birth and block in 40%
+  wait 1-2 s: 0.85% of them, contribution to the arm's mean wait 9.6 ms; a stall between birth and block in 100%
+  wait 2-4 s: 1.13% of them, contribution to the arm's mean wait 20.6 ms; a stall between birth and block in 100%
+  wait 4-99 s: 0.12% of them, contribution to the arm's mean wait 3.6 ms; a stall between birth and block in 100%
+
+##### holes
+baseline: commits behind the first node by more than 0.5 s 2.34%, 1 s 1.96%, 3 s 0.76%; share of node-time with the ledger more than 0.5/1/3 s behind: 6.61%/6.14%/0.93%; episodes of more than 3 s per 180 s of a run: 21.4
+e0: commits behind the first node by more than 0.5 s 2.34%, 1 s 1.98%, 3 s 0.79%; share of node-time with the ledger more than 0.5/1/3 s behind: 6.75%/6.31%/0.95%; episodes of more than 3 s per 180 s of a run: 22.1
+e25: commits behind the first node by more than 0.5 s 2.34%, 1 s 2.00%, 3 s 0.67%; share of node-time with the ledger more than 0.5/1/3 s behind: 8.56%/8.19%/0.82%; episodes of more than 3 s per 180 s of a run: 18.3
+holder: commits behind the first node by more than 0.5 s 2.20%, 1 s 1.86%, 3 s 0.71%; share of node-time with the ledger more than 0.5/1/3 s behind: 6.64%/6.23%/0.85%; episodes of more than 3 s per 180 s of a run: 19.2
+
+##### frozen
+
+baseline: 12 runs; node-time with the ledger frozen (> 2.0 s behind): 1.93%, episodes per 180 s 21.5; rounds whose next author is frozen: 153 of 8939 (1.71%); stalled rounds whose next author is frozen: 10 of 248 (4.0%)
+
+e0: 12 runs; node-time with the ledger frozen (> 2.0 s behind): 2.01%, episodes per 180 s 22.5; rounds whose next author is frozen: 162 of 8801 (1.84%); stalled rounds whose next author is frozen: 10 of 231 (4.3%)
+
+e25: 9 runs; node-time with the ledger frozen (> 2.0 s behind): 1.71%, episodes per 180 s 19.8; rounds whose next author is frozen: 139 of 9443 (1.47%); stalled rounds whose next author is frozen: 22 of 331 (6.6%)
+   late-e25-b2: accusation of round 931 (node 25), 4 rounds after the last terminal block; accused frozen: False; epoch entered late (proof formed late): True
+   late-e25-b2: accusation of round 1006 (node 24), 4 rounds after the last terminal block; accused frozen: True; epoch entered late (proof formed late): False
+   late-e25-b3: accusation of round 543 (node 21), 16 rounds after the last terminal block; accused frozen: True; epoch entered late (proof formed late): False
+   late-e25-b3: accusation of round 908 (node 25), 6 rounds after the last terminal block; accused frozen: False; epoch entered late (proof formed late): True
+   late-e25-b4: accusation of round 105 (node 18), 5 rounds after the last terminal block; accused frozen: True; epoch entered late (proof formed late): False
+   late-e25-b4: accusation of round 129 (node 21), 4 rounds after the last terminal block; accused frozen: False; epoch entered late (proof formed late): True
+   late-e25-b4: accusation of round 199 (node 3), 24 rounds after the last terminal block; accused frozen: True; epoch entered late (proof formed late): False
+   late-e25-b4: accusation of round 1082 (node 25), 7 rounds after the last terminal block; accused frozen: True; epoch entered late (proof formed late): False
+   late-e25-b6: accusation of round 79 (node 21), 4 rounds after the last terminal block; accused frozen: False; epoch entered late (proof formed late): True
+   late-e25-b6: accusation of round 254 (node 18), 4 rounds after the last terminal block; accused frozen: False; epoch entered late (proof formed late): True
+   late-e25-b6: accusation of round 481 (node 6), 6 rounds after the last terminal block; accused frozen: False; epoch entered late (proof formed late): True
+   late-e25-b6: accusation of round 979 (node 10), 4 rounds after the last terminal block; accused frozen: False; epoch entered late (proof formed late): True
+   late-e25-b7: accusation of round 482 (node 14), 7 rounds after the last terminal block; accused frozen: True; epoch entered late (proof formed late): False
+   late-e25-b8: accusation of round 304 (node 26), 4 rounds after the last terminal block; accused frozen: False; epoch entered late (proof formed late): True
+   late-e25-b9: accusation of round 408 (node 22), 8 rounds after the last terminal block; accused frozen: True; epoch entered late (proof formed late): False
+   late-e25-b9: accusation of round 882 (node 9), 6 rounds after the last terminal block; accused frozen: True; epoch entered late (proof formed late): True
+   late-e25-b9: accusation of round 905 (node 22), 4 rounds after the last terminal block; accused frozen: False; epoch entered late (proof formed late): True
+
+holder: 9 runs; node-time with the ledger frozen (> 2.0 s behind): 1.81%, episodes per 180 s 20.7; rounds whose next author is frozen: 149 of 9682 (1.54%); stalled rounds whose next author is frozen: 19 of 308 (6.2%)
+   late-e25-holder-b3: accusation of round 250 (node 5), 25 rounds after the last terminal block; accused frozen: True; epoch entered late (proof formed late): False
+   late-e25-holder-b3: accusation of round 978 (node 6), 25 rounds after the last terminal block; accused frozen: True; epoch entered late (proof formed late): False
+   late-e25-holder-b6: accusation of round 531 (node 17), 6 rounds after the last terminal block; accused frozen: True; epoch entered late (proof formed late): False
+   late-e25-holder-b7: accusation of round 659 (node 17), 9 rounds after the last terminal block; accused frozen: True; epoch entered late (proof formed late): False
+   late-e25-holder-b7: accusation of round 1160 (node 3), 10 rounds after the last terminal block; accused frozen: True; epoch entered late (proof formed late): False
+
+##### acctrace
+
+=== late-e25-holder-b3.tgz: accusation of round 250, against node 5 (oahdPekxzpwkoMod); last terminal block before it: (10, 225) (epoch entered, terminal round); next: (11, 251)
+  round 246: proposed by [node 20 at 33.831 (epoch 10)]; no timeout
+  round 247: proposed by [node 11 at 33.957 (epoch 10)]; no timeout
+  round 248: proposed by [node 4 at 34.087 (epoch 10)]; 5 nodes time out 35.104-35.154
+  round 249: proposed by [node 8 at 34.218 (epoch 10)]; 25 nodes time out 35.218-35.282
+  round 250: proposed by [nobody]; 32 nodes time out 35.347-36.365  <-- accused round
+  round 251: proposed by [node 29 at 36.407 (epoch 10)]; no timeout
+  round 252: proposed by [node 25 at 36.700 (epoch 10)]; no timeout
+  round 253: proposed by [node 11 at 36.905 (epoch 11)]; no timeout
+  round 254: proposed by [node 15 at 37.043 (epoch 11)]; no timeout
+  epoch 10 (terminal B225): entered by 31 nodes from 31.409 (node 3) to 31.950; at rounds [227]; the accused entered at 31.472
+  epoch 11 (terminal B251): entered by 31 nodes from 36.903 (node 11) to 37.185; at rounds [253]; the accused entered at 37.131
+    warn 35.350 node 5: No weight table for epoch 11
+    warn 36.358 node 20: Received more than one vote from oahdPekxzpwkoMod
+    warn 36.360 node 8: Received more than one vote from oahdPekxzpwkoMod
+    warn 36.361 node 2: Received more than one vote from oahdPekxzpwkoMod
+    warn 36.361 node 14: Received more than one vote from oahdPekxzpwkoMod
+    warn 36.362 node 29: Received more than one vote from oahdPekxzpwkoMod
+    warn 36.363 node 17: Received more than one vote from oahdPekxzpwkoMod
+    warn 36.363 node 26: Received more than one vote from oahdPekxzpwkoMod
+    warn 36.389 node 10: Received more than one vote from oahdPekxzpwkoMod
+    warn 36.392 node 4: Received more than one vote from oahdPekxzpwkoMod
+    warn 36.392 node 13: Received more than one vote from oahdPekxzpwkoMod
+    warn 36.392 node 19: Received more than one vote from oahdPekxzpwkoMod
+  the accusation reached the ledger of node 0 at 36.968
+  the accused node proposed in rounds near: []
+
+=== late-e25-holder-b3.tgz: accusation of round 978, against node 6 (X6FxbNuwYHUpwZ1s); last terminal block before it: (39, 953) (epoch entered, terminal round); next: (40, 979)
+  round 974: proposed by [node 25 at 156.189 (epoch 39)]; no timeout
+  round 975: proposed by [node 19 at 156.319 (epoch 39)]; no timeout
+  round 976: proposed by [node 24 at 156.423 (epoch 39)]; 3 nodes time out 157.485-157.488
+  round 977: proposed by [node 5 at 156.572 (epoch 39)]; 27 nodes time out 157.572-157.637
+  round 978: proposed by [nobody]; 32 nodes time out 157.707-158.709  <-- accused round
+  round 979: proposed by [node 3 at 158.915 (epoch 39)]; no timeout
+  round 980: proposed by [node 9 at 159.090 (epoch 39)]; no timeout
+  round 981: proposed by [node 3 at 159.262 (epoch 40)]; no timeout
+  round 982: proposed by [node 16 at 159.372 (epoch 40)]; no timeout
+  epoch 39 (terminal B953): entered by 31 nodes from 152.177 (node 20) to 152.433; at rounds [955]; the accused entered at 152.238
+  epoch 40 (terminal B979): entered by 31 nodes from 159.260 (node 3) to 159.531; at rounds [981]; the accused entered at 159.276
+    warn 158.720 node 30: Received more than one vote from X6FxbNuwYHUpwZ1s
+    warn 158.722 node 0: Received more than one vote from X6FxbNuwYHUpwZ1s
+    warn 158.722 node 24: Received more than one vote from X6FxbNuwYHUpwZ1s
+    warn 158.723 node 21: Received more than one vote from X6FxbNuwYHUpwZ1s
+    warn 158.723 node 27: Received more than one vote from X6FxbNuwYHUpwZ1s
+    warn 158.726 node 3: Received more than one vote from X6FxbNuwYHUpwZ1s
+    warn 158.726 node 9: Received more than one vote from X6FxbNuwYHUpwZ1s
+    warn 158.726 node 12: Received more than one vote from X6FxbNuwYHUpwZ1s
+    warn 158.727 node 15: Received more than one vote from X6FxbNuwYHUpwZ1s
+  the accusation reached the ledger of node 0 at 159.276
+  the accused node proposed in rounds near: [948, 972]
+
+=== late-e25-holder-b6.tgz: accusation of round 531, against node 17 (82MwcjGKITpKGsND); last terminal block before it: (22, 525) (epoch entered, terminal round); next: (23, 550)
+  round 527: proposed by [node 8 at 79.881 (epoch 22)]; no timeout
+  round 528: proposed by [node 27 at 80.068 (epoch 22)]; 1 nodes time out 81.162-81.162
+  round 529: proposed by [node 15 at 80.201 (epoch 22)]; 2 nodes time out 81.266-81.270
+  round 530: proposed by [node 29 at 80.314 (epoch 22)]; 26 nodes time out 81.314-81.381
+  round 531: proposed by [nobody]; 30 nodes time out 82.423-82.464  <-- accused round
+  round 532: proposed by [node 29 at 82.501 (epoch 22)]; no timeout
+  round 533: proposed by [node 29 at 82.736 (epoch 22)]; no timeout
+  round 534: proposed by [node 11 at 82.899 (epoch 22)]; no timeout
+  round 535: proposed by [node 11 at 83.089 (epoch 22)]; no timeout
+  epoch 22 (terminal B525): entered by 31 nodes from 79.881 (node 8) to 82.467; at rounds [527]; the accused entered at 82.467
+  epoch 23 (terminal B550): entered by 31 nodes from 85.105 (node 19) to 85.441; at rounds [552]; the accused entered at 85.148
+  the accusation reached the ledger of node 0 at 82.962
+  the accused node proposed in rounds near: [558]
+
+=== late-e25-holder-b7.tgz: accusation of round 659, against node 17 (ogU56+5FXeoY9Ari); last terminal block before it: (27, 650) (epoch entered, terminal round); next: (28, 675)
+  round 655: proposed by [node 19 at 96.595 (epoch 27)]; no timeout
+  round 656: proposed by [node 28 at 96.726 (epoch 27)]; no timeout
+  round 657: proposed by [node 2 at 96.856 (epoch 27)]; 2 nodes time out 97.870-97.922
+  round 658: proposed by [node 27 at 96.965 (epoch 27)]; 28 nodes time out 97.965-98.032
+  round 659: proposed by [node 17 at 99.433 (epoch 27)]; 30 nodes time out 99.069-99.113  <-- accused round
+  round 660: proposed by [node 0 at 99.142 (epoch 27)]; no timeout
+  round 661: proposed by [node 25 at 99.392 (epoch 27)]; no timeout
+  round 662: proposed by [node 16 at 99.580 (epoch 27)]; no timeout
+  round 663: proposed by [node 10 at 99.806 (epoch 27)]; no timeout
+  epoch 27 (terminal B650): entered by 31 nodes from 96.485 (node 27) to 99.394; at rounds [654]; the accused entered at 99.394
+  epoch 28 (terminal B675): entered by 31 nodes from 101.443 (node 0) to 102.040; at rounds [677]; the accused entered at 101.507
+  the accusation reached the ledger of node 0 at 99.645
+  the accused node proposed in rounds near: [659, 679]
+
+=== late-e25-holder-b7.tgz: accusation of round 1160, against node 3 (Ziw36X988O+dX8DH); last terminal block before it: (47, 1150) (epoch entered, terminal round); next: (48, 1175)
+  round 1156: proposed by [node 16 at 180.162 (epoch 47)]; 27 nodes time out 181.162-181.228
+  round 1157: proposed by [node 13 at 182.154 (epoch 47)]; 25 nodes time out 182.268-182.296
+  round 1158: proposed by [node 5 at 182.282 (epoch 47)]; 4 nodes time out 183.296-183.345
+  round 1159: proposed by [node 25 at 182.408 (epoch 47)]; 26 nodes time out 183.407-183.477
+  round 1160: proposed by [node 3 at 184.759 (epoch 47)]; 30 nodes time out 184.514-184.553  <-- accused round
+  round 1161: proposed by [node 4 at 184.598 (epoch 47)]; no timeout
+  round 1162: proposed by [node 6 at 184.865 (epoch 47)]; no timeout
+  round 1163: proposed by [node 29 at 185.020 (epoch 47)]; 7 nodes time out 186.019-186.087
+  round 1164: proposed by [node 27 at 185.136 (epoch 47)]; 24 nodes time out 186.137-186.203
+  epoch 47 (terminal B1150): entered by 31 nodes from 179.820 (node 19) to 184.558; at rounds [1154]; the accused entered at 184.558
+  epoch 48 (terminal B1175): entered by 30 nodes from 189.306 (node 28) to 189.518; at rounds [1179]; the accused entered at 189.376
+  the accusation reached the ledger of node 0 at 185.082
+  the accused node proposed in rounds near: [1160, 1173]
+##### accnode
+== late-e25-holder-b3 node 5, accused round 250
+  ledger pause: B218 at 30.545, then B219 at 35.676 (pause 5.13 s)
+  ledger pause: B248 at 35.683, then B249 at 37.130 (pause 1.45 s)
+  ledger pause: B297 at 42.961, then B298 at 44.464 (pause 1.50 s)
+  31.472 Entered epoch 10 at round 227 (terminal block B225)
+  35.347 Timeout reached for round 250
+  35.350 No weight table for epoch 11
+  36.349 Timeout reached for round 250
+  37.131 Entered epoch 11 at round 253 (terminal block B251)
+  40.265 Entered epoch 12 at round 278 (terminal block B276)
+== late-e25-holder-b3 node 6, accused round 978
+  ledger pause: B949 at 151.759, then B950 at 156.829 (pause 5.07 s)
+  ledger pause: B973 at 156.842, then B974 at 159.091 (pause 2.25 s)
+  ledger pause: B990 at 160.621, then B991 at 162.276 (pause 1.66 s)
+  ledger pause: B1029 at 166.589, then B1031 at 168.188 (pause 1.60 s)
+  151.330 Proposed B948 at epoch 38
+  152.238 Entered epoch 39 at round 955 (terminal block B953)
+  155.925 Proposed B972 at epoch 39
+  157.707 Timeout reached for round 978
+  158.709 Timeout reached for round 978
+  159.276 Entered epoch 40 at round 981 (terminal block B979)
+  163.503 Entered epoch 41 at round 1006 (terminal block B1004)
+== late-e25-holder-b6 node 17, accused round 531
+  ledger pause: B498 at 76.405, then B499 at 81.561 (pause 5.16 s)
+  ledger pause: B524 at 81.670, then B525 at 82.467 (pause 0.80 s)
+  ledger pause: B584 at 89.376, then B585 at 90.338 (pause 0.96 s)
+  76.007 Proposed B497 at epoch 20
+  81.560 Entered epoch 21 at round 502 (terminal block B500)
+  82.467 Entered epoch 22 at round 527 (terminal block B525)
+  85.148 Entered epoch 23 at round 552 (terminal block B550)
+  85.836 Proposed B558 at epoch 23
+== late-e25-holder-b7 node 17, accused round 659
+  ledger pause: B642 at 94.202, then B643 at 99.392 (pause 5.19 s)
+  ledger pause: B684 at 102.775, then B685 at 107.911 (pause 5.14 s)
+  92.232 Entered epoch 26 at round 627 (terminal block B625)
+  99.394 Entered epoch 27 at round 654 (terminal block B650)
+  99.433 Proposed B659 at epoch 27
+  101.507 Entered epoch 28 at round 677 (terminal block B675)
+  101.797 Proposed B679 at epoch 28
+== late-e25-holder-b7 node 3, accused round 1160
+  ledger pause: B1124 at 174.209, then B1125 at 175.632 (pause 1.42 s)
+  ledger pause: B1149 at 178.391, then B1150 at 184.558 (pause 6.17 s)
+  ledger pause: B1162 at 185.153, then B1163 at 186.772 (pause 1.62 s)
+  ledger pause: B1174 at 187.844, then B1175 at 189.376 (pause 1.53 s)
+  175.632 Entered epoch 46 at round 1129 (terminal block B1125)
+  184.558 Entered epoch 47 at round 1154 (terminal block B1150)
+  184.759 Proposed B1160 at epoch 47
+  187.412 Proposed B1173 at epoch 47
+  189.376 Entered epoch 48 at round 1179 (terminal block B1175)
