@@ -18,7 +18,7 @@ PANELS = (
 SERIES = (("baseline", "cbase", "*", "基线"), ("trust2", "ctrust", "square*", "信任 2.0"))
 HEAD = r"""\begin{tikzpicture}
 \begin{groupplot}[paper, group style={group size=3 by 1,horizontal sep=5mm,yticklabels at=edge left},
-  scale only axis,width=4.85cm,height=3.0cm,ymode=log,ymin=250,ymax=8000,
+  scale only axis,width=4.85cm,height=2.6cm,ymode=log,ymin=250,ymax=8000,
   ytick={300,500,1000,2000,5000},yticklabels={300,500,1000,2000,5000},
   xmajorgrids,ymajorgrids,xmin=0,
   legend style={font=\small,legend columns=3,column sep=8pt}]"""
