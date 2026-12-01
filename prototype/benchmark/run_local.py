@@ -294,7 +294,9 @@ def run(args):
         end = time.time() + 2 * args.timeout_delay / 1000 + args.warmup + args.duration   # synchronize, then run
         if args.fault in ("crash", "restart"):               # crash or maintenance restart (DESIGN.md §15.22)
             time.sleep(max(0.0, args.start + args.fault_at - time.time()))
-            for i in hit:
+            for n, i in enumerate(hit):
+                if args.fault == "crash" and args.fault_step:    # one node after another (DESIGN.md §15.65)
+                    time.sleep(max(0.0, args.start + args.fault_at + n * args.fault_step - time.time()))
                 try:
                     os.killpg(procs[node_procs[i][2]].pid, signal.SIGKILL)
                 except ProcessLookupError:
@@ -418,6 +420,8 @@ def main():
     ap.add_argument("--fault-nodes", type=int, default=3, help="number of honest nodes the fault hits")
     ap.add_argument("--fault-at", type=float, default=40.0, help="seconds after the launch the fault starts")
     ap.add_argument("--fault-every", type=float, default=0.0, help="the outage recurs every this many seconds (0: once)")
+    ap.add_argument("--fault-step", type=float, default=0.0,
+                    help="crash: seconds between the crashes of the fault nodes (0: all at --fault-at)")
     ap.add_argument("--fault-for", type=float, default=20.0,
                     help="seconds a restarted node is down, or a region outage lasts")
     ap.add_argument("--l-max-ppm", type=int, default=100_000, help="G1 suspension cap L_max in ppm")
