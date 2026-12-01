@@ -1,4 +1,13 @@
 warning: use of deprecated method `generic_array::GenericArray::<T, N>::as_slice`: please upgrade to generic-array 1.x
+   --> crypto/src/lib.rs:286:23
+    |
+286 |     hasher.finalize().as_slice()[..32].try_into().expect("Unexpected hash length")
+    |                       ^^^^^^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: `crypto` (lib) generated 1 warning
+warning: use of deprecated method `generic_array::GenericArray::<T, N>::as_slice`: please upgrade to generic-array 1.x
   --> mempool/src/processor.rs:30:60
    |
 30 |                 let digest = Digest(Sha512::digest(&batch).as_slice()[..32].try_into().unwrap());
@@ -70,14 +79,14 @@ warning: use of deprecated method `generic_array::GenericArray::<T, N>::as_slice
      |                                  ^^^^^^^^
 
 warning: `consensus` (lib test) generated 10 warnings
-    Finished `release` profile [optimized] target(s) in 0.04s
+    Finished `release` profile [optimized] target(s) in 0.05s
      Running unittests src/lib.rs (target/release/deps/consensus-7824ed76a9f75496)
 
 running 1 test
-{"n": 4, "quorum": 3, "bytes": {"vote": 172, "timeout": 553, "qc": 412, "tc": 819, "block_empty": 665, "block_tc": 1484, "block_100": 3865, "accusation": 404, "attestation": 180, "omission": 688, "e1": 348, "nr": 325}, "us": {"verify_qc": 131, "verify_tc": 169, "verify_accusation": 168, "verify_omission": 228, "verify_e1": 112, "epoch_change_median": 36, "epoch_change_max": 2034}}
-{"n": 31, "quorum": 21, "bytes": {"vote": 172, "timeout": 2641, "qc": 2500, "tc": 5157, "block_empty": 2753, "block_tc": 7910, "block_100": 5953, "accusation": 2636, "attestation": 180, "omission": 3496, "e1": 348, "nr": 325}, "us": {"verify_qc": 572, "verify_tc": 1192, "verify_accusation": 1182, "verify_omission": 1247, "verify_e1": 112, "epoch_change_median": 137, "epoch_change_max": 155}}
-{"n": 100, "quorum": 67, "bytes": {"vote": 172, "timeout": 7977, "qc": 7836, "tc": 16243, "block_empty": 8089, "block_tc": 24332, "block_100": 11289, "accusation": 8340, "attestation": 180, "omission": 10672, "e1": 348, "nr": 325}, "us": {"verify_qc": 1739, "verify_tc": 3806, "verify_accusation": 3806, "verify_omission": 3867, "verify_e1": 113, "epoch_change_median": 410, "epoch_change_max": 446}}
+{"n": 4, "quorum": 3, "bytes": {"vote": 172, "timeout": 553, "qc": 412, "tc": 819, "block_empty": 665, "block_tc": 1484, "block_100": 3865, "accusation": 404, "attestation": 180, "omission": 688, "e1": 348, "nr": 325}, "us": {"verify_qc": 121, "verify_tc": 169, "verify_accusation": 168, "verify_omission": 223, "verify_e1": 112, "epoch_change_median": 36, "epoch_change_max": 61}}
+{"n": 31, "quorum": 21, "bytes": {"vote": 172, "timeout": 2641, "qc": 2500, "tc": 5157, "block_empty": 2753, "block_tc": 7910, "block_100": 5953, "accusation": 2636, "attestation": 180, "omission": 3496, "e1": 348, "nr": 325}, "us": {"verify_qc": 573, "verify_tc": 1186, "verify_accusation": 1181, "verify_omission": 1241, "verify_e1": 112, "epoch_change_median": 139, "epoch_change_max": 150}}
+{"n": 100, "quorum": 67, "bytes": {"vote": 172, "timeout": 7977, "qc": 7836, "tc": 16243, "block_empty": 8089, "block_tc": 24332, "block_100": 11289, "accusation": 8340, "attestation": 180, "omission": 10672, "e1": 348, "nr": 325}, "us": {"verify_qc": 1736, "verify_tc": 3805, "verify_accusation": 3790, "verify_omission": 3844, "verify_e1": 112, "epoch_change_median": 410, "epoch_change_max": 769}}
 test overhead_tests::overhead ... ok
 
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 210 filtered out; finished in 0.85s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 214 filtered out; finished in 0.81s
 

@@ -19,12 +19,12 @@
  Mempool max batch delay: 10 ms
 
  + RESULTS:
- Consensus TPS: 9,987 tx/s
- Consensus BPS: 5,113,114 B/s
- Consensus latency: 18 ms
+ Consensus TPS: 10,003 tx/s
+ Consensus BPS: 5,121,480 B/s
+ Consensus latency: 14 ms
 
- End-to-end TPS: 9,986 tx/s
- End-to-end BPS: 5,112,830 B/s
- End-to-end latency: 30 ms
+ End-to-end TPS: 10,002 tx/s
+ End-to-end BPS: 5,121,024 B/s
+ End-to-end latency: 23 ms
 -----------------------------------------
 
