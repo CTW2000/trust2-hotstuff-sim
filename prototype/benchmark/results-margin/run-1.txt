@@ -1,0 +1,8 @@
+--rate 10000 --warmup 10 --duration 1670 --keys-dir /home/bcds/h2h4_cache/benchmark/results-margin/keys/n31-block-1 --nodes 31 --net base --epoch-length 25 --faults 9 --fault crash --fault-nodes 4 --fault-at 480 --fault-step 300
+[1m[93mWARN[0m: Clients missed their target rate 19 time(s)
+[1m[93mWARN[0m: Nodes timed out 1,107 time(s)
+{'consensus_tps': 8674, 'consensus_latency_ms': 792, 'e2e_latency_ms': 1630, 'timeouts': 1107}
+--rate 10000 --warmup 10 --duration 1670 --keys-dir /home/bcds/h2h4_cache/benchmark/results-margin/keys/n31-block-1 --nodes 31 --net base --epoch-length 25 --faults 9 --fault crash --fault-nodes 4 --fault-at 480 --fault-step 300 --g2-no-reputation
+[1m[93mWARN[0m: Nodes timed out 1,351 time(s)
+{'consensus_tps': 8614, 'consensus_latency_ms': 785, 'e2e_latency_ms': 1628, 'timeouts': 1351}
+margin done
