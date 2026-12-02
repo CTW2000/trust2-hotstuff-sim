@@ -210,6 +210,9 @@ pub struct Core {
     entry: Option<QC>,
     // The entry proof of another node that we have verified and processed (cleared when we enter an epoch).
     entry_seen: Option<Digest>,
+    // P3 (§15.68): the TC on which we entered the current round; none if we entered it on a QC, which our timeouts
+    // carry anyway. It goes to all when the timer fires again in this round.
+    entered_on: Option<TC>,
     // The round at the last round-based cleanup of the detection / accusation / inclusion state.
     last_cleanup: Round,
 }
@@ -309,6 +312,7 @@ impl Core {
             pending_proposal: None,
             entry: None,
             entry_seen: None,
+            entered_on: None,
             last_cleanup: 0,
         }
     }
@@ -931,6 +935,8 @@ impl Core {
         let epoch = self.epochs.epoch();
         // After a restart the table is behind until the chain is replayed: the timeout may be of a later epoch.
         let resent = matches!(&self.last_timeout, Some(t) if t.round == self.round && t.epoch >= epoch);
+        // P3: the timer has fired in this round before, in this epoch or in the one we were in then.
+        let again = matches!(&self.last_timeout, Some(t) if t.round == self.round);
         // H3 across a restart (R8): we have signed in a later epoch than the one our tables are in. Sign nothing of
         // the older epoch; the chain or the others bring us back to ours.
         if !resent && epoch < self.signed_epoch {
@@ -976,6 +982,11 @@ impl Core {
 
         // H6: with it, the proof by which we entered our epoch, for the nodes still in the epoch before.
         self.broadcast_entry().await;
+
+        // P3: the round has outlived a second timer; the others may not have the TC that brought us here.
+        if again {
+            self.hand_on_tc().await;
+        }
 
         // Process our message (once: a resent timeout is already in our aggregator).
         if resent {
@@ -1076,7 +1087,7 @@ impl Core {
             debug!("Assembled {:?}", tc);
 
             // Try to advance the round.
-            self.advance_round(tc.round).await;
+            self.advance_on(&tc).await;
 
             // Broadcast the TC.
             debug!("Broadcasting {:?}", tc);
@@ -1110,6 +1121,7 @@ impl Core {
         // Reset the timer and advance round.
         self.timer.reset();
         self.round = round + 1;
+        self.entered_on = None; // P3: advance_on keeps the TC, if it was one
         debug!("Moved to round {}", self.round);
 
         // Cleanup the vote aggregator.
@@ -1590,7 +1602,7 @@ impl Core {
         if let Some(ref tc) = block.tc {
             self.accuse_from_tc(tc).await;
             self.process_qc(&tc.high_qc).await;
-            self.advance_round(tc.round).await;
+            self.advance_on(tc).await;
         }
 
         // Let's see if we have the block's data. If we don't, the mempool
@@ -1604,6 +1616,37 @@ impl Core {
         self.process_block(block).await
     }
 
+    /// P3 (DESIGN.md §15.68): move to the round after `tc` and keep the TC we entered it on.
+    async fn advance_on(&mut self, tc: &TC) {
+        let before = self.round;
+        self.advance_round(tc.round).await;
+        if self.round > before {
+            self.entered_on = Some(tc.clone());
+        }
+    }
+
+    /// P3 (DESIGN.md §15.68): send the TC on which we entered this round to all. A member that assembles a TC before
+    /// the honest nodes do may send it to some of them only; those move on without having timed out, the others
+    /// are then short of a quorum of timeouts for the round before, and with a silent leader in the new round the
+    /// two groups would stay one round apart for good. A node that entered on a QC needs no such step: its timeouts
+    /// carry its high QC. Called when the timer fires again in the same round, so a round that ends on its first
+    /// timeouts sees no further message.
+    async fn hand_on_tc(&mut self) {
+        let tc = match &self.entered_on {
+            Some(tc) if tc.round + 1 == self.round => tc.clone(),
+            _ => return,
+        };
+        debug!("Handing on {:?}", tc);
+        let addresses = self
+            .committee()
+            .broadcast_addresses(&self.name)
+            .into_iter()
+            .map(|(_, x)| x)
+            .collect();
+        let message = bincode::serialize(&ConsensusMessage::TC(tc)).expect("Failed to serialize timeout certificate");
+        self.network.broadcast(addresses, Bytes::from(message)).await;
+    }
+
     async fn handle_tc(&mut self, tc: TC) -> ConsensusResult<()> {
         self.verify_tc(&tc)?;
         self.accuse_from_tc(&tc).await;
@@ -1613,7 +1656,7 @@ impl Core {
             return Ok(());
         }
         self.process_qc(&tc.high_qc).await;
-        self.advance_round(tc.round).await;
+        self.advance_on(&tc).await;
         let next_leader = self.leader_now(self.round);
         if self.name == next_leader {
             self.propose(Some(tc)).await;
@@ -1642,7 +1685,8 @@ impl Core {
     }
 
     /// Votes, timeouts and TCs of the current epoch are handled; those of a later epoch wait (their QC is
-    /// processed first, it may move us there); those of an older epoch are dropped (H3).
+    /// processed first, it may move us there); those of an older epoch are dropped (H3), but for a TC of the epoch
+    /// before that still moves us on (P3).
     async fn handle_message(&mut self, message: ConsensusMessage) -> ConsensusResult<()> {
         // Observed transactions carry no epoch.
         let message = match message {
@@ -1706,6 +1750,17 @@ impl Core {
                     self.defer(author, m);
                 }
                 Ok(())
+            }
+            // P3 (DESIGN.md §15.68): a TC of the epoch before ours, past its end, for a round we have not left. The
+            // nodes that moved on in the old epoch entered their round on it; handle_tc counts it on both tables
+            // (H5, verify_tc). Not once we hold a QC of our epoch: no valid TC of the old epoch reaches that far.
+            ConsensusMessage::TC(tc)
+                if epoch + 1 == self.epochs.epoch()
+                    && tc.round >= self.round
+                    && self.high_qc.epoch <= tc.epoch
+                    && self.epochs.past_end_of(tc.epoch, tc.round) =>
+            {
+                self.handle_tc(tc).await
             }
             _ if epoch < self.epochs.epoch() => Ok(()),
             ConsensusMessage::Vote(vote) => self.handle_vote(&vote).await,

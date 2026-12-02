@@ -1563,6 +1563,116 @@ async fn p1_the_entry_proof_goes_on_with_the_tc() {
     assert!(tc_at < entry_at);
 }
 
+/// The frames that reach a listener within half a second of the last one.
+async fn frames_so_far(received: &mut Receiver<Bytes>) -> Vec<Bytes> {
+    let mut got = Vec::new();
+    while let Ok(Some(frame)) = timeout(Duration::from_millis(500), received.recv()).await {
+        got.push(frame);
+    }
+    got
+}
+
+#[tokio::test]
+async fn p3_a_round_that_outlives_a_second_timer_hands_on_the_tc_it_was_entered_on() {
+    // DESIGN.md §15.67, §15.68. A member that assembles a TC before the honest nodes do can send it to some of them
+    // only. They move on without having timed out; the others are then short of a quorum of timeouts, and with a
+    // silent leader in the new round the two groups stay one round apart for good. So a node whose timer fires again
+    // in a round it entered on a TC sends that TC to all -- not at the first expiry, where a round normally ends.
+    let committee = committee_with_base_port(19_400);
+    let (mut node, mut rx_proposer) = node_in(committee.clone(), store_at(".db_test_p3_hands_on"), Faults::default(), 0);
+    tokio::spawn(async move { while rx_proposer.recv().await.is_some() {} });
+    let (name, secret) = leader_keys(1);
+    let round = (2..8).find(|round| leader_keys(round + 1).0 != name).unwrap();
+    let (next_leader, _) = leader_keys(round + 1);
+    let (other, _) = keys().into_iter().find(|(key, _)| *key != name && *key != next_leader).unwrap();
+    let mut received = all_frames(committee.address(&other).unwrap());
+    sleep(Duration::from_millis(50)).await;
+
+    let tc = tc_of(round, &QC::genesis(), &committee);
+    let stalled = Timeout::new_from_key(QC::genesis(), round + 1, true, name, &secret);
+    let stalled = Bytes::from(bincode::serialize(&ConsensusMessage::Timeout(stalled)).unwrap());
+    let handed_on = Bytes::from(bincode::serialize(&ConsensusMessage::TC(tc.clone())).unwrap());
+
+    node.handle_message(ConsensusMessage::TC(tc.clone())).await.unwrap();
+    assert_eq!(node.round, round + 1);
+    assert_eq!(node.entered_on.as_ref().map(|tc| tc.round), Some(round));
+    node.local_timeout_round().await.unwrap();
+    assert_eq!(frames_so_far(&mut received).await, vec![stalled.clone()], "the first expiry: the timeout alone");
+    node.local_timeout_round().await.unwrap();
+    assert_eq!(frames_so_far(&mut received).await, vec![stalled.clone(), handed_on.clone()], "the second: with the TC");
+    node.local_timeout_round().await.unwrap();
+    assert_eq!(frames_so_far(&mut received).await, vec![stalled, handed_on], "and at every expiry after it");
+}
+
+#[tokio::test]
+async fn p3_a_round_entered_on_a_qc_hands_on_no_tc() {
+    // The QC a node entered a round on goes out in its timeouts (its high QC); there is no TC to hand on, and the
+    // one of an earlier round is forgotten when a QC moves the node on.
+    let committee = committee_with_base_port(19_500);
+    let (mut node, mut rx_proposer) = node_in(committee.clone(), store_at(".db_test_p3_qc"), Faults::default(), 0);
+    tokio::spawn(async move { while rx_proposer.recv().await.is_some() {} });
+    let name = node.name;
+    let mut received = Vec::new();
+    for (key, _) in keys().into_iter().filter(|(key, _)| *key != name) {
+        received.push(all_frames(committee.address(&key).unwrap()));
+    }
+    sleep(Duration::from_millis(50)).await;
+
+    node.handle_message(ConsensusMessage::TC(tc_of(2, &QC::genesis(), &committee))).await.unwrap();
+    assert_eq!((node.round, node.entered_on.is_some()), (3, true));
+    let b3 = Block::new_from_key_with_tc(QC::genesis(), None, leader_keys(3).0, 3, Vec::new(), &leader_keys(3).1);
+    node.process_qc(&qc_for(&b3)).await;
+    assert_eq!((node.round, node.entered_on.is_some()), (4, false), "entered round 4 on a QC");
+    // What went out so far: the TC of round 2 passed on to the leader of round 3 (P1), if that is not us.
+    for listener in received.iter_mut() {
+        frames_so_far(listener).await;
+    }
+    for _ in 0..3 {
+        node.local_timeout_round().await.unwrap();
+    }
+    for listener in received.iter_mut() {
+        let got = frames_so_far(listener).await;
+        assert_eq!(got.len(), 3, "the timeout of round 4, three times");
+        for frame in got {
+            let message: ConsensusMessage = bincode::deserialize(&frame).unwrap();
+            assert!(matches!(message, ConsensusMessage::Timeout(_)), "no TC goes out of a round entered on a QC");
+        }
+    }
+}
+
+#[tokio::test]
+async fn p3_a_tc_of_the_epoch_before_moves_a_node_of_the_new_epoch_on() {
+    // DESIGN.md §15.67, the case at a handover. The nodes still in the old epoch move on with a TC of that epoch,
+    // past its end, and enter the new epoch afterwards; a node that entered the new epoch first is a round behind
+    // and gets that TC from them (P3). It counts it on both tables (H5) and moves on; before, it dropped it as a
+    // message of an older epoch, and the two groups could stay apart for good.
+    let (mut node, proof) = node_at_the_end_of_the_epoch("p3_old_tc").await;
+    node.handle_message(ConsensusMessage::Entry(proof.clone())).await.unwrap();
+    assert_eq!((node.epochs.epoch(), node.round), (EPOCH + 1, 12));
+
+    // Of a round we have left: dropped, as every message of an older epoch.
+    node.handle_message(ConsensusMessage::TC(tc_in(11, EPOCH, &proof))).await.unwrap();
+    assert_eq!((node.round, node.entered_on.is_some()), (12, false));
+    // Without a quorum: refused.
+    let whole = tc_in(12, EPOCH, &proof);
+    let short = TC { votes: whole.votes[..2].to_vec(), ..whole.clone() };
+    assert!(node.handle_message(ConsensusMessage::TC(short)).await.is_err());
+    assert_eq!(node.round, 12);
+    // Of our round, past the end of its epoch, with a quorum of both tables: we enter round 13 on it.
+    node.handle_message(ConsensusMessage::TC(whole)).await.unwrap();
+    assert_eq!((node.epochs.epoch(), node.round), (EPOCH + 1, 13));
+    assert_eq!(node.entered_on.as_ref().map(|tc| (tc.epoch, tc.round)), Some((EPOCH, 12)));
+
+    // Once we hold a QC of the new epoch, no TC of the old one is taken: none that is valid reaches that far.
+    let b13 = block_in(proof.clone(), Some(tc_in(12, EPOCH, &proof)), 13, EPOCH + 1);
+    node.handle_proposal(&b13).await.unwrap();
+    let b14 = block_in(qc_in(&b13), None, 14, EPOCH + 1);
+    node.handle_proposal(&b14).await.unwrap();
+    assert_eq!((node.round, node.high_qc.epoch), (14, EPOCH + 1));
+    node.handle_message(ConsensusMessage::TC(tc_in(15, EPOCH, &proof))).await.unwrap();
+    assert_eq!(node.round, 14);
+}
+
 #[tokio::test]
 async fn nr_timeouts_make_an_accusation() {
     // G2: NR = 1 timeouts of a round from more than 2/3 of the weight go to the proposer as an AT accusation.
