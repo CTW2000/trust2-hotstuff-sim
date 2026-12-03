@@ -21,8 +21,9 @@ are kept for the check against the code of aptos-core.
 
 A run whose facts file exists is skipped, so the batch can be started again after a stop; while the file
 results-rmain/pause exists the batch waits before its next run (another experiment can use the server).
-Run from prototype/benchmark/:
-    mkdir -p results-rmain && (setsid nohup python3 rmain.py > results-rmain/run.log 2>&1 < /dev/null &)"""
+Run from prototype/benchmark/ (all ten blocks, or the blocks named: `1` or `2-10`):
+    mkdir -p results-rmain && (setsid nohup python3 rmain.py > results-rmain/run.log 2>&1 < /dev/null &)
+    python3 rmain.py 1 > results-rmain/run-1.log 2>&1"""
 import json
 import os
 import re
@@ -180,5 +181,8 @@ if __name__ == "__main__":      # the pool of the log parser starts a fork serve
         shutil.rmtree(OUT, ignore_errors=True)
         main(blocks=(1,), duration=30, only="A-Q10-t")
         main(blocks=(1,), duration=30, only="A-S10-n")
+    elif len(sys.argv) > 1:                                  # the blocks named: "1" or "2-10"
+        first, _, last = sys.argv[1].partition("-")
+        main(blocks=range(int(first), int(last or first) + 1))
     else:
         main()
