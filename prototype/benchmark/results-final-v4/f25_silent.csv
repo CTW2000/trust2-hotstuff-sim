@@ -1,0 +1,6 @@
+scenario,build,nodes,net,epoch_length,rep,faults,consensus_tps,consensus_latency_ms,e2e_tps,e2e_latency_ms,timeouts,client_misses,timeout_rounds,top_round,rounds_per_s,epochs,lag_median_ms,lag_max_ms,accusations_faulty,g2_excluded_faulty,min_r_faulty,honest_cut,faulty_share_end
+silent,trust2,31,base,25,1,3,10100,339,9962,883,27,0,35,577,5.8,23,67,70,20,3,900000,0,0.0881
+silent,trust2,31,base,25,2,3,9848,329,9798,691,22,0,29,627,6.3,25,67,75,14,3,900000,0,0.0881
+silent,trust2,31,base,25,3,3,9753,275,9571,643,23,0,29,628,6.3,26,67,71,15,3,900000,0,0.0884
+silent,trust2,31,base,25,4,3,9367,509,9355,909,26,0,33,597,6.0,24,66,75,17,3,900000,0,0.0879
+silent,trust2,31,base,25,5,3,9823,306,9662,704,26,0,34,588,5.9,24,67,70,16,3,900000,0,0.0879

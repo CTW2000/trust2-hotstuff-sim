@@ -1,0 +1,5 @@
+nodes,otx_rate,cores,throttled_pct,timeouts,e2e_latency
+31,200,9.64,1.0,0,344 ms
+31,500,12.01,100.0,0,370 ms
+31,1000,12.01,100.0,0,575 ms
+31,2000,12.02,100.0,29,0 ms

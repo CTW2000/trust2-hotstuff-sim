@@ -21,11 +21,11 @@ CapNorm rejects the roster under a 50000 ppm entity cap (4 licensed entities hol
 
  + RESULTS:
  Consensus TPS: 10,005 tx/s
- Consensus BPS: 5,122,561 B/s
+ Consensus BPS: 5,122,390 B/s
  Consensus latency: 7 ms
 
- End-to-end TPS: 10,005 tx/s
- End-to-end BPS: 5,122,390 B/s
+ End-to-end TPS: 10,004 tx/s
+ End-to-end BPS: 5,122,220 B/s
  End-to-end latency: 12 ms
 -----------------------------------------
 

@@ -1,4 +1,4 @@
-[1m[93mWARN[0m: Nodes timed out 108 time(s)
+[1m[93mWARN[0m: Nodes timed out 103 time(s)
 
 -----------------------------------------
  SUMMARY:
@@ -20,12 +20,12 @@
  Mempool max batch delay: 10 ms
 
  + RESULTS:
- Consensus TPS: 9,489 tx/s
- Consensus BPS: 4,858,531 B/s
- Consensus latency: 158 ms
+ Consensus TPS: 9,483 tx/s
+ Consensus BPS: 4,855,277 B/s
+ Consensus latency: 63 ms
 
- End-to-end TPS: 9,468 tx/s
- End-to-end BPS: 4,847,851 B/s
- End-to-end latency: 1,040 ms
+ End-to-end TPS: 9,459 tx/s
+ End-to-end BPS: 4,842,942 B/s
+ End-to-end latency: 879 ms
 -----------------------------------------
 

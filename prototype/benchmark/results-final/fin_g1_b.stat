@@ -1,10 +1,10 @@
   nodes: Counter({'honest': 25, 'regressor': 3, 'invalid block': 3})
-  evidence on the ledger (type, culprit role): {('E3', 'regressor'): 7, ('E2', 'invalid block'): 21}
+  evidence on the ledger (type, culprit role): {('E3', 'regressor'): 65, ('E2', 'invalid block'): 22}
   punished entities by role: {'regressor': 3, 'invalid block': 3}
-    invalid block jRnyZLtjzNkE5lx8: L3@3 queued@3 L4@7 downgraded@15 L4@29 L4@30 downgraded@37 L4@54 downgraded@62
-    invalid block KUlNNQKRF7YDrC3j: L3@5 queued@5 L4@7 L4@10 downgraded@15 L4@32 L4@34 L4@38 downgraded@40 L4@59 L4@63 downgraded@67
-    invalid block A1Yr98fowsu+lHoR: L3@8 queued@8 L4@10 L4@14 downgraded@18 L4@36 L4@38 downgraded@44 L4@63 L4@68 downgraded@71
-    regressor    RXoHLewOz8Rs699Q: L3@3 queued@3 suspended@3
-    regressor    VHBoPNoN8mt5vnnF: L3@3 queued@3 suspended@3
-    regressor    FuaQ54QAhhcId+br: L3@3 queued@3 suspended@3
+    invalid block Y83Y5QYtpK7cPVgf: L3@3 queued@3 suspended@3
+    invalid block UuD4t1f/329RCLQU: L3@3 queued@3 L4@7 L4@10 L4@14 downgraded@15 L4@36 L4@39 downgraded@44 L4@62 L4@68 downgraded@70 L4@91 L4@96
+    invalid block O/FKPa2ydD3CAOU6: L3@6 queued@6 L4@34 L4@35 L4@38 downgraded@42 L4@62 L4@66 downgraded@70 L4@90 L4@98 downgraded@98 L4@101 downgraded@109
+    regressor    h7kI+i0EpizI2iH6: L3@3 queued@3 suspended@3
+    regressor    xCIRPGbv/PKPEnP8: L3@3 queued@3 suspended@3
+    regressor    QqKOucCKt9FFurjM: L3@3 queued@3 L4@6 L4@10 L4@14 downgraded@14 L4@18 L4@22 L4@26 downgraded@26 L4@30 L4@34 L4@38 downgraded@38
   most entities suspended at once: 3

@@ -1,0 +1,5 @@
+scenario,build,nodes,net,epoch_length,rep,frame,late_p,consensus_tps,consensus_latency_ms,e2e_tps,e2e_latency_ms,timeouts,client_misses,timeout_rounds,top_round,rounds_per_s,epochs,lag_median_ms,lag_max_ms,accusations_honest,honest_cut,faulty_share_end,accusations_faulty,g2_excluded_faulty,min_r_faulty
+framers+late,trust2,10,base,25,1,2,0.1,7844,2317,7837,2951,185,0,301,486,1.9,20,206,1065,2,0,0.2,,,
+late,trust2,10,base,25,1,,0.1,9958,487,9954,866,96,0,195,1208,4.8,49,184,1066,3,0,,,,
+framers+late,trust2,10,base,25,2,2,0.1,6922,2008,6916,2799,188,0,287,465,1.9,19,1031,15504,,0,0.1919,6,1,900000
+late,trust2,10,base,25,2,,0.1,9740,464,9731,877,105,0,212,1152,4.6,46,189,1090,3,0,,,,
