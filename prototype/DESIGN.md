@@ -5161,7 +5161,7 @@ AT 增多的原因（`benchmark/votecls.py` 读本文规则 30 次运行的全�
 - `benchmark/storms.py`：每个搁置的提议重试了多少次，同一个块到达同一个节点多少份。
 - §15.72 保留的两次运行（第 11、26 次，INFO 级）用 `benchmark/longstall.py` 对照：停顿前后各视图的出块、其余节点的提交、超时。
 - 试验的代码在分支 `trial/stall-refetch`，服务器上在单独的目录 `~/h2h4_stall` 编译；主线的目录 `~/h2h4_p3` 和可执行文件没有动。
-- 数据：`benchmark/results-stalldbg/`（5 次调试运行的摘要）、`benchmark/results-stalltrial/`（试跑 7 次的表、摘要和 `storms.txt`）。完整日志每次约 105 MB，留在服务器：`~/h2h4_p3/benchmark/results-stalldbg/dbg_logs/`（第 1、2、5 次）和 `~/h2h4_stall/benchmark/results-stalltrial/trial_logs/`（7 次）。
+- 数据：`benchmark/results-stalldbg/`（5 次调试运行的摘要；第 2 次没有汇总行，脚本当时读不了调试级日志而中断，日志保留并单独分析，脚本随后改过）、`benchmark/results-stalltrial/`（试跑 7 次的表、摘要和 `storms.txt`）。完整日志每次约 105 MB，留在服务器：`~/h2h4_p3/benchmark/results-stalldbg/dbg_logs/`（第 1、2、5 次）和 `~/h2h4_stall/benchmark/results-stalltrial/trial_logs/`（7 次）。
 
 #### 一、约 5.1 秒的停顿：三条补取路径同时迟到，重试又排在 10 秒之后
 
