@@ -1,0 +1,113 @@
+--rate 10000 --warmup 10 --duration 180 --keys-dir /home/bcds/h2h4_p3/benchmark/results-rmain/keys/block-6 --build trust2 --nodes 31 --net base --epoch-length 25 --leader-rule trust2 --late-p 0.1
+[1m[93mWARN[0m: Nodes timed out 33 time(s)
+{'consensus_tps': 9992, 'consensus_latency_ms': 350, 'e2e_latency_ms': 558, 'timeouts': 33}
+diag-P10-trust2-b6-1: lag_max 5015 ms, most accusations of one honest member 1, honest convictions 0
+--rate 10000 --warmup 10 --duration 180 --keys-dir /home/bcds/h2h4_p3/benchmark/results-rmain/keys/block-3 --build trust2 --nodes 31 --net base --epoch-length 25 --leader-rule trust2 --late-p 0.1
+[1m[93mWARN[0m: Clients missed their target rate 12 time(s)
+[1m[93mWARN[0m: Nodes timed out 47 time(s)
+{'consensus_tps': 9985, 'consensus_latency_ms': 474, 'e2e_latency_ms': 754, 'timeouts': 47}
+diag-P10-trust2-b3-2: lag_max 4822 ms, most accusations of one honest member 1, honest convictions 0
+--rate 10000 --warmup 10 --duration 180 --keys-dir /home/bcds/h2h4_p3/benchmark/results-rmain/keys/block-8 --build trust2 --nodes 31 --net base --epoch-length 25 --leader-rule trust2 --late-p 0.1
+[1m[93mWARN[0m: Nodes timed out 46 time(s)
+{'consensus_tps': 9978, 'consensus_latency_ms': 351, 'e2e_latency_ms': 649, 'timeouts': 46}
+diag-P10-trust2-b8-3: lag_max 5082 ms, most accusations of one honest member 1, honest convictions 0
+--rate 10000 --warmup 10 --duration 180 --keys-dir /home/bcds/h2h4_p3/benchmark/results-rmain/keys/block-6 --build trust2 --nodes 31 --net base --epoch-length 25 --leader-rule trust2 --late-p 0.1
+[1m[93mWARN[0m: Clients missed their target rate 4 time(s)
+[1m[93mWARN[0m: Nodes timed out 36 time(s)
+{'consensus_tps': 9925, 'consensus_latency_ms': 376, 'e2e_latency_ms': 612, 'timeouts': 36}
+diag-P10-trust2-b6-4: lag_max 4776 ms, most accusations of one honest member 1, honest convictions 0
+--rate 10000 --warmup 10 --duration 180 --keys-dir /home/bcds/h2h4_p3/benchmark/results-rmain/keys/block-3 --build trust2 --nodes 31 --net base --epoch-length 25 --leader-rule trust2 --late-p 0.1
+[1m[93mWARN[0m: Nodes timed out 39 time(s)
+{'consensus_tps': 9992, 'consensus_latency_ms': 399, 'e2e_latency_ms': 644, 'timeouts': 39}
+diag-P10-trust2-b3-5: lag_max 4757 ms, most accusations of one honest member 0, honest convictions 0
+--rate 10000 --warmup 10 --duration 180 --keys-dir /home/bcds/h2h4_p3/benchmark/results-rmain/keys/block-8 --build trust2 --nodes 31 --net base --epoch-length 25 --leader-rule trust2 --late-p 0.1
+[1m[93mWARN[0m: Clients missed their target rate 4 time(s)
+[1m[93mWARN[0m: Nodes timed out 46 time(s)
+{'consensus_tps': 9979, 'consensus_latency_ms': 390, 'e2e_latency_ms': 651, 'timeouts': 46}
+diag-P10-trust2-b8-6: lag_max 5663 ms, most accusations of one honest member 1, honest convictions 0
+--rate 10000 --warmup 10 --duration 180 --keys-dir /home/bcds/h2h4_p3/benchmark/results-rmain/keys/block-6 --build trust2 --nodes 31 --net base --epoch-length 25 --leader-rule trust2 --late-p 0.1
+[1m[93mWARN[0m: Nodes timed out 42 time(s)
+{'consensus_tps': 9981, 'consensus_latency_ms': 400, 'e2e_latency_ms': 661, 'timeouts': 42}
+diag-P10-trust2-b6-7: lag_max 2406 ms, most accusations of one honest member 0, honest convictions 0
+--rate 10000 --warmup 10 --duration 180 --keys-dir /home/bcds/h2h4_p3/benchmark/results-rmain/keys/block-3 --build trust2 --nodes 31 --net base --epoch-length 25 --leader-rule trust2 --late-p 0.1
+[1m[93mWARN[0m: Nodes timed out 36 time(s)
+{'consensus_tps': 10000, 'consensus_latency_ms': 353, 'e2e_latency_ms': 589, 'timeouts': 36}
+diag-P10-trust2-b3-8: lag_max 3885 ms, most accusations of one honest member 1, honest convictions 0
+--rate 10000 --warmup 10 --duration 180 --keys-dir /home/bcds/h2h4_p3/benchmark/results-rmain/keys/block-8 --build trust2 --nodes 31 --net base --epoch-length 25 --leader-rule trust2 --late-p 0.1
+[1m[93mWARN[0m: Clients missed their target rate 4 time(s)
+[1m[93mWARN[0m: Nodes timed out 30 time(s)
+{'consensus_tps': 9926, 'consensus_latency_ms': 315, 'e2e_latency_ms': 520, 'timeouts': 30}
+diag-P10-trust2-b8-9: lag_max 3628 ms, most accusations of one honest member 0, honest convictions 0
+--rate 10000 --warmup 10 --duration 180 --keys-dir /home/bcds/h2h4_p3/benchmark/results-rmain/keys/block-6 --build trust2 --nodes 31 --net base --epoch-length 25 --leader-rule trust2 --late-p 0.1
+[1m[93mWARN[0m: Clients missed their target rate 4 time(s)
+[1m[93mWARN[0m: Nodes timed out 37 time(s)
+{'consensus_tps': 9990, 'consensus_latency_ms': 323, 'e2e_latency_ms': 573, 'timeouts': 37}
+diag-P10-trust2-b6-10: lag_max 4779 ms, most accusations of one honest member 0, honest convictions 0
+--rate 10000 --warmup 10 --duration 180 --keys-dir /home/bcds/h2h4_p3/benchmark/results-rmain/keys/block-3 --build trust2 --nodes 31 --net base --epoch-length 25 --leader-rule trust2 --late-p 0.1
+[1m[93mWARN[0m: Nodes timed out 56 time(s)
+{'consensus_tps': 9708, 'consensus_latency_ms': 498, 'e2e_latency_ms': 797, 'timeouts': 56}
+diag-P10-trust2-b3-11: lag_max 8489 ms, most accusations of one honest member 4, honest convictions 1 -- kept
+--rate 10000 --warmup 10 --duration 180 --keys-dir /home/bcds/h2h4_p3/benchmark/results-rmain/keys/block-8 --build trust2 --nodes 31 --net base --epoch-length 25 --leader-rule trust2 --late-p 0.1
+[1m[93mWARN[0m: Clients missed their target rate 3 time(s)
+[1m[93mWARN[0m: Nodes timed out 41 time(s)
+{'consensus_tps': 9919, 'consensus_latency_ms': 381, 'e2e_latency_ms': 620, 'timeouts': 41}
+diag-P10-trust2-b8-12: lag_max 4809 ms, most accusations of one honest member 0, honest convictions 0
+--rate 10000 --warmup 10 --duration 180 --keys-dir /home/bcds/h2h4_p3/benchmark/results-rmain/keys/block-6 --build trust2 --nodes 31 --net base --epoch-length 25 --leader-rule trust2 --late-p 0.1
+[1m[93mWARN[0m: Nodes timed out 37 time(s)
+{'consensus_tps': 9976, 'consensus_latency_ms': 325, 'e2e_latency_ms': 547, 'timeouts': 37}
+diag-P10-trust2-b6-13: lag_max 5065 ms, most accusations of one honest member 0, honest convictions 0
+--rate 10000 --warmup 10 --duration 180 --keys-dir /home/bcds/h2h4_p3/benchmark/results-rmain/keys/block-3 --build trust2 --nodes 31 --net base --epoch-length 25 --leader-rule trust2 --late-p 0.1
+[1m[93mWARN[0m: Nodes timed out 31 time(s)
+{'consensus_tps': 9959, 'consensus_latency_ms': 336, 'e2e_latency_ms': 551, 'timeouts': 31}
+diag-P10-trust2-b3-14: lag_max 3082 ms, most accusations of one honest member 1, honest convictions 0
+--rate 10000 --warmup 10 --duration 180 --keys-dir /home/bcds/h2h4_p3/benchmark/results-rmain/keys/block-8 --build trust2 --nodes 31 --net base --epoch-length 25 --leader-rule trust2 --late-p 0.1
+[1m[93mWARN[0m: Nodes timed out 41 time(s)
+{'consensus_tps': 9992, 'consensus_latency_ms': 349, 'e2e_latency_ms': 598, 'timeouts': 41}
+diag-P10-trust2-b8-15: lag_max 4753 ms, most accusations of one honest member 0, honest convictions 0
+--rate 10000 --warmup 10 --duration 180 --keys-dir /home/bcds/h2h4_p3/benchmark/results-rmain/keys/block-6 --build trust2 --nodes 31 --net base --epoch-length 25 --leader-rule trust2 --late-p 0.1
+[1m[93mWARN[0m: Nodes timed out 38 time(s)
+{'consensus_tps': 9991, 'consensus_latency_ms': 371, 'e2e_latency_ms': 601, 'timeouts': 38}
+diag-P10-trust2-b6-16: lag_max 3681 ms, most accusations of one honest member 0, honest convictions 0
+--rate 10000 --warmup 10 --duration 180 --keys-dir /home/bcds/h2h4_p3/benchmark/results-rmain/keys/block-3 --build trust2 --nodes 31 --net base --epoch-length 25 --leader-rule trust2 --late-p 0.1
+[1m[93mWARN[0m: Nodes timed out 36 time(s)
+{'consensus_tps': 9955, 'consensus_latency_ms': 356, 'e2e_latency_ms': 586, 'timeouts': 36}
+diag-P10-trust2-b3-17: lag_max 4372 ms, most accusations of one honest member 0, honest convictions 0
+--rate 10000 --warmup 10 --duration 180 --keys-dir /home/bcds/h2h4_p3/benchmark/results-rmain/keys/block-8 --build trust2 --nodes 31 --net base --epoch-length 25 --leader-rule trust2 --late-p 0.1
+[1m[93mWARN[0m: Nodes timed out 42 time(s)
+{'consensus_tps': 9917, 'consensus_latency_ms': 350, 'e2e_latency_ms': 610, 'timeouts': 42}
+diag-P10-trust2-b8-18: lag_max 4810 ms, most accusations of one honest member 1, honest convictions 0
+--rate 10000 --warmup 10 --duration 180 --keys-dir /home/bcds/h2h4_p3/benchmark/results-rmain/keys/block-6 --build trust2 --nodes 31 --net base --epoch-length 25 --leader-rule trust2 --late-p 0.1
+[1m[93mWARN[0m: Clients missed their target rate 1 time(s)
+[1m[93mWARN[0m: Nodes timed out 32 time(s)
+{'consensus_tps': 10042, 'consensus_latency_ms': 320, 'e2e_latency_ms': 541, 'timeouts': 32}
+diag-P10-trust2-b6-19: lag_max 3873 ms, most accusations of one honest member 1, honest convictions 0
+--rate 10000 --warmup 10 --duration 180 --keys-dir /home/bcds/h2h4_p3/benchmark/results-rmain/keys/block-3 --build trust2 --nodes 31 --net base --epoch-length 25 --leader-rule trust2 --late-p 0.1
+[1m[93mWARN[0m: Nodes timed out 42 time(s)
+{'consensus_tps': 9993, 'consensus_latency_ms': 362, 'e2e_latency_ms': 610, 'timeouts': 42}
+diag-P10-trust2-b3-20: lag_max 2487 ms, most accusations of one honest member 0, honest convictions 0
+--rate 10000 --warmup 10 --duration 180 --keys-dir /home/bcds/h2h4_p3/benchmark/results-rmain/keys/block-8 --build trust2 --nodes 31 --net base --epoch-length 25 --leader-rule trust2 --late-p 0.1
+[1m[93mWARN[0m: Clients missed their target rate 6 time(s)
+[1m[93mWARN[0m: Nodes timed out 36 time(s)
+{'consensus_tps': 9979, 'consensus_latency_ms': 339, 'e2e_latency_ms': 579, 'timeouts': 36}
+diag-P10-trust2-b8-21: lag_max 1861 ms, most accusations of one honest member 1, honest convictions 0
+--rate 10000 --warmup 10 --duration 180 --keys-dir /home/bcds/h2h4_p3/benchmark/results-rmain/keys/block-6 --build trust2 --nodes 31 --net base --epoch-length 25 --leader-rule trust2 --late-p 0.1
+[1m[93mWARN[0m: Nodes timed out 32 time(s)
+{'consensus_tps': 9971, 'consensus_latency_ms': 351, 'e2e_latency_ms': 565, 'timeouts': 32}
+diag-P10-trust2-b6-22: lag_max 5705 ms, most accusations of one honest member 1, honest convictions 0
+--rate 10000 --warmup 10 --duration 180 --keys-dir /home/bcds/h2h4_p3/benchmark/results-rmain/keys/block-3 --build trust2 --nodes 31 --net base --epoch-length 25 --leader-rule trust2 --late-p 0.1
+[1m[93mWARN[0m: Nodes timed out 33 time(s)
+{'consensus_tps': 10040, 'consensus_latency_ms': 339, 'e2e_latency_ms': 559, 'timeouts': 33}
+diag-P10-trust2-b3-23: lag_max 4777 ms, most accusations of one honest member 1, honest convictions 0
+--rate 10000 --warmup 10 --duration 180 --keys-dir /home/bcds/h2h4_p3/benchmark/results-rmain/keys/block-8 --build trust2 --nodes 31 --net base --epoch-length 25 --leader-rule trust2 --late-p 0.1
+[1m[93mWARN[0m: Nodes timed out 38 time(s)
+{'consensus_tps': 9971, 'consensus_latency_ms': 358, 'e2e_latency_ms': 599, 'timeouts': 38}
+diag-P10-trust2-b8-24: lag_max 4787 ms, most accusations of one honest member 1, honest convictions 0
+--rate 10000 --warmup 10 --duration 180 --keys-dir /home/bcds/h2h4_p3/benchmark/results-rmain/keys/block-6 --build trust2 --nodes 31 --net base --epoch-length 25 --leader-rule trust2 --late-p 0.1
+[1m[93mWARN[0m: Nodes timed out 42 time(s)
+{'consensus_tps': 10042, 'consensus_latency_ms': 388, 'e2e_latency_ms': 649, 'timeouts': 42}
+diag-P10-trust2-b6-25: lag_max 4815 ms, most accusations of one honest member 1, honest convictions 0
+--rate 10000 --warmup 10 --duration 180 --keys-dir /home/bcds/h2h4_p3/benchmark/results-rmain/keys/block-3 --build trust2 --nodes 31 --net base --epoch-length 25 --leader-rule trust2 --late-p 0.1
+[1m[93mWARN[0m: Nodes timed out 50 time(s)
+{'consensus_tps': 9967, 'consensus_latency_ms': 357, 'e2e_latency_ms': 604, 'timeouts': 50}
+diag-P10-trust2-b3-26: lag_max 11197 ms, most accusations of one honest member 1, honest convictions 0 -- kept
+rmaindiag done: 2 runs kept
