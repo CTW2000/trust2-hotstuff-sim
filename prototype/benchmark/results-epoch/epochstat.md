@@ -1,4 +1,4 @@
-# The epoch length (DESIGN.md 15.56): 56 runs, blocks [1, 2, 3, 4]
+# The epoch length (DESIGN.md 15.56): 112 runs, blocks [1, 2, 3, 4, 5, 6, 7, 8]
 
 Median [min, max] over the runs of an arm.
 
@@ -9,49 +9,49 @@ Median [min, max] over the runs of an arm.
 
 | arm | runs | rounds/s | timed-out rounds per 1000 | end-to-end ms | stalls | stalls next to a handover | handovers | per handover |
 |---|---|---|---|---|---|---|---|---|
-| baseline | 4 | 6.5 [6.2, 6.7] | 70.3 [55.5, 84.2] | 564 [540, 599] | 36 [30, 42] | 10 [7, 12] | 0 [0, 0] | - |
-| e25 | 4 | 6.3 [6.2, 6.4] | 77.4 [69.0, 79.8] | 612 [584, 714] | 36 [33, 38] | 10 [7, 11] | 48 [48, 49] | 0.22 [0.14, 0.23] |
-| e50 | 4 | 6.5 [6.0, 6.8] | 61.0 [45.8, 86.5] | 634 [550, 670] | 30 [25, 40] | 6 [5, 8] | 25 [23, 26] | 0.25 [0.19, 0.32] |
-| e100 | 4 | 6.3 [6.1, 7.0] | 70.9 [41.6, 77.7] | 634 [515, 699] | 36 [22, 39] | 3 [0, 8] | 12 [12, 14] | 0.24 [0.00, 0.67] |
-| e400 | 4 | 6.5 [6.2, 6.7] | 65.0 [51.2, 71.2] | 584 [520, 653] | 33 [26, 36] | 0 [0, 1] | 4 [3, 4] | 0.12 [0.00, 0.33] |
-| e0 | 4 | 6.6 [6.0, 7.0] | 57.5 [37.1, 90.6] | 558 [517, 641] | 30 [22, 41] | 6 [2, 8] | 0 [0, 0] | - |
+| baseline | 8 | 6.6 [6.5, 6.7] | 67.1 [57.9, 77.5] | 553 [524, 567] | 34 [32, 39] | 8 [5, 12] | 0 [0, 0] | - |
+| e25 | 8 | 6.5 [6.3, 6.6] | 72.4 [68.9, 91.5] | 574 [563, 604] | 36 [32, 39] | 10 [4, 14] | 49 [48, 50] | 0.19 [0.08, 0.29] |
+| e50 | 8 | 6.2 [5.9, 6.8] | 84.1 [53.3, 110.6] | 604 [522, 681] | 39 [26, 48] | 4 [3, 7] | 24 [23, 26] | 0.17 [0.12, 0.29] |
+| e100 | 8 | 6.4 [6.2, 6.7] | 71.6 [58.2, 87.1] | 576 [516, 646] | 36 [29, 41] | 3 [0, 5] | 13 [12, 13] | 0.25 [0.00, 0.38] |
+| e400 | 8 | 6.5 [6.2, 6.8] | 63.4 [50.5, 86.6] | 554 [511, 636] | 33 [28, 42] | 0 [0, 1] | 4 [3, 4] | 0.00 [0.00, 0.33] |
+| e0 | 8 | 6.5 [6.3, 6.8] | 69.1 [52.1, 79.9] | 550 [516, 589] | 34 [28, 39] | 8 [6, 12] | 0 [0, 0] | - |
 
 ### Trust 2.0 against the baseline
 
 | comparison | metric | blocks | median relative difference | 90% interval | signed rank W (n) | p | p (Holm) | within +-15% |
 |---|---|---|---|---|---|---|---|---|
-| e25 against the baseline | end-to-end latency | 4 | +11.6% | [+2.6%, +18.2%] | 10 (4) | 0.125 | 1.000 | no |
-| e25 against the baseline | rounds/s | 4 | -1.5% | [-6.0%, -0.8%] | 0 (3) | 0.250 | 1.000 | yes |
-| e25 against the baseline | timed-out rounds per 1000 | 4 | +4.4% | [-7.9%, +29.3%] | 7 (4) | 0.625 | 1.000 | no |
-| e50 against the baseline | end-to-end latency | 4 | +9.7% | [-3.3%, +24.1%] | 9 (4) | 0.250 | 1.000 | no |
-| e50 against the baseline | rounds/s | 4 | +2.3% | [-10.4%, +4.8%] | 3 (3) | 1.000 | 1.000 | yes |
-| e50 against the baseline | timed-out rounds per 1000 | 4 | -22.4% | [-31.9%, +55.8%] | 4 (4) | 0.875 | 1.000 | no |
-| e100 against the baseline | end-to-end latency | 4 | +8.5% | [-7.7%, +29.4%] | 8 (4) | 0.375 | 1.000 | no |
-| e100 against the baseline | rounds/s | 4 | -0.8% | [-9.0%, +3.8%] | 2 (3) | 0.750 | 1.000 | yes |
-| e100 against the baseline | timed-out rounds per 1000 | 4 | -5.5% | [-43.2%, +21.5%] | 4 (4) | 0.875 | 1.000 | no |
-| e400 against the baseline | end-to-end latency | 4 | +0.0% | [-6.8%, +20.9%] | 6 (4) | 0.875 | 1.000 | no |
-| e400 against the baseline | rounds/s | 4 | +1.5% | [-3.7%, +4.8%] | 3 (3) | 1.000 | 1.000 | yes |
-| e400 against the baseline | timed-out rounds per 1000 | 4 | -13.3% | [-25.5%, +28.3%] | 3 (4) | 0.625 | 1.000 | no |
-| e0 against the baseline | end-to-end latency | 4 | -4.4% | [-7.3%, +18.7%] | 4 (4) | 0.875 | 1.000 | no |
-| e0 against the baseline | rounds/s | 4 | +4.0% | [-3.7%, +7.7%] | 6 (4) | 0.875 | 1.000 | yes |
-| e0 against the baseline | timed-out rounds per 1000 | 4 | -23.5% | [-49.4%, +63.2%] | 4 (4) | 0.875 | 1.000 | no |
+| e25 against the baseline | end-to-end latency | 8 | +5.4% | [+1.7%, +8.9%] | 35 (8) | 0.016 | 0.234 | yes |
+| e25 against the baseline | rounds/s | 8 | -2.3% | [-4.5%, -0.7%] | 0 (6) | 0.031 | 0.438 | yes |
+| e25 against the baseline | timed-out rounds per 1000 | 8 | +13.4% | [+0.8%, +26.7%] | 32 (8) | 0.055 | 0.492 | no |
+| e50 against the baseline | end-to-end latency | 8 | +7.6% | [+1.0%, +15.3%] | 33 (8) | 0.039 | 0.469 | no |
+| e50 against the baseline | rounds/s | 8 | -6.1% | [-8.2%, -1.5%] | 1 (7) | 0.031 | 0.438 | yes |
+| e50 against the baseline | timed-out rounds per 1000 | 8 | +19.6% | [+6.7%, +35.1%] | 33 (8) | 0.039 | 0.469 | no |
+| e100 against the baseline | end-to-end latency | 8 | +3.1% | [+0.8%, +7.8%] | 33 (8) | 0.039 | 0.469 | yes |
+| e100 against the baseline | rounds/s | 8 | -3.8% | [-4.6%, -0.8%] | 3 (7) | 0.078 | 0.547 | yes |
+| e100 against the baseline | timed-out rounds per 1000 | 8 | +4.4% | [-4.8%, +11.1%] | 24 (8) | 0.461 | 1.000 | yes |
+| e400 against the baseline | end-to-end latency | 8 | +0.0% | [-3.6%, +11.2%] | 23 (8) | 0.547 | 1.000 | yes |
+| e400 against the baseline | rounds/s | 8 | -0.8% | [-3.8%, +1.5%] | 8.5 (7) | 0.391 | 1.000 | yes |
+| e400 against the baseline | timed-out rounds per 1000 | 8 | -0.9% | [-22.3%, +12.4%] | 16 (8) | 0.844 | 1.000 | no |
+| e0 against the baseline | end-to-end latency | 8 | +0.9% | [-1.6%, +2.4%] | 23 (8) | 0.547 | 1.000 | yes |
+| e0 against the baseline | rounds/s | 8 | -2.3% | [-3.1%, +0.0%] | 1 (6) | 0.062 | 0.500 | yes |
+| e0 against the baseline | timed-out rounds per 1000 | 8 | +1.3% | [-14.4%, +12.7%] | 20 (8) | 0.844 | 1.000 | yes |
 
 ### Trust 2.0 with handovers against a single epoch
 
 | comparison | metric | blocks | median relative difference | 90% interval | signed rank W (n) | p | p (Holm) | within +-15% |
 |---|---|---|---|---|---|---|---|---|
-| e25 against e0 | end-to-end latency | 4 | +12.4% | [-1.2%, +17.9%] | 9 (4) | 0.250 | 1.000 | no |
-| e25 against e0 | rounds/s | 4 | -4.5% | [-8.6%, +0.3%] | 3 (4) | 0.625 | 1.000 | yes |
-| e25 against e0 | timed-out rounds per 1000 | 4 | +34.9% | [-11.9%, +63.4%] | 9 (4) | 0.250 | 1.000 | no |
-| e50 against e0 | end-to-end latency | 4 | +5.7% | [+4.0%, +23.4%] | 10 (4) | 0.125 | 1.000 | no |
-| e50 against e0 | rounds/s | 4 | +0.0% | [-3.6%, +1.5%] | 1 (2) | 1.000 | 1.000 | yes |
-| e50 against e0 | timed-out rounds per 1000 | 4 | +0.2% | [-10.5%, +58.7%] | 6 (4) | 0.875 | 1.000 | no |
-| e100 against e0 | end-to-end latency | 4 | +9.8% | [-0.4%, +16.3%] | 9 (4) | 0.250 | 1.000 | no |
-| e100 against e0 | rounds/s | 4 | -2.2% | [-4.5%, +0.8%] | 1 (3) | 0.500 | 1.000 | yes |
-| e100 against e0 | timed-out rounds per 1000 | 4 | +16.4% | [-14.2%, +23.4%] | 8 (4) | 0.375 | 1.000 | no |
-| e400 against e0 | end-to-end latency | 4 | +1.4% | [+0.7%, +8.7%] | 10 (4) | 0.125 | 1.000 | yes |
-| e400 against e0 | rounds/s | 4 | -1.5% | [-4.3%, +3.3%] | 2 (3) | 0.750 | 1.000 | yes |
-| e400 against e0 | timed-out rounds per 1000 | 4 | +13.2% | [-21.4%, +26.7%] | 7 (4) | 0.625 | 1.000 | no |
+| e25 against e0 | end-to-end latency | 8 | +4.0% | [-0.3%, +10.9%] | 30 (8) | 0.109 | 1.000 | yes |
+| e25 against e0 | rounds/s | 8 | +0.8% | [-3.8%, +1.6%] | 11 (7) | 0.688 | 1.000 | yes |
+| e25 against e0 | timed-out rounds per 1000 | 8 | +9.8% | [-3.8%, +36.3%] | 29 (8) | 0.148 | 1.000 | no |
+| e50 against e0 | end-to-end latency | 8 | +6.8% | [+0.1%, +14.6%] | 31 (8) | 0.078 | 0.938 | yes |
+| e50 against e0 | rounds/s | 8 | -4.6% | [-8.3%, +2.4%] | 7.5 (8) | 0.164 | 1.000 | yes |
+| e50 against e0 | timed-out rounds per 1000 | 8 | +33.5% | [-6.9%, +56.8%] | 29 (8) | 0.148 | 1.000 | no |
+| e100 against e0 | end-to-end latency | 8 | +3.0% | [-0.6%, +6.5%] | 25 (7) | 0.078 | 0.938 | yes |
+| e100 against e0 | rounds/s | 8 | -0.8% | [-3.8%, +1.6%] | 11 (7) | 0.672 | 1.000 | yes |
+| e100 against e0 | timed-out rounds per 1000 | 8 | +7.3% | [-9.4%, +22.0%] | 25 (8) | 0.383 | 1.000 | no |
+| e400 against e0 | end-to-end latency | 8 | +0.2% | [-3.2%, +8.7%] | 22 (8) | 0.641 | 1.000 | yes |
+| e400 against e0 | rounds/s | 8 | +0.0% | [-3.1%, +4.0%] | 21 (8) | 0.742 | 1.000 | yes |
+| e400 against e0 | timed-out rounds per 1000 | 8 | -1.2% | [-19.3%, +20.4%] | 18 (8) | 1.000 | 1.000 | no |
 
 ## Three silent leaders
 
@@ -60,42 +60,42 @@ Median [min, max] over the runs of an arm.
 
 | arm | runs | rounds/s | timed-out rounds per 1000 | end-to-end ms | stalls | stalls next to a handover | handovers | per handover | all three convicted by round | excluded by the table from round | top round |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| e25-on | 4 | 5.2 [4.7, 5.7] | 75.7 [60.5, 97.5] | 1108 [952, 1257] | 75 [65, 86] | 20 [16, 28] | 40 [36, 43] | 0.50 [0.37, 0.78] | 138 [128, 144] | 190 [177, 202] (4 of 4 runs) | 992 [892, 1075] |
-| e25-off | 4 | 5.2 [4.7, 5.7] | 75.8 [60.4, 97.1] | 1112 [950, 1285] | 75 [65, 86] | 20 [16, 27] | 40 [36, 44] | 0.50 [0.36, 0.75] | 138 [128, 144] | 190 [177, 202] (4 of 4 runs) | 991 [886, 1077] |
-| e50-on | 4 | 5.3 [4.9, 5.4] | 72.0 [69.2, 85.6] | 988 [851, 1127] | 72 [70, 80] | 10 [5, 13] | 20 [19, 21] | 0.52 [0.24, 0.68] | 118 [108, 185] | 204 [202, 253] (4 of 4 runs) | 1006 [935, 1026] |
-| e50-off | 4 | 5.3 [4.9, 5.4] | 72.0 [69.2, 85.6] | 986 [852, 1128] | 72 [70, 80] | 10 [5, 13] | 20 [19, 21] | 0.52 [0.24, 0.68] | 118 [108, 185] | 204 [202, 253] (4 of 4 runs) | 1007 [935, 1026] |
-| e100-on | 4 | 4.7 [4.5, 5.2] | 95.9 [76.1, 102.1] | 1166 [968, 1209] | 85 [75, 88] | 8 [7, 12] | 10 [9, 10] | 0.91 [0.70, 1.33] | 142 [102, 168] | 302 [302, 303] (4 of 4 runs) | 892 [862, 985] |
-| e100-off | 4 | 4.7 [4.5, 5.2] | 95.9 [76.2, 102.1] | 1168 [967, 1207] | 85 [75, 88] | 8 [7, 12] | 10 [9, 10] | 0.91 [0.70, 1.33] | 142 [102, 168] | 302 [302, 303] (4 of 4 runs) | 892 [862, 984] |
-| e400-on | 4 | 3.3 [3.3, 3.5] | 177.7 [161.0, 181.5] | 1540 [1452, 1563] | 113 [108, 114] | 0 [0, 0] | 2 [2, 2] | 0.00 [0.00, 0.00] | 122 [102, 176] | - (0 of 4 runs) | 636 [628, 671] |
-| e400-off | 4 | 3.3 [3.3, 3.5] | 176.3 [161.0, 182.7] | 1532 [1445, 1560] | 112 [108, 114] | 0 [0, 0] | 2 [2, 2] | 0.00 [0.00, 0.00] | 122 [102, 176] | - (0 of 4 runs) | 638 [624, 671] |
+| e25-on | 8 | 5.8 [5.6, 6.5] | 60.1 [43.2, 68.5] | 870 [746, 945] | 66 [53, 72] | 18 [9, 20] | 44 [43, 50] | 0.40 [0.20, 0.47] | 138 [110, 301] | 190 [157, 356] (8 of 8 runs) | 1106 [1065, 1227] |
+| e25-off | 8 | 5.8 [5.6, 6.4] | 60.4 [43.4, 68.6] | 870 [749, 947] | 66 [53, 72] | 18 [9, 20] | 44 [43, 49] | 0.40 [0.20, 0.47] | 138 [110, 301] | 190 [157, 356] (8 of 8 runs) | 1107 [1064, 1222] |
+| e50-on | 8 | 5.2 [5.1, 5.6] | 79.8 [69.1, 86.9] | 908 [804, 1088] | 78 [73, 83] | 8 [3, 13] | 20 [20, 22] | 0.40 [0.15, 0.65] | 161 [64, 243] | 252 [153, 355] (8 of 8 runs) | 1002 [967, 1056] |
+| e50-off | 8 | 5.2 [5.1, 5.6] | 79.9 [69.1, 86.9] | 908 [805, 1085] | 78 [73, 83] | 8 [3, 13] | 20 [20, 22] | 0.40 [0.15, 0.65] | 161 [64, 243] | 252 [153, 355] (8 of 8 runs) | 1002 [967, 1056] |
+| e100-on | 8 | 4.9 [4.6, 5.4] | 95.7 [72.6, 105.8] | 1057 [868, 1102] | 88 [75, 93] | 3 [0, 6] | 10 [9, 11] | 0.33 [0.00, 0.60] | 146 [115, 226] | 302 [302, 402] (8 of 8 runs) | 925 [879, 1033] |
+| e100-off | 8 | 4.9 [4.6, 5.4] | 95.1 [72.7, 105.8] | 1054 [867, 1102] | 88 [75, 93] | 3 [0, 6] | 10 [9, 11] | 0.33 [0.00, 0.60] | 146 [115, 226] | 302 [302, 402] (8 of 8 runs) | 925 [879, 1031] |
+| e400-on | 8 | 3.4 [2.9, 3.7] | 185.2 [160.7, 241.4] | 1288 [1153, 1497] | 120 [113, 132] | 0 [0, 2] | 2 [2, 2] | 0.25 [0.00, 1.00] | 128 [107, 318] | - (0 of 8 runs) | 648 [551, 703] |
+| e400-off | 8 | 3.4 [2.9, 3.7] | 185.2 [160.7, 239.6] | 1288 [1157, 1500] | 120 [113, 131] | 0 [0, 2] | 2 [2, 2] | 0.25 [0.00, 1.00] | 128 [107, 318] | - (0 of 8 runs) | 648 [551, 703] |
 
 ### H5 on against off, by epoch length
 
 | comparison | metric | blocks | median relative difference | 90% interval | signed rank W (n) | p | p (Holm) | within +-15% |
 |---|---|---|---|---|---|---|---|---|
-| e25: on against off | end-to-end latency | 4 | -0.3% | [-2.2%, +0.1%] | 1 (3) | 0.500 | 1.000 | yes |
-| e25: on against off | rounds/s | 4 | +0.0% | [+0.0%, +0.0%] | 0 (0) | 1.000 | 1.000 | yes |
-| e25: on against off | timed-out rounds per 1000 | 4 | +0.1% | [-0.2%, +0.5%] | 7 (4) | 0.625 | 1.000 | yes |
-| e50: on against off | end-to-end latency | 4 | -0.1% | [-0.1%, +0.5%] | 4 (4) | 0.875 | 1.000 | yes |
-| e50: on against off | rounds/s | 4 | +0.0% | [+0.0%, +0.0%] | 0 (0) | 1.000 | 1.000 | yes |
-| e50: on against off | timed-out rounds per 1000 | 4 | +0.0% | [+0.0%, +0.1%] | 1 (1) | 1.000 | 1.000 | yes |
-| e100: on against off | end-to-end latency | 4 | +0.0% | [-0.2%, +0.2%] | 5 (4) | 1.000 | 1.000 | yes |
-| e100: on against off | rounds/s | 4 | +0.0% | [+0.0%, +0.0%] | 0 (0) | 1.000 | 1.000 | yes |
-| e100: on against off | timed-out rounds per 1000 | 4 | +0.0% | [-0.1%, +0.0%] | 0 (1) | 1.000 | 1.000 | yes |
-| e400: on against off | end-to-end latency | 4 | +0.3% | [-0.3%, +1.3%] | 8 (4) | 0.375 | 1.000 | yes |
-| e400: on against off | rounds/s | 4 | +0.0% | [+0.0%, +0.0%] | 0 (0) | 1.000 | 1.000 | yes |
-| e400: on against off | timed-out rounds per 1000 | 4 | +0.3% | [-0.6%, +0.9%] | 4 (3) | 0.750 | 1.000 | yes |
+| e25: on against off | end-to-end latency | 8 | -0.1% | [-0.2%, +0.2%] | 12 (7) | 0.812 | 1.000 | yes |
+| e25: on against off | rounds/s | 8 | +0.0% | [+0.0%, +0.8%] | 3 (3) | 1.000 | 1.000 | yes |
+| e25: on against off | timed-out rounds per 1000 | 8 | -0.1% | [-0.5%, +0.2%] | 12 (8) | 0.461 | 1.000 | yes |
+| e50: on against off | end-to-end latency | 8 | +0.0% | [-0.1%, +0.2%] | 12 (6) | 0.844 | 1.000 | yes |
+| e50: on against off | rounds/s | 8 | +0.0% | [+0.0%, +0.0%] | 1 (1) | 1.000 | 1.000 | yes |
+| e50: on against off | timed-out rounds per 1000 | 8 | +0.0% | [-0.1%, +0.0%] | 1 (3) | 0.500 | 1.000 | yes |
+| e100: on against off | end-to-end latency | 8 | +0.0% | [-0.0%, +0.2%] | 10 (5) | 0.625 | 1.000 | yes |
+| e100: on against off | rounds/s | 8 | +0.0% | [+0.0%, +0.0%] | 0 (0) | 1.000 | 1.000 | yes |
+| e100: on against off | timed-out rounds per 1000 | 8 | +0.0% | [+0.0%, +0.1%] | 4 (3) | 0.750 | 1.000 | yes |
+| e400: on against off | end-to-end latency | 8 | +0.0% | [-0.1%, +0.2%] | 15 (7) | 0.938 | 1.000 | yes |
+| e400: on against off | rounds/s | 8 | +0.0% | [+0.0%, +0.0%] | 0 (0) | 1.000 | 1.000 | yes |
+| e400: on against off | timed-out rounds per 1000 | 8 | +0.0% | [+0.0%, +0.0%] | 1 (2) | 1.000 | 1.000 | yes |
 
 ### With H5: longer epochs against 25 rounds
 
 | comparison | metric | blocks | median relative difference | 90% interval | signed rank W (n) | p | p (Holm) | within +-15% |
 |---|---|---|---|---|---|---|---|---|
-| e50 against e25 | end-to-end latency | 4 | -10.5% | [-14.0%, -8.8%] | 0 (4) | 0.125 | 1.000 | yes |
-| e50 against e25 | rounds/s | 4 | +2.0% | [-7.0%, +4.3%] | 3 (3) | 1.000 | 1.000 | yes |
-| e50 against e25 | timed-out rounds per 1000 | 4 | -5.8% | [-12.3%, +7.7%] | 4 (4) | 0.875 | 1.000 | yes |
-| e100 against e25 | end-to-end latency | 4 | +8.7% | [-23.0%, +19.4%] | 6 (4) | 0.875 | 1.000 | no |
-| e100 against e25 | rounds/s | 4 | -13.3% | [-15.3%, +10.6%] | 1 (4) | 0.250 | 1.000 | no |
-| e100 against e25 | timed-out rounds per 1000 | 4 | +33.7% | [-21.9%, +52.5%] | 9 (4) | 0.250 | 1.000 | no |
-| e400 against e25 | end-to-end latency | 4 | +39.4% | [+23.1%, +64.2%] | 10 (4) | 0.125 | 1.000 | no |
-| e400 against e25 | rounds/s | 4 | -37.1% | [-40.4%, -30.4%] | 0 (4) | 0.125 | 1.000 | no |
-| e400 against e25 | timed-out rounds per 1000 | 4 | +139.5% | [+65.0%, +190.6%] | 10 (4) | 0.125 | 1.000 | no |
+| e50 against e25 | end-to-end latency | 8 | +9.4% | [-1.8%, +19.9%] | 27 (8) | 0.250 | 0.250 | no |
+| e50 against e25 | rounds/s | 8 | -9.3% | [-13.1%, -7.0%] | 0 (7) | 0.016 | 0.070 | yes |
+| e50 against e25 | timed-out rounds per 1000 | 8 | +29.3% | [+25.5%, +44.2%] | 36 (8) | 0.008 | 0.070 | no |
+| e100 against e25 | end-to-end latency | 8 | +21.8% | [+0.9%, +37.4%] | 32 (8) | 0.055 | 0.109 | no |
+| e100 against e25 | rounds/s | 8 | -16.5% | [-19.9%, -13.9%] | 0 (8) | 0.008 | 0.070 | no |
+| e100 against e25 | timed-out rounds per 1000 | 8 | +61.8% | [+46.7%, +75.3%] | 36 (8) | 0.008 | 0.070 | no |
+| e400 against e25 | end-to-end latency | 8 | +48.3% | [+36.7%, +62.8%] | 36 (8) | 0.008 | 0.070 | no |
+| e400 against e25 | rounds/s | 8 | -42.6% | [-43.0%, -41.7%] | 0 (8) | 0.008 | 0.070 | no |
+| e400 against e25 | timed-out rounds per 1000 | 8 | +222.8% | [+197.4%, +252.4%] | 36 (8) | 0.008 | 0.070 | no |

@@ -202,7 +202,7 @@ def rejected(rows):
 def report():
     L = ["# cap、u_max、B_rep、r_min 的敏感性\n",
          "每次只改一个参数，其余取默认值（cap 0.10、u_max 0.25、B_rep 0.10、r_min 0.7）；其余同 dirTtruV12（公式 A、"
-         "γ = 10²、按本文交接规则），n = 31（10 家持牌、12 家未认证、9 个小节点）。加粗行为默认值。\n"]
+         "γ = 300、按本文交接规则），n = 31（10 家持牌、12 家未认证、9 个小节点）。加粗行为默认值。\n"]
     st = load("static")
     for pop in POPS if st else ():
         nl, nu, na = POPS[pop][0]
