@@ -1,0 +1,23 @@
+--rate 10000 --warmup 10 --duration 180 --keys-dir /home/bcds/h2h4_stall/benchmark/results-rmain/keys/block-3 --build trust2 --nodes 31 --net base --epoch-length 25 --leader-rule trust2 --debug --late-p 0.1
+[1m[93mWARN[0m: Nodes timed out 45 time(s)
+{'consensus_tps': 9981, 'consensus_latency_ms': 393, 'e2e_latency_ms': 678, 'timeouts': 45}
+trial-current-b3-1: e2e 678 ms, rounds 1140, timeout rounds 109, lag median 324 max 9014 ms, ledger stalls >= 2.5 s: 110 (>= 4.5 s: 21, longest 10.09), no-table refusals 1, accusations 4 (most of one member 3), convictions 0
+   fetches of a block the node did not have: 2922; first copy within 1 s: 2896; later or never: 26 (0.89%)
+--rate 10000 --warmup 10 --duration 180 --keys-dir /home/bcds/h2h4_stall/benchmark/results-rmain/keys/block-3 --build trust2 --nodes 31 --net base --epoch-length 25 --leader-rule trust2 --debug --late-p 0.1 --refetch
+[1m[93mWARN[0m: Clients missed their target rate 24 time(s)
+[1m[93mWARN[0m: Nodes timed out 38 time(s)
+{'consensus_tps': 9979, 'consensus_latency_ms': 390, 'e2e_latency_ms': 629, 'timeouts': 38}
+trial-refetch-b3-1: e2e 629 ms, rounds 1167, timeout rounds 98, lag median 376 max 4780 ms, ledger stalls >= 2.5 s: 96 (>= 4.5 s: 18, longest 6.33), no-table refusals 28, accusations 1 (most of one member 1), convictions 0
+   fetches of a block the node did not have: 3134; first copy within 1 s: 3110; later or never: 24 (0.77%)
+--rate 10000 --warmup 10 --duration 180 --keys-dir /home/bcds/h2h4_stall/benchmark/results-rmain/keys/block-3 --build trust2 --nodes 31 --net base --epoch-length 25 --leader-rule trust2 --debug --late-p 0.1 --sync-retry-delay 1000
+[1m[93mWARN[0m: Nodes timed out 40 time(s)
+{'consensus_tps': 9981, 'consensus_latency_ms': 401, 'e2e_latency_ms': 659, 'timeouts': 40}
+trial-retry1-b3-1: e2e 659 ms, rounds 1192, timeout rounds 94, lag median 313 max 5066 ms, ledger stalls >= 2.5 s: 87 (>= 4.5 s: 1, longest 5.12), no-table refusals 0, accusations 1 (most of one member 1), convictions 0
+   fetches of a block the node did not have: 3046; first copy within 1 s: 3015; later or never: 31 (1.02%)
+--rate 10000 --warmup 10 --duration 180 --keys-dir /home/bcds/h2h4_stall/benchmark/results-rmain/keys/block-3 --build trust2 --nodes 31 --net base --epoch-length 25 --leader-rule trust2 --debug --late-p 0.1 --refetch --sync-retry-delay 1000
+[1m[93mWARN[0m: Clients missed their target rate 12 time(s)
+[1m[93mWARN[0m: Nodes timed out 20 time(s)
+{'consensus_tps': 9991, 'consensus_latency_ms': 296, 'e2e_latency_ms': 475, 'timeouts': 20}
+trial-both-b3-1: e2e 475 ms, rounds 1306, timeout rounds 58, lag median 309 max 1320 ms, ledger stalls >= 2.5 s: 0 (>= 4.5 s: 0, longest 0), no-table refusals 0, accusations 0 (most of one member 0), convictions 0
+   fetches of a block the node did not have: 3509; first copy within 1 s: 3488; later or never: 21 (0.60%)
+stalltrial done

@@ -1,0 +1,21 @@
+== dbg-P10-trust2-b3-1
+held-back proposals 9, tries: median 1, most 1, with 20 tries or more: 0; most copies of one block at one node 11, blocks with 50 copies or more at one node 0
+== dbg-P10-trust2-b3-2
+held-back proposals 10, tries: median 1, most 5, with 20 tries or more: 0; most copies of one block at one node 17, blocks with 50 copies or more at one node 0
+== dbg-P10-trust2-b3-5
+held-back proposals 7, tries: median 1, most 3, with 20 tries or more: 0; most copies of one block at one node 14, blocks with 50 copies or more at one node 0
+== trial-all-b3-1
+held-back proposals 5, tries: median 1, most 1, with 20 tries or more: 0; most copies of one block at one node 35, blocks with 50 copies or more at one node 0
+== trial-both-b3-1
+held-back proposals 4, tries: median 1, most 1, with 20 tries or more: 0; most copies of one block at one node 35, blocks with 50 copies or more at one node 0
+== trial-current-b3-1
+held-back proposals 10, tries: median 1, most 2094, with 20 tries or more: 1; most copies of one block at one node 5453, blocks with 50 copies or more at one node 1
+  node-11.log round 1029: 2094 tries from 08:34:40.163 to 08:34:43.808, waits for hDoirebFWxzRNDEC (5453 copies)
+== trial-once-b3-1
+held-back proposals 10, tries: median 1, most 3, with 20 tries or more: 0; most copies of one block at one node 11, blocks with 50 copies or more at one node 0
+== trial-ours-b3-1
+held-back proposals 8, tries: median 1, most 3, with 20 tries or more: 0; most copies of one block at one node 11, blocks with 50 copies or more at one node 0
+== trial-refetch-b3-1
+held-back proposals 6, tries: median 1, most 1, with 20 tries or more: 0; most copies of one block at one node 11, blocks with 50 copies or more at one node 0
+== trial-retry1-b3-1
+held-back proposals 5, tries: median 1, most 1, with 20 tries or more: 0; most copies of one block at one node 35, blocks with 50 copies or more at one node 0

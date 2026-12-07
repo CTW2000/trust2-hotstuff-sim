@@ -1,0 +1,5 @@
+fetches of a block the node did not have: 3509; first copy within 1 s: 3488; later or never: 21 (0.60%)
+   of the slow ones, first copy 5 s after the block was created (the late proposal itself): 0
+   slow ones by time to the first copy (s): {1.0: 17, 'never': 3, 2.0: 1}
+   quick ones by number of copies in all: {1: 7, 2: 14, 3: 36, 4: 3095, 5: 336}
+

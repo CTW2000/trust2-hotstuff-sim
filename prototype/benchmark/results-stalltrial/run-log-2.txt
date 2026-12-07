@@ -1,0 +1,18 @@
+--rate 10000 --warmup 10 --duration 180 --keys-dir /home/bcds/h2h4_stall/benchmark/results-rmain/keys/block-3 --build trust2 --nodes 31 --net base --epoch-length 25 --leader-rule trust2 --debug --late-p 0.1 --ask-once
+[1m[93mWARN[0m: Nodes timed out 38 time(s)
+{'consensus_tps': 9987, 'consensus_latency_ms': 374, 'e2e_latency_ms': 646, 'timeouts': 38}
+trial-once-b3-1: e2e 646 ms, rounds 1163, timeout rounds 96, lag median 310 max 4795 ms, ledger stalls >= 2.5 s: 110 (>= 4.5 s: 22, longest 6.27), no-table refusals 58, accusations 2 (most of one member 2), convictions 0, most tries of one held-back proposal 3 (over 50 tries: 0 proposals), most copies of one block at one node 11
+   fetches of a block the node did not have: 3126; first copy within 1 s: 3103; later or never: 23 (0.74%)
+--rate 10000 --warmup 10 --duration 180 --keys-dir /home/bcds/h2h4_stall/benchmark/results-rmain/keys/block-3 --build trust2 --nodes 31 --net base --epoch-length 25 --leader-rule trust2 --debug --late-p 0.1 --refetch --ask-once
+[1m[93mWARN[0m: Clients missed their target rate 6 time(s)
+[1m[93mWARN[0m: Nodes timed out 32 time(s)
+{'consensus_tps': 10124, 'consensus_latency_ms': 324, 'e2e_latency_ms': 537, 'timeouts': 32}
+trial-ours-b3-1: e2e 537 ms, rounds 1229, timeout rounds 76, lag median 336 max 1947 ms, ledger stalls >= 2.5 s: 42 (>= 4.5 s: 19, longest 5.3), no-table refusals 8, accusations 1 (most of one member 1), convictions 0, most tries of one held-back proposal 3 (over 50 tries: 0 proposals), most copies of one block at one node 11
+   fetches of a block the node did not have: 3282; first copy within 1 s: 3259; later or never: 23 (0.70%)
+--rate 10000 --warmup 10 --duration 180 --keys-dir /home/bcds/h2h4_stall/benchmark/results-rmain/keys/block-3 --build trust2 --nodes 31 --net base --epoch-length 25 --leader-rule trust2 --debug --late-p 0.1 --refetch --ask-once --sync-retry-delay 1000
+[1m[93mWARN[0m: Clients missed their target rate 2 time(s)
+[1m[93mWARN[0m: Nodes timed out 25 time(s)
+{'consensus_tps': 9968, 'consensus_latency_ms': 303, 'e2e_latency_ms': 503, 'timeouts': 25}
+trial-all-b3-1: e2e 503 ms, rounds 1275, timeout rounds 71, lag median 297 max 1779 ms, ledger stalls >= 2.5 s: 2 (>= 4.5 s: 0, longest 2.52), no-table refusals 0, accusations 0 (most of one member 0), convictions 0, most tries of one held-back proposal 1 (over 50 tries: 0 proposals), most copies of one block at one node 35
+   fetches of a block the node did not have: 3471; first copy within 1 s: 3448; later or never: 23 (0.66%)
+stalltrial done
