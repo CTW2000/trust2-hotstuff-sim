@@ -1,0 +1,238 @@
+=== run 11 (diag-P10-trust2-b3-11)
+largest lag of a node at any handover (s, node): [(8.49, 16), (3.57, 25), (2.44, 29)]
+
+== node 16: lag at handovers above 1 s (epoch: s): {18: 2.09, 19: 8.49, 20: 1.52, 42: 1.03}
+   ledger stalls over 2 s (from, to, s, after block, next block): [('41.26', '43.67', 2.41, 258, 259), ('67.63', '74.73', 7.1, 415, 416), ('75.47', '80.94', 5.46, 427, 432), ('80.94', '89.03', 8.1, 432, 433), ('117.85', '120.47', 2.62, 657, 658), ('123.39', '125.74', 2.35, 686, 687), ('160.58', '163.11', 2.52, 917, 918), ('173.46', '175.86', 2.4, 999, 1000)]
+   proposed B245 at 38.37; timeouts elsewhere at 0 nodes
+   proposed B271 at 44.61; timeouts elsewhere at 0 nodes
+   proposed B297 at 47.86; timeouts elsewhere at 0 nodes
+   proposed B326 at 52.61; timeouts elsewhere at 0 nodes
+   proposed B349 at 55.61; timeouts elsewhere at 0 nodes
+   proposed B376 at 60.31; timeouts elsewhere at 4 nodes
+   proposed B391 at 63.19; timeouts elsewhere at 0 nodes
+   proposed B392 at 63.36; timeouts elsewhere at 0 nodes
+   proposed B411 at 66.83; timeouts elsewhere at 0 nodes
+   proposed B428 at 74.75; first timeout elsewhere 73.06, at the 21st node 73.08
+   proposed B432 at 75.65; timeouts elsewhere at 0 nodes
+   proposed B437 at 77.03; first timeout elsewhere 77.13, at the 21st node 77.15
+   proposed B444 at 85.14; first timeout elsewhere 79.85, at the 21st node 79.87
+   proposed B464 at 90.07; first timeout elsewhere 85.16, at the 21st node 85.29
+   proposed B477 at 91.78; first timeout elsewhere 91.83, at the 21st node 91.85
+   entered epoch 11 at 40.47, first node at 40.45, median 40.50
+   entered epoch 12 at 45.39, first node at 45.33, median 45.39
+   entered epoch 13 at 48.61, first node at 48.48, median 48.54
+   entered epoch 14 at 52.79, first node at 52.72, median 52.79
+   entered epoch 15 at 56.16, first node at 56.12, median 56.18
+   entered epoch 16 at 60.48, first node at 60.44, median 60.50
+   entered epoch 17 at 65.70, first node at 65.66, median 65.70
+   entered epoch 18 at 75.47, first node at 73.39, median 73.44
+   entered epoch 19 at 89.48, first node at 80.99, median 81.05
+   entered epoch 20 at 93.65, first node at 92.12, median 92.19
+   entered epoch 21 at 95.44, first node at 95.39, median 95.46
+   entered epoch 22 at 99.90, first node at 99.88, median 99.93
+   entered epoch 23 at 103.95, first node at 103.91, median 103.95
+   entered epoch 24 at 107.07, first node at 107.03, median 107.08
+   entered epoch 25 at 110.22, first node at 110.02, median 110.08
+   entered epoch 26 at 113.12, first node at 113.08, median 113.13
+   entered epoch 27 at 117.37, first node at 117.31, median 117.37
+   entered epoch 28 at 122.39, first node at 122.33, median 122.39
+   entered epoch 29 at 127.46, first node at 127.39, median 127.46
+   entered epoch 30 at 131.72, first node at 131.65, median 131.69
+   entered epoch 31 at 136.37, first node at 136.33, median 136.38
+   entered epoch 32 at 140.58, first node at 140.51, median 140.58
+   entered epoch 33 at 143.65, first node at 143.59, median 143.65
+   entered epoch 34 at 146.81, first node at 146.63, median 146.68
+   entered epoch 35 at 150.33, first node at 150.31, median 150.36
+   entered epoch 36 at 155.52, first node at 155.50, median 155.55
+   entered epoch 37 at 158.75, first node at 158.69, median 158.75
+   entered epoch 38 at 163.86, first node at 163.82, median 163.86
+   entered epoch 39 at 167.86, first node at 167.82, median 167.87
+   entered epoch 40 at 170.88, first node at 170.83, median 170.88
+   entered epoch 41 at 175.86, first node at 175.80, median 175.86
+   entered epoch 42 at 181.95, first node at 180.92, median 180.98
+   entered epoch 43 at 186.05, first node at 186.03, median 186.07
+
+== node 25: lag at handovers above 1 s (epoch: s): {7: 1.06, 11: 3.57}
+   ledger stalls over 2 s (from, to, s, after block, next block): [('35.43', '37.78', 2.34, 235, 236), ('38.89', '44.02', 5.13, 247, 248), ('68.86', '73.41', 4.55, 423, 424), ('75.07', '77.17', 2.1, 434, 435), ('83.12', '85.64', 2.52, 461, 462), ('86.78', '89.71', 2.93, 466, 467), ('89.74', '91.79', 2.05, 474, 475), ('117.89', '120.48', 2.59, 657, 658), ('130.32', '135.45', 5.13, 717, 718), ('159.09', '164.24', 5.15, 905, 906), ('173.46', '175.86', 2.41, 999, 1000)]
+   proposed B233 at 34.86; timeouts elsewhere at 0 nodes
+   proposed B261 at 44.23; first timeout elsewhere 43.30, at the 21st node 43.33
+   proposed B359 at 58.11; timeouts elsewhere at 0 nodes
+   proposed B445 at 79.92; timeouts elsewhere at 0 nodes
+   proposed B520 at 98.66; timeouts elsewhere at 0 nodes
+   proposed B552 at 103.57; timeouts elsewhere at 0 nodes
+   proposed B562 at 104.77; timeouts elsewhere at 0 nodes
+   proposed B583 at 107.38; timeouts elsewhere at 0 nodes
+   proposed B592 at 108.45; timeouts elsewhere at 0 nodes
+   proposed B598 at 109.19; timeouts elsewhere at 0 nodes
+   proposed B605 at 110.02; timeouts elsewhere at 0 nodes
+   proposed B704 at 127.28; timeouts elsewhere at 0 nodes
+   proposed B733 at 132.03; timeouts elsewhere at 0 nodes
+   proposed B760 at 136.90; timeouts elsewhere at 0 nodes
+   proposed B768 at 137.94; timeouts elsewhere at 1 nodes
+   proposed B790 at 141.82; timeouts elsewhere at 0 nodes
+   proposed B857 at 150.56; timeouts elsewhere at 0 nodes
+   proposed B869 at 152.15; timeouts elsewhere at 0 nodes
+   proposed B875 at 154.89; timeouts elsewhere at 0 nodes
+   proposed B897 at 157.71; timeouts elsewhere at 0 nodes
+   proposed B981 at 170.96; timeouts elsewhere at 0 nodes
+   proposed B995 at 172.61; timeouts elsewhere at 0 nodes
+   proposed B999 at 173.15; timeouts elsewhere at 1 nodes
+   proposed B1015 at 178.11; timeouts elsewhere at 0 nodes
+   proposed B1021 at 178.79; timeouts elsewhere at 0 nodes
+   proposed B1026 at 180.39; timeouts elsewhere at 0 nodes
+   entered epoch 10 at 34.01, first node at 33.99, median 34.05
+   entered epoch 11 at 44.02, first node at 40.45, median 40.50
+   entered epoch 12 at 45.39, first node at 45.33, median 45.39
+   entered epoch 13 at 48.53, first node at 48.48, median 48.54
+   entered epoch 14 at 52.79, first node at 52.72, median 52.79
+   entered epoch 15 at 56.17, first node at 56.12, median 56.18
+   entered epoch 16 at 60.48, first node at 60.44, median 60.50
+   entered epoch 17 at 65.70, first node at 65.66, median 65.70
+   entered epoch 18 at 73.41, first node at 73.39, median 73.44
+   entered epoch 19 at 81.05, first node at 80.99, median 81.05
+   entered epoch 20 at 92.14, first node at 92.12, median 92.19
+   entered epoch 21 at 95.60, first node at 95.39, median 95.46
+   entered epoch 22 at 99.90, first node at 99.88, median 99.93
+   entered epoch 23 at 104.11, first node at 103.91, median 103.95
+   entered epoch 24 at 107.23, first node at 107.03, median 107.08
+   entered epoch 25 at 110.02, first node at 110.02, median 110.08
+   entered epoch 26 at 113.10, first node at 113.08, median 113.13
+   entered epoch 27 at 117.50, first node at 117.31, median 117.37
+   entered epoch 28 at 122.39, first node at 122.33, median 122.39
+   entered epoch 29 at 127.46, first node at 127.39, median 127.46
+   entered epoch 30 at 131.91, first node at 131.65, median 131.69
+   entered epoch 31 at 136.38, first node at 136.33, median 136.38
+   entered epoch 32 at 140.58, first node at 140.51, median 140.58
+   entered epoch 33 at 143.83, first node at 143.59, median 143.65
+   entered epoch 34 at 146.68, first node at 146.63, median 146.68
+   entered epoch 35 at 150.36, first node at 150.31, median 150.36
+   entered epoch 36 at 155.52, first node at 155.50, median 155.55
+   entered epoch 37 at 159.04, first node at 158.69, median 158.75
+   entered epoch 38 at 164.07, first node at 163.82, median 163.86
+   entered epoch 39 at 167.87, first node at 167.82, median 167.87
+   entered epoch 40 at 170.88, first node at 170.83, median 170.88
+   entered epoch 41 at 175.86, first node at 175.80, median 175.86
+   entered epoch 42 at 180.97, first node at 180.92, median 180.98
+   entered epoch 43 at 186.05, first node at 186.03, median 186.07
+
+accusations and exclusions on the ledger of node 0:
+   43.69 G2: accusation of round 261 led by R40l0dt/Ql7cSIfd (node 25)
+   74.79 G2: accusation of round 428 led by ZZivFrV+zNODvbHe (node 16)
+   80.18 G2: accusation of round 444 led by ZZivFrV+zNODvbHe (node 16)
+   85.59 G2: accusation of round 464 led by ZZivFrV+zNODvbHe (node 16)
+   89.48 G2: accusation of round 469 led by ZZivFrV+zNODvbHe (node 16)
+   92.19 G2: ZZivFrV+zNODvbHe excluded from leading at round 469
+
+=== run 26 (diag-P10-trust2-b3-26)
+largest lag of a node at any handover (s, node): [(11.2, 27), (3.49, 12), (2.36, 24)]
+
+== node 27: lag at handovers above 1 s (epoch: s): {26: 4.79, 42: 11.2, 43: 9.45, 44: 5.55}
+   ledger stalls over 2 s (from, to, s, after block, next block): [('53.87', '56.64', 2.76, 386, 387), ('91.14', '97.43', 6.28, 622, 623), ('126.28', '131.33', 5.05, 808, 809), ('146.16', '151.30', 5.13, 919, 920), ('160.90', '165.99', 5.09, 998, 999), ('166.00', '176.71', 10.71, 1025, 1026)]
+   proposed B410 at 58.60; timeouts elsewhere at 0 nodes
+   proposed B418 at 59.64; timeouts elsewhere at 0 nodes
+   proposed B427 at 60.71; timeouts elsewhere at 0 nodes
+   proposed B438 at 62.14; timeouts elsewhere at 0 nodes
+   proposed B439 at 62.27; timeouts elsewhere at 7 nodes
+   proposed B480 at 68.87; timeouts elsewhere at 0 nodes
+   proposed B568 at 82.95; timeouts elsewhere at 0 nodes
+   proposed B572 at 83.43; timeouts elsewhere at 0 nodes
+   proposed B640 at 97.40; first timeout elsewhere 96.27, at the 21st node 96.30
+   proposed B646 at 97.47; timeouts elsewhere at 0 nodes
+   proposed B730 at 112.08; timeouts elsewhere at 0 nodes
+   proposed B756 at 116.45; timeouts elsewhere at 0 nodes
+   proposed B846 at 133.67; timeouts elsewhere at 0 nodes
+   proposed B879 at 138.76; timeouts elsewhere at 0 nodes
+   proposed B943 at 151.19; timeouts elsewhere at 0 nodes
+   proposed B980 at 158.34; timeouts elsewhere at 0 nodes
+   proposed B992 at 159.82; timeouts elsewhere at 0 nodes
+   proposed B1003 at 161.24; timeouts elsewhere at 0 nodes
+   proposed B1018 at 164.13; timeouts elsewhere at 0 nodes
+   proposed B1133 at 181.13; timeouts elsewhere at 0 nodes
+   entered epoch 16 at 51.54, first node at 51.47, median 51.52
+   entered epoch 17 at 57.74, first node at 57.68, median 57.72
+   entered epoch 18 at 61.00, first node at 60.94, median 60.98
+   entered epoch 19 at 65.59, first node at 65.37, median 65.44
+   entered epoch 20 at 68.69, first node at 68.63, median 68.68
+   entered epoch 21 at 71.62, first node at 71.61, median 71.67
+   entered epoch 22 at 75.75, first node at 75.68, median 75.73
+   entered epoch 23 at 80.89, first node at 80.83, median 80.87
+   entered epoch 24 at 84.23, first node at 84.22, median 84.28
+   entered epoch 25 at 88.54, first node at 88.52, median 88.59
+   entered epoch 26 at 97.37, first node at 92.58, median 92.65
+   entered epoch 27 at 98.33, first node at 98.32, median 98.38
+   entered epoch 28 at 102.61, first node at 102.55, median 102.61
+   entered epoch 29 at 107.90, first node at 107.70, median 107.76
+   entered epoch 30 at 111.80, first node at 111.79, median 111.85
+   entered epoch 31 at 116.02, first node at 116.00, median 116.07
+   entered epoch 32 at 121.30, first node at 121.24, median 121.30
+   entered epoch 33 at 125.38, first node at 125.36, median 125.43
+   entered epoch 34 at 130.58, first node at 130.57, median 130.63
+   entered epoch 35 at 134.93, first node at 134.72, median 134.79
+   entered epoch 36 at 138.76, first node at 138.76, median 138.82
+   entered epoch 37 at 142.91, first node at 142.90, median 142.96
+   entered epoch 38 at 147.30, first node at 147.11, median 147.16
+   entered epoch 39 at 152.95, first node at 152.89, median 152.93
+   entered epoch 40 at 158.29, first node at 158.23, median 158.27
+   entered epoch 41 at 161.43, first node at 161.35, median 161.40
+   entered epoch 42 at 176.71, first node at 165.51, median 165.56
+   entered epoch 43 at 178.03, first node at 168.57, median 168.62
+   entered epoch 44 at 178.14, first node at 172.59, median 172.66
+   entered epoch 45 at 178.33, first node at 177.63, median 177.67
+   entered epoch 46 at 180.79, first node at 180.66, median 180.72
+   entered epoch 47 at 183.96, first node at 183.90, median 183.95
+
+== node 12: lag at handovers above 1 s (epoch: s): {21: 3.49}
+   ledger stalls over 2 s (from, to, s, after block, next block): [('53.85', '56.45', 2.6, 386, 387), ('71.37', '75.10', 3.73, 499, 500), ('147.90', '150.28', 2.38, 932, 933)]
+   proposed B457 at 65.88; timeouts elsewhere at 0 nodes
+   proposed B465 at 67.07; timeouts elsewhere at 0 nodes
+   proposed B468 at 67.42; timeouts elsewhere at 0 nodes
+   proposed B473 at 67.98; timeouts elsewhere at 0 nodes
+   proposed B474 at 68.12; timeouts elsewhere at 0 nodes
+   proposed B524 at 75.15; timeouts elsewhere at 0 nodes
+   proposed B560 at 81.93; timeouts elsewhere at 0 nodes
+   proposed B597 at 87.82; timeouts elsewhere at 0 nodes
+   proposed B603 at 88.52; timeouts elsewhere at 0 nodes
+   proposed B613 at 89.77; timeouts elsewhere at 0 nodes
+   proposed B647 at 97.60; timeouts elsewhere at 0 nodes
+   proposed B649 at 97.82; timeouts elsewhere at 0 nodes
+   proposed B664 at 100.80; timeouts elsewhere at 0 nodes
+   proposed B683 at 103.14; timeouts elsewhere at 0 nodes
+   proposed B697 at 106.93; timeouts elsewhere at 0 nodes
+   proposed B719 at 110.71; timeouts elsewhere at 0 nodes
+   proposed B753 at 116.00; timeouts elsewhere at 0 nodes
+   proposed B761 at 117.03; timeouts elsewhere at 0 nodes
+   proposed B770 at 120.28; timeouts elsewhere at 0 nodes
+   proposed B779 at 121.35; timeouts elsewhere at 0 nodes
+   proposed B834 at 131.18; timeouts elsewhere at 0 nodes
+   proposed B858 at 136.20; timeouts elsewhere at 0 nodes
+   proposed B924 at 146.48; timeouts elsewhere at 0 nodes
+   proposed B936 at 149.10; timeouts elsewhere at 3 nodes
+   proposed B958 at 153.55; timeouts elsewhere at 0 nodes
+   entered epoch 16 at 51.54, first node at 51.47, median 51.52
+   entered epoch 17 at 57.74, first node at 57.68, median 57.72
+   entered epoch 18 at 61.00, first node at 60.94, median 60.98
+   entered epoch 19 at 65.44, first node at 65.37, median 65.44
+   entered epoch 20 at 68.83, first node at 68.63, median 68.68
+   entered epoch 21 at 75.10, first node at 71.61, median 71.67
+   entered epoch 22 at 75.75, first node at 75.68, median 75.73
+   entered epoch 23 at 80.90, first node at 80.83, median 80.87
+   entered epoch 24 at 84.56, first node at 84.22, median 84.28
+   entered epoch 25 at 88.52, first node at 88.52, median 88.59
+   entered epoch 26 at 92.60, first node at 92.58, median 92.65
+   entered epoch 27 at 98.34, first node at 98.32, median 98.38
+   entered epoch 28 at 102.74, first node at 102.55, median 102.61
+   entered epoch 29 at 107.72, first node at 107.70, median 107.76
+   entered epoch 30 at 111.83, first node at 111.79, median 111.85
+   entered epoch 31 at 116.00, first node at 116.00, median 116.07
+   entered epoch 32 at 121.30, first node at 121.24, median 121.30
+   entered epoch 33 at 125.41, first node at 125.36, median 125.43
+   entered epoch 34 at 130.71, first node at 130.57, median 130.63
+   entered epoch 35 at 134.81, first node at 134.72, median 134.79
+   entered epoch 36 at 138.78, first node at 138.76, median 138.82
+   entered epoch 37 at 143.12, first node at 142.90, median 142.96
+   entered epoch 38 at 147.18, first node at 147.11, median 147.16
+   entered epoch 39 at 152.95, first node at 152.89, median 152.93
+   entered epoch 40 at 158.38, first node at 158.23, median 158.27
+
+accusations and exclusions on the ledger of node 0:
+   96.64 G2: accusation of round 640 led by Df5VHd2EgMdR8r9s (node 27)
