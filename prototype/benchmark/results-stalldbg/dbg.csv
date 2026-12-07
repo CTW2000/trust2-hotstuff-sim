@@ -1,0 +1,5 @@
+rep,keys_dir,build,nodes,net,epoch_length,scenario,leader_rule,debug,late_p,consensus_tps,consensus_latency_ms,e2e_tps,e2e_latency_ms,timeouts,client_misses,timeout_rounds,top_round,rounds_per_s,epochs,lag_median_ms,lag_max_ms,honest_cut,stalls,stalls_near,stall_anchors,accusations_honest,honest_max_accusations_per_node,honest_convictions
+1,/home/bcds/h2h4_p3/benchmark/results-rmain/keys/block-3,trust2,31,base,25,P10,trust2,True,0.1,9993,325,9986,536,30,8,76,1261,6.6,51,315,4808,0,27,11,50,,,
+3,/home/bcds/h2h4_p3/benchmark/results-rmain/keys/block-8,trust2,31,base,25,P10,trust2,True,0.1,10110,351,10078,615,44,0,112,1130,5.9,46,317,4755,0,46,14,45,2,1,0
+4,/home/bcds/h2h4_p3/benchmark/results-rmain/keys/block-6,trust2,31,base,25,P10,trust2,True,0.1,9966,339,9961,580,37,4,92,1201,6.3,48,338,2227,0,38,8,47,,0,0
+5,/home/bcds/h2h4_p3/benchmark/results-rmain/keys/block-3,trust2,31,base,25,P10,trust2,True,0.1,9905,365,9899,622,42,0,100,1154,6.1,47,305,1178,0,43,7,46,1,1,0

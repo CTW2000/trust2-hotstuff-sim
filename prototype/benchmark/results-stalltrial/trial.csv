@@ -1,0 +1,8 @@
+rep,keys_dir,build,nodes,net,epoch_length,scenario,leader_rule,debug,late_p,consensus_tps,consensus_latency_ms,e2e_tps,e2e_latency_ms,timeouts,client_misses,timeout_rounds,top_round,rounds_per_s,epochs,lag_median_ms,lag_max_ms,accusations_honest,honest_cut,stalls,stalls_near,stall_anchors,honest_max_accusations_per_node,honest_accusations,honest_convictions,no_table,refetch,sync_retry_delay,ask_once,waits_most,waits_over_50,copies_most
+1,/home/bcds/h2h4_stall/benchmark/results-rmain/keys/block-3,trust2,31,base,25,P10-current,trust2,True,0.1,9981,393,9976,678,45,0,109,1140,6.0,45,324,9014,4,0,45,12,45,3,4,0,1,,,,,,
+1,/home/bcds/h2h4_stall/benchmark/results-rmain/keys/block-3,trust2,31,base,25,P10-refetch,trust2,True,0.1,9979,390,9978,629,38,24,98,1167,6.1,47,376,4780,1,0,38,11,46,1,1,0,28,True,,,,,
+1,/home/bcds/h2h4_stall/benchmark/results-rmain/keys/block-3,trust2,31,base,25,P10-retry1,trust2,True,0.1,9981,401,9980,659,40,0,94,1192,6.3,48,313,5066,1,0,38,16,47,1,1,0,0,,1000,,,,
+1,/home/bcds/h2h4_stall/benchmark/results-rmain/keys/block-3,trust2,31,base,25,P10-both,trust2,True,0.1,9991,296,9982,475,20,12,58,1306,6.9,53,309,1320,,0,21,2,52,0,0,0,0,True,1000,,,,
+1,/home/bcds/h2h4_stall/benchmark/results-rmain/keys/block-3,trust2,31,base,25,P10-once,trust2,True,0.1,9987,374,9979,646,38,0,96,1163,6.1,47,310,4795,2,0,38,9,46,2,2,0,58,,,True,3,0,11
+1,/home/bcds/h2h4_stall/benchmark/results-rmain/keys/block-3,trust2,31,base,25,P10-ours,trust2,True,0.1,10124,324,10110,537,32,6,76,1229,6.5,49,336,1947,1,0,32,11,48,1,1,0,8,True,,True,3,0,11
+1,/home/bcds/h2h4_stall/benchmark/results-rmain/keys/block-3,trust2,31,base,25,P10-all,trust2,True,0.1,9968,303,9966,503,25,2,71,1275,6.7,51,297,1779,,0,26,7,50,0,0,0,0,True,1000,True,1,0,35

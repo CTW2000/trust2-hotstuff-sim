@@ -1,0 +1,138 @@
+fetches of a block the node did not have: 2922; first copy within 1 s: 2896; later or never: 26 (0.89%)
+   of the slow ones, first copy 5 s after the block was created (the late proposal itself): 22
+   slow ones by time to the first copy (s): {5.0: 19, 6.0: 1, 10.0: 1, 'never': 4, 4.0: 1}
+   quick ones by number of copies in all: {1: 3, 2: 16, 3: 20, 4: 2547, 5: 310}
+
+node  0  B288 -> B289  08:32:37.996 .. 08:32:43.039  stall  5.04 s  slow fetches in it: 1
+      B292 v3kOsS+5: created 08:32:38.155 by node 9, asked 08:32:38.317 (+0.16 s), copies after the request at 4.85, 5.02, 5.03, 5.12 s; retries 0; ledger moves -0.13 s after the first copy
+node  0  B690 -> B691  08:33:41.042 .. 08:33:43.615  stall  2.57 s  slow fetches in it: 0
+node  0  B735 -> B736  08:33:49.569 .. 08:33:52.074  stall  2.50 s  slow fetches in it: 0
+node  0  B1025 -> B1026  08:34:39.954 .. 08:34:42.562  stall  2.61 s  slow fetches in it: 0
+node  1  B354 -> B355  08:32:46.816 .. 08:32:49.495  stall  2.68 s  slow fetches in it: 0
+node  1  B690 -> B691  08:33:41.091 .. 08:33:43.667  stall  2.58 s  slow fetches in it: 0
+node  1  B1025 -> B1026  08:34:38.904 .. 08:34:42.542  stall  3.64 s  slow fetches in it: 0
+node  2  B354 -> B355  08:32:46.811 .. 08:32:49.495  stall  2.68 s  slow fetches in it: 0
+node  2  B690 -> B691  08:33:41.093 .. 08:33:43.664  stall  2.57 s  slow fetches in it: 0
+node  2  B1025 -> B1026  08:34:39.935 .. 08:34:42.705  stall  2.77 s  slow fetches in it: 0
+node  3  B354 -> B355  08:32:46.840 .. 08:32:49.448  stall  2.61 s  slow fetches in it: 0
+node  3  B690 -> B691  08:33:41.045 .. 08:33:43.618  stall  2.57 s  slow fetches in it: 0
+node  3  B1025 -> B1026  08:34:39.967 .. 08:34:42.566  stall  2.60 s  slow fetches in it: 0
+node  4  B354 -> B355  08:32:46.819 .. 08:32:49.495  stall  2.68 s  slow fetches in it: 0
+node  4  B690 -> B691  08:33:41.094 .. 08:33:43.668  stall  2.57 s  slow fetches in it: 0
+node  4  B719 -> B720  08:33:46.737 .. 08:33:51.822  stall  5.09 s  slow fetches in it: 1
+      B722 3YTj4y8Y: created 08:33:46.779 by node 2, asked 08:33:46.949 (+0.17 s), copies after the request at 4.87, 5.09, 5.09, 5.13 s; retries 0; ledger moves -0.00 s after the first copy
+node  4  B1025 -> B1026  08:34:38.888 .. 08:34:42.705  stall  3.82 s  slow fetches in it: 0
+node  5  B690 -> B691  08:33:41.091 .. 08:33:43.687  stall  2.60 s  slow fetches in it: 0
+node  5  B770 -> B771  08:33:56.946 .. 08:34:02.076  stall  5.13 s  slow fetches in it: 1
+      B773 kZugpOrK: created 08:33:57.014 by node 9, asked 08:33:57.455 (+0.44 s), copies after the request at 4.62, 5.02, 5.08, 10.03 s; retries 0; ledger moves -0.00 s after the first copy
+node  5  B1025 -> B1026  08:34:39.934 .. 08:34:42.511  stall  2.58 s  slow fetches in it: 0
+node  5  B1063 -> B1064  08:34:48.690 .. 08:34:51.311  stall  2.62 s  slow fetches in it: 0
+node  5  B1113 -> B1114  08:34:56.755 .. 08:34:59.329  stall  2.57 s  slow fetches in it: 0
+node  6  B1025 -> B1026  08:34:38.954 .. 08:34:42.563  stall  3.61 s  slow fetches in it: 0
+node  7  B187 -> B188  08:32:24.110 .. 08:32:29.288  stall  5.18 s  slow fetches in it: 1
+      B190 yOLNsi00: created 08:32:24.244 by node 29, asked 08:32:24.415 (+0.17 s), copies after the request at 4.87, 5.08, 5.08, 5.13 s; retries 0; ledger moves -0.00 s after the first copy
+node  7  B354 -> B355  08:32:46.817 .. 08:32:49.496  stall  2.68 s  slow fetches in it: 0
+node  7  B639 -> B640  08:33:33.134 .. 08:33:38.264  stall  5.13 s  slow fetches in it: 1
+      B642 4bM2wQqZ: created 08:33:33.198 by node 3, asked 08:33:33.575 (+0.38 s), copies after the request at 4.69, 5.09, 5.13, 5.13 s; retries 0; ledger moves -0.00 s after the first copy
+node  7  B1025 -> B1026  08:34:38.906 .. 08:34:42.545  stall  3.64 s  slow fetches in it: 0
+node  8  B690 -> B691  08:33:41.090 .. 08:33:43.664  stall  2.57 s  slow fetches in it: 0
+node  8  B1025 -> B1026  08:34:38.932 .. 08:34:42.511  stall  3.58 s  slow fetches in it: 0
+node  8  B1091 -> B1092  08:34:54.058 .. 08:34:59.144  stall  5.09 s  slow fetches in it: 1
+      B1094 08N4snOO: created 08:34:54.105 by node 10, asked 08:34:54.271 (+0.17 s), copies after the request at 4.87, 5.02, 5.08, 5.08 s; retries 0; ledger moves -0.00 s after the first copy
+node  9  B690 -> B691  08:33:41.029 .. 08:33:43.808  stall  2.78 s  slow fetches in it: 0
+node  9  B1025 -> B1026  08:34:38.953 .. 08:34:42.565  stall  3.61 s  slow fetches in it: 0
+node 10  B344 -> B345  08:32:45.360 .. 08:32:50.584  stall  5.22 s  slow fetches in it: 1
+      B347 NXhS63dI: created 08:32:45.522 by node 18, asked 08:32:45.672 (+0.15 s), copies after the request at 4.91, 5.08, 5.12, 5.12 s; retries 0; ledger moves -0.00 s after the first copy
+node 10  B690 -> B691  08:33:41.091 .. 08:33:43.664  stall  2.57 s  slow fetches in it: 0
+node 10  B1025 -> B1026  08:34:38.904 .. 08:34:42.541  stall  3.64 s  slow fetches in it: 0
+node 10  B1113 -> B1114  08:34:56.756 .. 08:34:59.291  stall  2.53 s  slow fetches in it: 0
+node 11  B354 -> B355  08:32:46.926 .. 08:32:49.496  stall  2.57 s  slow fetches in it: 0
+node 11  B404 -> B405  08:32:56.552 .. 08:33:01.648  stall  5.10 s  slow fetches in it: 1
+      B409 1S48kAfe: created 08:32:56.882 by node 29, asked 08:32:57.058 (+0.18 s), copies after the request at 4.84, 5.03, 5.09, 5.13 s; retries 0; ledger moves -0.25 s after the first copy
+node 11  B485 -> B486  08:33:09.626 .. 08:33:14.686  stall  5.06 s  slow fetches in it: 1
+      B488 kP4WJKEm: created 08:33:09.671 by node 14, asked 08:33:09.845 (+0.17 s), copies after the request at 4.84, 5.02, 5.09, 5.13 s; retries 0; ledger moves -0.00 s after the first copy
+node 11  B690 -> B691  08:33:41.093 .. 08:33:43.755  stall  2.66 s  slow fetches in it: 0
+node 11  B1018 -> B1019  08:34:38.124 .. 08:34:44.695  stall  6.57 s  slow fetches in it: 1
+      B1021 /12BQ1C9: created 08:34:38.169 by node 25, asked 08:34:38.468 (+0.30 s), copies after the request at 6.23, 6.56, 6.63, 14.66 s; retries 0; ledger moves 0.00 s after the first copy
+node 11  B1045 -> B1046  08:34:47.031 .. 08:34:57.116  stall 10.09 s  slow fetches in it: 2
+      B1048 jjPw5SZc: created 08:34:44.614 by node 1, asked 08:34:46.704 (+2.09 s), copies after the request at 10.41, 12.79, 13.16 s; retries 0; ledger moves -0.00 s after the first copy
+      B1062 +5rmcm1W: created 08:34:48.329 by node 25, asked 08:34:56.216 (+7.89 s), copies after the request at 4.81 s; retries 0; ledger moves -3.91 s after the first copy
+node 11  B1057 -> B1058  08:34:57.392 .. 08:35:01.027  stall  3.63 s  slow fetches in it: 1
+      B1086 NAdzS4Sw: created 08:34:53.111 by node 1, asked 08:35:00.950 (+7.84 s), copies after the request at none s; retries 0
+node 12  B160 -> B161  08:32:19.683 .. 08:32:24.814  stall  5.13 s  slow fetches in it: 1
+      B163 IxcIJgcv: created 08:32:19.750 by node 14, asked 08:32:19.936 (+0.19 s), copies after the request at 4.88, 5.13, 5.13, 5.13 s; retries 0; ledger moves -0.00 s after the first copy
+node 12  B354 -> B355  08:32:47.011 .. 08:32:49.609  stall  2.60 s  slow fetches in it: 0
+node 12  B860 -> B861  08:34:11.191 .. 08:34:17.383  stall  6.19 s  slow fetches in it: 1
+      B863 Ts44fk8O: created 08:34:12.306 by node 7, asked 08:34:12.509 (+0.20 s), copies after the request at 4.87, 5.03, 5.13, 5.13 s; retries 0; ledger moves 0.00 s after the first copy
+node 12  B1025 -> B1026  08:34:38.955 .. 08:34:42.594  stall  3.64 s  slow fetches in it: 0
+node 13  B354 -> B355  08:32:46.815 .. 08:32:49.495  stall  2.68 s  slow fetches in it: 0
+node 13  B690 -> B691  08:33:41.092 .. 08:33:43.667  stall  2.58 s  slow fetches in it: 0
+node 13  B735 -> B736  08:33:49.620 .. 08:33:52.212  stall  2.59 s  slow fetches in it: 0
+node 13  B1025 -> B1026  08:34:38.906 .. 08:34:42.543  stall  3.64 s  slow fetches in it: 0
+node 14  B690 -> B691  08:33:41.090 .. 08:33:43.664  stall  2.57 s  slow fetches in it: 0
+node 14  B1025 -> B1026  08:34:38.932 .. 08:34:42.511  stall  3.58 s  slow fetches in it: 0
+node 15  B354 -> B355  08:32:46.838 .. 08:32:49.610  stall  2.77 s  slow fetches in it: 0
+node 15  B690 -> B691  08:33:41.045 .. 08:33:43.909  stall  2.86 s  slow fetches in it: 0
+node 15  B1025 -> B1026  08:34:38.955 .. 08:34:42.594  stall  3.64 s  slow fetches in it: 0
+node 16  B354 -> B355  08:32:46.816 .. 08:32:49.495  stall  2.68 s  slow fetches in it: 0
+node 16  B690 -> B691  08:33:41.091 .. 08:33:43.665  stall  2.57 s  slow fetches in it: 0
+node 16  B1025 -> B1026  08:34:38.904 .. 08:34:42.540  stall  3.64 s  slow fetches in it: 0
+node 16  B1113 -> B1114  08:34:56.755 .. 08:34:59.292  stall  2.54 s  slow fetches in it: 0
+node 17  B12 -> B13  08:31:55.545 .. 08:32:00.697  stall  5.15 s  slow fetches in it: 1
+      B15 j7aCU3nD: created 08:31:55.654 by node 16, asked 08:31:55.827 (+0.17 s), copies after the request at 4.87, 5.03, 5.09, 5.13 s; retries 0; ledger moves 0.00 s after the first copy
+node 17  B354 -> B355  08:32:46.771 .. 08:32:49.497  stall  2.73 s  slow fetches in it: 0
+node 17  B690 -> B691  08:33:41.094 .. 08:33:43.668  stall  2.57 s  slow fetches in it: 0
+node 17  B1025 -> B1026  08:34:38.935 .. 08:34:42.515  stall  3.58 s  slow fetches in it: 0
+node 18  B354 -> B355  08:32:46.836 .. 08:32:49.446  stall  2.61 s  slow fetches in it: 0
+node 18  B690 -> B691  08:33:41.042 .. 08:33:43.618  stall  2.58 s  slow fetches in it: 0
+node 18  B1025 -> B1026  08:34:38.954 .. 08:34:42.563  stall  3.61 s  slow fetches in it: 0
+node 18  B1113 -> B1114  08:34:56.706 .. 08:35:04.054  stall  7.35 s  slow fetches in it: 1
+      B1118 McpXBl7Y: created 08:34:58.985 by node 25, asked 08:34:59.154 (+0.17 s), copies after the request at 4.90, 5.03, 5.03, 5.13 s; retries 0; ledger moves 0.00 s after the first copy
+node 19  B354 -> B355  08:32:46.814 .. 08:32:49.494  stall  2.68 s  slow fetches in it: 0
+node 19  B690 -> B691  08:33:41.092 .. 08:33:43.664  stall  2.57 s  slow fetches in it: 0
+node 19  B1025 -> B1026  08:34:38.904 .. 08:34:42.541  stall  3.64 s  slow fetches in it: 0
+node 20  B354 -> B355  08:32:46.809 .. 08:32:49.516  stall  2.71 s  slow fetches in it: 0
+node 20  B690 -> B691  08:33:41.091 .. 08:33:43.664  stall  2.57 s  slow fetches in it: 0
+node 20  B1025 -> B1026  08:34:38.932 .. 08:34:42.511  stall  3.58 s  slow fetches in it: 0
+node 21  B354 -> B355  08:32:46.836 .. 08:32:49.446  stall  2.61 s  slow fetches in it: 0
+node 21  B690 -> B691  08:33:41.044 .. 08:33:43.617  stall  2.57 s  slow fetches in it: 0
+node 21  B927 -> B929  08:34:22.555 .. 08:34:27.937  stall  5.38 s  slow fetches in it: 1
+      B930 kroqDSoS: created 08:34:22.619 by node 2, asked 08:34:23.898 (+1.28 s), copies after the request at 3.95, 5.12, 5.12, 5.13 s; retries 0; ledger moves 0.09 s after the first copy
+node 21  B1025 -> B1026  08:34:38.954 .. 08:34:42.620  stall  3.67 s  slow fetches in it: 0
+node 22  B354 -> B355  08:32:46.817 .. 08:32:49.495  stall  2.68 s  slow fetches in it: 0
+node 22  B690 -> B691  08:33:41.093 .. 08:33:43.668  stall  2.58 s  slow fetches in it: 0
+node 22  B1025 -> B1026  08:34:39.918 .. 08:34:42.662  stall  2.74 s  slow fetches in it: 0
+node 23  B354 -> B355  08:32:46.811 .. 08:32:49.527  stall  2.72 s  slow fetches in it: 0
+node 23  B690 -> B691  08:33:41.094 .. 08:33:43.668  stall  2.57 s  slow fetches in it: 0
+node 23  B767 -> B768  08:33:56.555 .. 08:34:01.737  stall  5.18 s  slow fetches in it: 1
+      B770 FfUYUH18: created 08:33:56.670 by node 12, asked 08:33:56.794 (+0.12 s), copies after the request at 4.94, 5.03, 5.03, 10.09 s; retries 0; ledger moves 0.00 s after the first copy
+node 23  B1025 -> B1026  08:34:38.935 .. 08:34:42.494  stall  3.56 s  slow fetches in it: 0
+node 24  B354 -> B355  08:32:46.835 .. 08:32:49.629  stall  2.79 s  slow fetches in it: 0
+node 24  B564 -> B565  08:33:21.826 .. 08:33:26.954  stall  5.13 s  slow fetches in it: 1
+      B567 /VNZARS4: created 08:33:21.891 by node 4, asked 08:33:22.018 (+0.13 s), copies after the request at 4.94, 5.12, 5.12, 5.13 s; retries 0; ledger moves -0.00 s after the first copy
+node 24  B690 -> B691  08:33:41.041 .. 08:33:43.615  stall  2.57 s  slow fetches in it: 0
+node 24  B1025 -> B1026  08:34:38.976 .. 08:34:42.745  stall  3.77 s  slow fetches in it: 0
+node 24  B1039 -> B1040  08:34:43.687 .. 08:34:48.816  stall  5.13 s  slow fetches in it: 1
+      B1042 iOmwvU0y: created 08:34:43.755 by node 8, asked 08:34:44.060 (+0.30 s), copies after the request at 4.76, 5.02, 5.12, 5.13 s; retries 0; ledger moves 0.00 s after the first copy
+node 25  B354 -> B355  08:32:46.818 .. 08:32:49.527  stall  2.71 s  slow fetches in it: 0
+node 25  B364 -> B365  08:32:50.088 .. 08:32:55.282  stall  5.19 s  slow fetches in it: 1
+      B367 4DGT9U2y: created 08:32:50.216 by node 15, asked 08:32:50.353 (+0.14 s), copies after the request at 4.93, 5.03, 5.09, 5.13 s; retries 0; ledger moves -0.00 s after the first copy
+node 25  B690 -> B691  08:33:41.095 .. 08:33:43.668  stall  2.57 s  slow fetches in it: 0
+node 25  B1025 -> B1026  08:34:38.907 .. 08:34:42.543  stall  3.64 s  slow fetches in it: 0
+node 26  B354 -> B355  08:32:46.937 .. 08:32:49.660  stall  2.72 s  slow fetches in it: 0
+node 26  B690 -> B691  08:33:41.092 .. 08:33:43.668  stall  2.58 s  slow fetches in it: 0
+node 26  B1025 -> B1026  08:34:39.936 .. 08:34:42.514  stall  2.58 s  slow fetches in it: 0
+node 26  B1063 -> B1064  08:34:48.693 .. 08:34:51.317  stall  2.62 s  slow fetches in it: 0
+node 27  B354 -> B355  08:32:46.837 .. 08:32:49.444  stall  2.61 s  slow fetches in it: 0
+node 27  B690 -> B691  08:33:41.042 .. 08:33:43.618  stall  2.58 s  slow fetches in it: 0
+node 27  B1025 -> B1026  08:34:38.953 .. 08:34:42.688  stall  3.73 s  slow fetches in it: 0
+node 28  B690 -> B691  08:33:41.095 .. 08:33:43.671  stall  2.58 s  slow fetches in it: 0
+node 28  B1025 -> B1026  08:34:38.940 .. 08:34:42.543  stall  3.60 s  slow fetches in it: 0
+node 29  B354 -> B355  08:32:46.811 .. 08:32:49.496  stall  2.68 s  slow fetches in it: 0
+node 29  B735 -> B736  08:33:49.620 .. 08:33:52.188  stall  2.57 s  slow fetches in it: 0
+node 29  B1025 -> B1026  08:34:38.933 .. 08:34:42.516  stall  3.58 s  slow fetches in it: 0
+node 30  B354 -> B355  08:32:46.836 .. 08:32:49.444  stall  2.61 s  slow fetches in it: 0
+node 30  B690 -> B691  08:33:41.042 .. 08:33:43.615  stall  2.57 s  slow fetches in it: 0
+node 30  B932 -> B933  08:34:24.214 .. 08:34:29.278  stall  5.06 s  slow fetches in it: 1
+      B935 N1kfanPN: created 08:34:24.263 by node 3, asked 08:34:24.425 (+0.16 s), copies after the request at 4.85, 5.12, 5.13, 10.03 s; retries 0; ledger moves -0.00 s after the first copy
+node 30  B1025 -> B1026  08:34:38.953 .. 08:34:42.561  stall  3.61 s  slow fetches in it: 0

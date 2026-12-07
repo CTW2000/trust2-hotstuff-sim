@@ -1,0 +1,8 @@
+fetches of a block the node did not have: 3471; first copy within 1 s: 3448; later or never: 23 (0.66%)
+   of the slow ones, first copy 5 s after the block was created (the late proposal itself): 0
+   slow ones by time to the first copy (s): {1.0: 19, 2.0: 4}
+   quick ones by number of copies in all: {1: 7, 2: 30, 3: 34, 4: 3033, 5: 344}
+
+node  9  B788 -> B789  08:56:20.865 .. 08:56:23.386  stall  2.52 s  slow fetches in it: 1
+      B791 UB75+cro: created 08:56:20.931 by node 28, asked 08:56:21.975 (+1.04 s), copies after the request at 1.41, 1.41, 1.41, 1.41, 1.41, 1.41, 1.42, 1.42, 1.51, 1.51, 1.51, 1.51, 1.51, 1.51, 1.51, 1.51, 1.51, 1.51, 1.51, 1.51, 1.51, 1.52, 1.52, 4.02, 5.03, 5.13, 5.13, 6.41, 6.42, 6.51, 6.51, 6.51, 6.51, 6.52 s; retries 1; ledger moves -0.00 s after the first copy
+node 24  B1173 -> B1174  08:57:19.304 .. 08:57:21.818  stall  2.51 s  slow fetches in it: 0

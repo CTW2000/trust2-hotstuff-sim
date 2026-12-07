@@ -1,0 +1,5 @@
+--rate 10000 --warmup 10 --duration 180 --keys-dir /home/bcds/h2h4_p3/benchmark/results-rmain/keys/block-3 --build trust2 --nodes 31 --net base --epoch-length 25 --leader-rule trust2 --debug --late-p 0.1
+[1m[93mWARN[0m: Clients missed their target rate 8 time(s)
+[1m[93mWARN[0m: Nodes timed out 30 time(s)
+{'consensus_tps': 9993, 'consensus_latency_ms': 325, 'e2e_latency_ms': 536, 'timeouts': 30}
+dbg-P10-trust2-b3-1: lag_max 4808 ms
