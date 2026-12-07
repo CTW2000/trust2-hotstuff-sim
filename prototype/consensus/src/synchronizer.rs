@@ -67,7 +67,14 @@ impl Synchronizer {
             let mut pending = HashSet::new();
             let mut requests = HashMap::new();
 
-            let timer = sleep(Duration::from_millis(TIMER_ACCURACY));
+            // The requests are checked every TIMER_ACCURACY, or twice per retry delay if that is shorter (trial,
+            // DESIGN.md §15.60 and §15.73; with the default delay of 10 s nothing changes).
+            // A delay of 0 is the setting of the tests: every check retries.
+            let accuracy = match sync_retry_delay {
+                0 => TIMER_ACCURACY,
+                delay => TIMER_ACCURACY.min((delay / 2).max(1)),
+            };
+            let timer = sleep(Duration::from_millis(accuracy));
             tokio::pin!(timer);
             loop {
                 tokio::select! {
@@ -125,7 +132,7 @@ impl Synchronizer {
                                 network.broadcast(addresses, Bytes::from(message)).await;
                             }
                         }
-                        timer.as_mut().reset(Instant::now() + Duration::from_millis(TIMER_ACCURACY));
+                        timer.as_mut().reset(Instant::now() + Duration::from_millis(accuracy));
                     }
                 }
             }

@@ -145,6 +145,14 @@ pub struct Parameters {
     /// forms.
     #[serde(default)]
     pub no_proof_holder: bool,
+    /// Trial (DESIGN.md §15.73): a node that stands still asks again for the block its high QC certifies, and handles
+    /// the messages it kept for the next epoch again once a further table is known (Faults::refetch).
+    #[serde(default)]
+    pub refetch: bool,
+    /// Trial (DESIGN.md §15.73): a held-back proposal asks for the block it waits for at most once per second
+    /// (Faults::ask_once).
+    #[serde(default)]
+    pub ask_once: bool,
 }
 
 fn default_verified_cache() -> bool {
@@ -211,6 +219,8 @@ impl Default for Parameters {
             lossy_store: false,
             verified_cache: default_verified_cache(),
             no_proof_holder: false,
+            refetch: false,
+            ask_once: false,
         }
     }
 }
@@ -249,6 +259,12 @@ impl Parameters {
         info!("Attestation guard set to {} ms", self.attest_guard);
         if !self.verified_cache {
             info!("Not remembering verified signatures (comparison)");
+        }
+        if self.refetch {
+            info!("Asking again for the block of the high QC while standing still (trial)");
+        }
+        if self.ask_once {
+            info!("A held-back proposal asks for its block at most once per second (trial)");
         }
         if self.censor {
             info!("Censoring the observed transactions of victim accounts (experiment)");

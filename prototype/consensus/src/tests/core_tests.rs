@@ -1403,6 +1403,64 @@ async fn a_leader_that_entered_on_the_commit_proof_proposes_at_once() {
     assert_eq!(made, Some((EPOCH + 1, Digest::default())));
 }
 
+/// DESIGN.md §15.73. The leader of round 12 holds B11, the child of the terminal block (epochs of 10 rounds), but not
+/// B10: the votes for B11 give it a QC that may be the commit proof, so it holds its proposal back and asks the
+/// signers for B11 (propose). The answers are copies of B11. Returns how often one signer is asked when three come.
+async fn requests_of_a_held_back_proposal(port: u16, store_path: &str, faults: Faults) -> usize {
+    let committee = committee_with_base_port(port);
+    let at = |qc: QC, round: Round| {
+        let (author, secret) = leader_keys(round);
+        let block = Block::new_from_key(qc, author, round, Vec::new(), &secret);
+        if round == 10 || round == 11 { naming_next(block, &secret) } else { block }
+    };
+    let b9 = at(QC::genesis(), 9);
+    let b10 = at(qc_for(&b9), 10);
+    let b11 = at(qc_for(&b10), 11);
+
+    let (name, secret) = leader_keys(12);
+    let voters: Vec<_> = keys().into_iter().filter(|(key, _)| *key != name).take(3).collect();
+    let expected = Bytes::from(bincode::serialize(&ConsensusMessage::SyncRequest(b11.digest(), name)).unwrap());
+    // The synchronizer connects to the signer first, for the parent of B11.
+    let mut received = all_frames(committee.address(&voters[0].0).unwrap());
+    tokio::time::sleep(Duration::from_millis(20)).await;
+    let (tx_core, mut rx_proposer, _rx_commit) = core_on_with(name, secret, committee.clone(), store_at(store_path), 10, faults);
+    tokio::spawn(async move { while rx_proposer.recv().await.is_some() {} });
+    tx_core.send(ConsensusMessage::Propose(b11.clone())).await.unwrap();
+    for (author, secret) in &voters {
+        let vote = Vote::new_from_key(b11.digest(), b11.round, *author, secret);
+        tx_core.send(ConsensusMessage::Vote(vote)).await.unwrap();
+    }
+    for _ in 0..3 {
+        tx_core.send(ConsensusMessage::Propose(b11.clone())).await.unwrap();
+    }
+    let mut asks = 0;
+    let _ = timeout(Duration::from_millis(500), async {
+        while let Some(frame) = received.recv().await {
+            if frame == expected {
+                asks += 1;
+            }
+        }
+    })
+    .await;
+    asks
+}
+
+#[tokio::test]
+async fn a_held_back_proposal_asks_again_on_every_copy_of_its_block() {
+    // The behaviour of the main line: every answer brings a request to three signers, hence three more answers.
+    // A node whose ledger stands still for want of an older block cannot propose before that block comes, so the
+    // requests multiply for as long as the round lasts (2,094 of them in 3.6 s in the run of DESIGN.md §15.73).
+    let asks = requests_of_a_held_back_proposal(19_600, ".db_test_a_held_back_proposal_asks_again", Faults::default()).await;
+    assert_eq!(asks, 4);
+}
+
+#[tokio::test]
+async fn with_ask_once_a_held_back_proposal_asks_for_its_block_once() {
+    let faults = Faults { ask_once: true, ..Faults::default() };
+    let asks = requests_of_a_held_back_proposal(19_700, ".db_test_a_held_back_proposal_asks_once", faults).await;
+    assert_eq!(asks, 1);
+}
+
 #[tokio::test]
 async fn a_timeout_of_the_next_epoch_fetches_the_block_its_qc_certifies() {
     // The commit proof of the terminal block can reach a lagging node inside a timeout of the next epoch, when no

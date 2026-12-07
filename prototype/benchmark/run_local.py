@@ -36,7 +36,7 @@ LOCK = f"/tmp/{os.environ.get('USER', 'user')}_ttru_bench.lock"
 
 
 def node_parameters(args):
-    consensus = {"timeout_delay": args.timeout_delay, "sync_retry_delay": 10_000,
+    consensus = {"timeout_delay": args.timeout_delay, "sync_retry_delay": getattr(args, "sync_retry_delay", 10_000),
                  "epoch_length": args.epoch_length, "entity_cap_ppm": args.entity_cap_ppm,
                  "class_cap_ppm": args.class_cap_ppm, "attest_guard": args.attest_guard,
                  "l_max_ppm": args.l_max_ppm, "governance_malicious": args.governance_malicious}
@@ -64,6 +64,10 @@ def node_parameters(args):
         consensus["verified_cache"] = False
     if getattr(args, "no_proof_holder", False):              # the old leader only at terminal + 2, as before §15.62
         consensus["no_proof_holder"] = True
+    if getattr(args, "refetch", False):                      # trial: ask again while standing still (§15.73)
+        consensus["refetch"] = True
+    if getattr(args, "ask_once", False):                     # trial: a held-back proposal asks once per second
+        consensus["ask_once"] = True
     if getattr(args, "drawn_leaders", False):                # the baseline draws its leaders by hash (§15.63)
         consensus["drawn_leaders"] = True
     if getattr(args, "target_names", None):                  # targeted framing: whom the colluders frame (§15.27)
@@ -390,6 +394,14 @@ def main():
     ap.add_argument("--drawn-leaders", action="store_true",
                     help="comparison (DESIGN.md §15.63), baseline only: the leader of a round is drawn by a hash of "
                          "the round, as Trust 2.0 draws it at equal weights, instead of taken in turn")
+    ap.add_argument("--refetch", action="store_true",
+                    help="trial (DESIGN.md §15.73): a node that stands still asks again for the block its high QC "
+                         "certifies, and handles what it kept for the next epoch again once a further table is known")
+    ap.add_argument("--ask-once", action="store_true",
+                    help="trial (DESIGN.md §15.73): a held-back proposal asks for the block it waits for at most once "
+                         "per second, instead of once per block that arrives")
+    ap.add_argument("--sync-retry-delay", type=int, default=10_000,
+                    help="ms before a block asked for and not received is asked of all nodes (trial, §15.60, §15.73)")
     ap.add_argument("--no-proof-holder", action="store_true",
                     help="comparison (DESIGN.md §15.58, §15.62): the table of the epoch before names the leader only at "
                          "the round terminal + 2, not until a block of the new epoch is certified")

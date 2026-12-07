@@ -94,6 +94,16 @@ impl Deferred {
         self.bytes.clear();
         std::mem::take(&mut self.messages)
     }
+
+    /// The QC of the block of the lowest round kept here: it certifies the block we need next (the first block of
+    /// the next epoch, or the child of our terminal block), unless that one is here too.
+    fn first_link(&self) -> Option<QC> {
+        let blocks = self.messages.iter().filter_map(|message| match message {
+            ConsensusMessage::Propose(block) => Some(block),
+            _ => None,
+        });
+        blocks.min_by_key(|block| block.round).map(|block| block.qc.clone())
+    }
 }
 
 /// Experiment switches (not part of the protocol, DESIGN.md §13.3).
@@ -139,6 +149,25 @@ pub struct Faults {
     /// stays in the round before while the members that did assemble the QC wait for its block, time out with
     /// NR = 1, and so accuse it.
     pub forward_qc: bool,
+    /// Trial (DESIGN.md §15.73). A node whose ledger is behind the terminal block of the epoch before its own has no
+    /// table of the next epoch, so it cannot judge a certificate past the end of its epoch (H5) and refuses the
+    /// blocks that carry one -- among them the child of its terminal block, without which it cannot enter the next
+    /// epoch. Once the ledger gets there nothing asked for those blocks again: the request made when the first block
+    /// of the next epoch came was answered while the table was still missing. With this switch (a) when a further
+    /// table becomes known, the messages kept for the next epoch are handled again and the blocks asked for may be
+    /// asked for again; (b) every time the timer fires, the block the high QC certifies is asked for if it is not
+    /// here, and so is the block before the oldest block kept for the next epoch (the first block of that epoch,
+    /// which carries the commit proof: when it is late the node asks three signers once, and if all three answers
+    /// are late too it stays in its epoch until a member of the next one times out and sends its entry proof).
+    pub refetch: bool,
+    /// Trial (DESIGN.md §15.73). A leader near the end of an epoch holds its proposal back until it has the block its
+    /// high QC certifies and that block's parent, and asks three signers for the former (`propose`). Every block past
+    /// the end of the epoch that arrives meanwhile makes it try again -- and ask again, although the answers are
+    /// such blocks themselves. While the parent is missing (the ledger of the node stands still for want of an older
+    /// block) every answer brings three more: thousands of requests and answers within seconds, behind which the
+    /// node handles everything else late. With this switch the request is made at most once per REQUEST_AGAIN_AFTER,
+    /// as every other request for a block is.
+    pub ask_once: bool,
 }
 
 /// Experiment switch (DESIGN.md §15.27): with `Faults::frame`, frame only in the rounds these members lead (set once
@@ -636,6 +665,27 @@ impl Core {
         } else {
             self.accuser.cleanup(self.epochs.done() + 1);
             self.inclusion.cleanup(self.epochs.done() + 1);
+            if self.faults.refetch {
+                // We entered this epoch before the ledger got here, and only now know the table after it: what we
+                // kept for the next epoch, or asked for, could not be judged until now.
+                self.replay.extend(self.deferred.take());
+                self.requested.clear();
+            }
+        }
+    }
+
+    /// Trial (`Faults::refetch`): ask the signers of our high QC for the block it certifies, if we do not hold it,
+    /// and the signers of the QC in the oldest block kept for the next epoch for the block before that one.
+    async fn refetch(&mut self) {
+        let wanted: Vec<QC> = std::iter::once(self.high_qc.clone()).chain(self.deferred.first_link()).collect();
+        for qc in wanted {
+            if qc == QC::genesis() || self.block_or_header(&qc.hash).await.is_some() {
+                continue;
+            }
+            if self.ask_now(&qc.hash) {
+                debug!("Asking again for {} of round {}", qc.hash, qc.round);
+                self.request_certified(&qc).await;
+            }
         }
     }
 
@@ -988,6 +1038,11 @@ impl Core {
             self.hand_on_tc().await;
         }
 
+        // Trial: we stand still, perhaps for want of the block our high QC certifies.
+        if self.faults.refetch {
+            self.refetch().await;
+        }
+
         // Process our message (once: a resent timeout is already in our aggregator).
         if resent {
             return Ok(());
@@ -1156,7 +1211,9 @@ impl Core {
         if self.epochs.may_end(qc.round) && missing {
             debug!("Proposal for round {} waits for {}", self.round, qc.hash);
             self.pending_proposal = Some((self.round, tc));
-            self.request_certified(&qc).await;
+            if !self.faults.ask_once || self.ask_now(&qc.hash) {
+                self.request_certified(&qc).await;
+            }
             return;
         }
         self.generate_proposal(tc).await;
