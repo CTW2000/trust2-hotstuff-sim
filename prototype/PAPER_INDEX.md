@@ -1,65 +1,55 @@
-# 论文数字索引（对应论文 v12，git 标签 `paper-v12`，2026-11-12）
+# Index from the paper to the results
 
-本文件按"论文中的数字 → 结果文件 → 记录与配置"列出原型实验，方便第三方从仓库重新汇总。
-- 结果文件都在 `prototype/benchmark/results-p5/`。
-- 配置写在对应 DESIGN.md 小节与 `p5.py`、`fork_local.py` 的函数里；每个结果文件的每一行都记录了该次运行的全部参数。
-- 汇总方法：`python3 p5.py report` 生成各 `.md`；局部实验的统计由 `localstat.py` 在运行时写入 CSV。
-- 现行规范见 `SPEC.md`。
+This file maps the claims of the paper (PVLDB submission, December 2026) to the result files, the scripts that produced them and the records in `DESIGN.md` (a development log in Chinese; section numbers are given so that the record of each run can be found). Every row of a result file records all parameters of its run.
 
-**关于版本的说明：** "版本"一列标出数字测于哪个协议版本：
-- "旧换表"：每 100 个视图换表，下一张表在换表时才确定；
-- "最终规则"：下一张表提前一个纪元确定，纪元 25 个视图；
-- "最终规则 + H2/H4/E2"：§15.24 之后。
+- Prototype results are under `prototype/benchmark/`. The final batch is in `results-final/`; `results-final/NUMBERS.txt` is the summary printed by `final_numbers.py` at the end of that batch. The directories `results-final-v1/` to `-v4/` hold earlier full reruns and are kept for comparison only.
+- Most batches are defined in `p5.py` (`python3 p5.py <batch>` runs one, `python3 p5.py report` writes the `.md` tables); forks are run by `fork_local.py` and `run_fork_package.sh`; the whole final batch is `run_final_p3.sh`, and the leader-rule comparison and the epoch length are `run_rest.sh`.
+- The current rules are in `SPEC.md`.
 
-表 3、图 2 和 CPU 开销测于旧换表，最终规则下只有抽查；按计划将在全部改动完成后统一重跑（审稿意见 R7）。
+## Section 5: Security analysis
 
-## §6.2 运行开销
-
-| 论文中的数字 | 版本 | 结果文件 | 记录 |
-|---|---|---|---|
-| 表 3：消息大小与验证耗时 | 旧换表；块大小含 §15.24 的 32 字节 | `cargo test -p consensus --release overhead -- --ignored` 的输出 | DESIGN §15.7、§15.24 |
-| CPU 开销 4.2% / 6.3% / 7.8%（n = 4/10/31） | 旧换表 | `x2.csv` 中 `net = none` 的行 | §15.7 |
-| 早一版的 2.6% / 4.0% / 6.3% | 早一版代码 | — | §14.5 |
-| 图 2：吞吐–时延（10 档中 −1.2% 到 +4.1%） | 旧换表 | `xt.csv`、`xt.md`、`xt.svg` | §15.7 "XT" |
-| 抽查：324–337 ms，0 次超时 | 最终规则 | `f25_x2.csv` | §15.11 |
-| 抽查：342 / 334 ms；10% 迟到高 3.7% | 最终规则 + H2/H4/E2 | `h24_x2.csv`、`h24_late.csv` | §15.24 |
-| 10% 迟到：两批各 10 次，+5.0%（−3.5% 到 +15.9%） | 最终规则 | `f25_late.csv` 等 | §15.11、§15.17 |
-
-## §6.3 权重的作用
-
-| 论文中的数字 | 版本 | 结果文件 | 记录 |
-|---|---|---|---|
-| 实体绑定：16.13% → 5% | 最终规则 | `f25_xe.csv` | §15.11 |
-| 加权配置：36.8% → 25%，8 个成员被封顶 | 最终规则 | `f25_xc.csv` | §15.11 |
-| 沉默领导者：超时 57 → 14–24 次 | 最终规则；基线为 §15.7 加跑的 5 次 | `f25_silent.csv`、`xr.csv` | §15.11、§15.7 |
-| B_rep = 0 的消融：0.0968 对 0.0885 | 最终规则 | `a3.csv` | §15.18 |
-| 表 4：领导者规则对比 | 最终规则，ln 10² | `cmpg.csv`（ln 10⁴ 时为 `cmp.csv`） | §15.12、§15.13 |
-
-## §6.4 抗陷害与可问责性
-
-| 论文中的数字 | 版本 | 结果文件 | 记录 |
-|---|---|---|---|
-| G1：1,320 份 E1、1,778 份 E-NR、23 份 E2、881 份 E3 | 最终规则 | `f25_g1_*.stat` | §15.11 |
-| n = 10、240 秒：0.9%–1.1% 的视图被记指控 | 最终规则 | `f25_xb.csv` | §15.11 |
-| 16 次长时运行：0.3%–2.2%，6,867 个领导视图零误判 | 最终规则 | `a1*.csv`、`a1_stat.txt` | §15.16 |
-| 审查者：276 / 438 条漏包事实 | 最终规则 | `f25_censor.csv`、`g100_censor.csv` | §15.11、§15.13 |
-| 单纪元分叉：11 次 | 单一纪元 | `fork.jsonl` | §15.15 |
-| 跨纪元分叉：18 次 | 最终规则 + H2/H4/E2 | `fork_epochs.jsonl` | §15.24 |
-| H2 扫描：2,540 / 855 / 594 | 同上 | `fork_epochs_h2.jsonl` | §15.26 |
-| 交接干扰（12 次） | 同上 | `r2_handover.csv`、`r2_handover_v2.csv`（`_v1` 为不带受保护交易的第一轮） | §15.25 |
-| 相关迟到（12 次）、长断网（3 次） | 同上 | `r3_long.csv`、`r3_long_v1.csv` | §15.25 |
-| 受保护交易负载 | 同上 | `r4_load.csv`、`r4_load_v1.csv`、`r4_cpu.txt`、`r4k_cpu.txt` | §15.25 |
-| 定向陷害（T = 3、5、10） | 同上 | `tgt_frame.csv`（`faulty_share_end` 列不可用，见 §15.27） | §15.27 |
-| 阈值验证 | 同上 | `thr_silent.csv`、`thr_frame.csv`（`thr_frame_late20.csv` 为停摆的一组） | §15.27 |
-
-## 仿真与形式化
-
-| 论文中的内容 | 位置 |
+| Claim | Where |
 |---|---|
-| 仿真结果（消融、陷害加迟到与阈值、GST 之前、分级处罚与规模、参数敏感性） | `sim2/experiments/`、`sim2/results/`；阈值扫描见 DESIGN §15.13 |
-| 有界模型检查（4 个视图、5,880 万个状态） | `formal/` |
-| 平均误判间隔 1,900 / 3.5 万 / 85 万 / 31 亿（阈值 ln 300） | 按 `reputation.rs` 的整数增量精确计算，方法见 DESIGN §15.25，数值见 §15.46 |
+| Bounded model checking of accountable safety on one table: 4 nodes of equal weight, 4 views, 58.8 million states, no violation; a counterexample within 3 views without monotonic signing views | `formal/mc_jolteon.py`, `formal/JolteonAccountability.tla` and its configurations; `formal/results/` |
+| Two-epoch model: the fork at a handover within 5 views without H5, no violation with it | `formal/mc_handover.py`, `formal/Handover.tla`, `formal/MCHandover.tla`; `formal/results/handover.md` |
+| Table 4, last row: the chain halts at the 11th failed node of 31 without the budget and at the 13th with it | `results-margin/margin.csv` (`margin.py`); DESIGN §15.65 (pilot), §15.69–15.70 |
 
-## 版本标签
+## Section 6.1: Weights and reputation
 
-论文 v12 的数字对应 git 标签 `paper-v12`；v12 与 v11 的实验数字相同，只补了规范细节和账本重放向量（DESIGN §15.29）。
+| Claim | Where |
+|---|---|
+| Table 5 and the comparison of leader rules (no reputation, Aptos-style, failed proposal, Trust 2.0; 31 nodes, 10 key sets, 930 runs): views per second and views to restrict 3 silent leaders (147 against 78), 71% fewer timeouts than without reputation, the share of honest member-epochs at the failure weight, convictions of honest leaders, about 139 thousand honest-led views with one conviction, the 144 paired comparisons | `results-rmain/rmainstat.md`, `rmainextra.md`, `partA.csv`–`partD.csv`, `cpu.csv`, `facts.tgz` (`rmain.py`, `rmainstat.py`, `rmainextra.py`); plan in DESIGN §15.53 and §15.71, results in §15.72 |
+| The threshold chosen after the runs ($\ln 300$) against the rule fixed beforehand ($\ln 10^2$) | `results-rmain/rmainextra.md` (sections on the thresholds); the registered rule and the choice in DESIGN §15.53, the final batch in §15.72 |
+| 3 silent leaders, Trust 2.0 against the baseline: 58% fewer timeouts | `results-final/fin_silent.csv`, `fin_silent.md`; DESIGN §15.70 |
+| Targeted framing before GST: only the targets are convicted, total reduction at most 7.6%, colluding share at most 0.209 (bound 0.215) | `results-final/tgt_frame.csv`, `tgt_frame.md`; DESIGN §15.70 |
+| Unresponsive weight introduced gradually, with and without the budget, 5 key sets | `results-margin/margin.csv`; DESIGN §15.65, §15.70 |
+
+## Section 6.2: Accountability while weights change
+
+| Claim | Where |
+|---|---|
+| 12 single-epoch forks, all culprits identified from one side's commit proof and one honest record; with the TC out of the block no node can be blamed | `results-final/fork.jsonl`; summary in `NUMBERS.txt` ("Forks within one epoch"); DESIGN §15.70 |
+| 18 forks after 237–257 epochs, 36 adjudications, evidence packages of 722–788 kB all accepted by a verifier that holds only the genesis table | `results-final/fork_package.jsonl`; summary in `NUMBERS.txt` ("Forks across epochs"); DESIGN §15.70 |
+| Evidence package for a fork in epoch 100 at $n=100$: 1.40 MB, verified in 188 ms | `results-final/package_cost.txt`; DESIGN §15.64 |
+| A fork at a handover under a scripted schedule: conflicting commits with H5 off, none with it | `results-handover/off.json`, `on.json`, `half.json`; DESIGN §15.54 |
+| A TC fork on the unmodified safety-rules module of aptos-core: no validator identifiable from the two ledgers, 2 with the TC | `prototype/casestudy/`; DESIGN §15.37 |
+
+## Section 6.3: Overhead
+
+| Claim | Where |
+|---|---|
+| Votes and QCs 16 bytes larger, a block without a TC 136 bytes larger; verification times | `results-final/x1_overhead_*.txt` (`cargo test -p consensus --release overhead -- --ignored`) |
+| A table change takes about 0.4 ms at $n=100$ | DESIGN §14.4 |
+| End-to-end latency with injected delay: 10,000 tx/s for 4 to 31 members, 2,000 tx/s for 31 to 100 | `results-final/r7_x2.csv`, `scale.csv`; `results-n4/` (baselines with drawn leaders, `n4repstat.md`); DESIGN §15.70 |
+| The highest load without timeouts is the same for both versions | `results-final/r7_xt.csv`, `r7_xt.md` (`r7stat.py`) |
+| Without injected delay a view takes 0.4–1.2 ms longer, 0.3–0.8 ms of it for the synchronous write | `results-final/sync.csv`, `sync.md` |
+| Under 10% late messages the latency is 4.4% higher (95% interval 0.6% to 11.7%) | `results-final/f25_late.csv`, `lc.csv` (`stats_a4.py`); DESIGN §15.70 |
+| YCSB and SmallBank with a deterministic execution layer: the state digests agree in all 54 runs | `results-final/wl.csv`, `wl.md`, `wlsat.csv` |
+
+## Further batches
+
+Batches that the paper no longer reports in detail are still in the repository: G1 grading on the prototype (`results-final/fin_g1_*.stat`), long runs under correlated lateness (`a1*`, `r3_long*`), censoring nodes and the load of protected transactions (`f25_censor*`, `r4_*`), handover disturbance (`r2_handover*`), counting on two tables (`h5live*`), the epoch length (`results-epoch/`, DESIGN §15.56) and the throughput–latency curves (`r7_xt*`, `xtplot.py`). The protocol-level simulations are in `sim2/` and the static analyses in `ttru/`.
+
+## Version tags
+
+The tag `paper-v12` marks the code and data of an earlier version of the paper (2026-11-12). The numbers of the submission come from the final batch described above.

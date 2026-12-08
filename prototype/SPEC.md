@@ -1,237 +1,239 @@
-# 信任 2.0 现行规范（对应论文 v12 及之后，git 标签 `paper-v12`，2026-11-12）
+# Trust 2.0: current specification
 
-这份文件只记录现行规则和默认参数，供独立实现逐位核对。规则的来龙去脉、历史配置和实验记录见 `DESIGN.md`，那里保留了已被替换的版本，不应当作规范引用。
+This file records only the current rules and default parameters, so that an independent implementation can be checked against the prototype bit by bit. The history of each rule, earlier configurations and the experiment records are in `DESIGN.md` (a development log in Chinese), which keeps superseded versions and must not be cited as the specification.
 
-- **G2：**时长按视图计。
-- **G1 与信誉恢复：**按纪元计。它们以 100 个视图的参考纪元给出，再按纪元长度折算成纪元数（`epoch::scaled`，见 §6）。
-- **纪元长度：**默认 25 个视图。一个纪元至少 25 个视图，因此按视图写出的 G1 时长是下限。
+- **G2:** durations are counted in views.
+- **G1 and reputation recovery:** counted in epochs. They are given for a reference epoch of 100 views and converted to a number of epochs by the epoch length (`epoch::scaled`, see §6).
+- **Epoch length:** 25 views by default. An epoch has at least 25 views, so a G1 duration written in views is a lower bound.
 
-`scripts/replay_ref.py` 是按本文件写的整数参考实现，§9 的账本重放向量由它生成。
+`scripts/replay_ref.py` is an integer reference implementation written from this file; it generates the ledger replay vectors of §9.
 
-## 1. 名册与 CapNorm（`consensus/src/ttru.rs`）
+**Rule names in the paper.** The paper restates these rules under its own labels: N1 corresponds to "Valid block" and R3 in §4 and to the declared-table rules of §3; N2 to R3; N3 to R6; N4 to R8; N5 to H3 and the epoch of the latest signature in R8; N6 to N6. The pacemaker rules P1, P2 and P3 of the paper are P1 and P3 of §4 and the block fetching under "Catch-up" in §3. V3 below is a block-validity rule and is unrelated to the verifier checks V1–V4 of the paper.
 
-- **实体：**
-  - 同一受益所有人的节点合并为一个实体，原始权重 $w_k$ 为成员权重之和。
-  - 实体按其第一个成员在公钥顺序中的位置编号。
-  - 实体有一个未认证成员即属未认证类，否则属持牌类。
-- **只计正权重：**原始权重为 0 的实体份额为 0，不计票、不参与领导者抽取，也不计入可行性判断。
-- **未认证类份额：**$U=\min(\lfloor\sum_{k\in U}w_k\cdot10^{18}/\sum_k w_k\rfloor,\ u_{\max},\ n_U\cdot\mathrm{cap})$，其中 $n_U$ 为正权重的未认证实体数；持牌类分得 $10^{18}-U$。
-- **拒绝名册（不放宽上限）：**以下情形 `base_weights` 返回 `Infeasible`：
-  - 没有任何正权重（`Empty`）；
-  - 没有正权重的持牌实体（`NoLicensed`）；
-  - 某类的正权重实体数乘以 cap 小于该类份额（`Cap`）。
-- **拒绝的后果：**
-  - 创世名册被拒绝时，节点拒绝启动（`check_roster`，`node.rs`）。
-  - 会使名册被拒绝的准入、退出、类别变更或合并不生效。这是方案规定；原型为固定名册。
-  - 分叉逐出后余下名册被拒绝时，不重算，只把被逐出者的基础份额记为 0（`Punishment::evict`）。
-  - 非分叉的逐出一律只记为 0，不重算：重算会把被逐出者的份额分给同类中未封顶的实体，而哪些实体未封顶可以由对手安排。分叉逐出（合计超过 1/3）在名册可行时重算，否则其余实体会整体放大约 1.5 倍。
-- **注水封顶（`cap_normalize`）：**在一个类内把份额 $S$ 分给各实体。
-  1. 每轮先令 $\mathit{rest}=S-\mathrm{cap}\cdot(\text{已固定数})$。
-  2. 已固定的实体取 cap；未固定的实体取 $\lfloor w_k\cdot\mathit{rest}/\sum_{\text{未固定}}w\rfloor$，未固定实体的权重和为 0 时取 0。
-  3. 凡结果超过 cap 的未固定实体改为固定，重新计算；直到某一轮没有新的固定。
-- **定点：**份额以 $10^{18}$ 为 1，所有除法向下取整。
+## 1. Roster and CapNorm (`consensus/src/ttru.rs`)
 
-## 2. 纪元表（`ttru::table`、`Epochs::split`、`Epochs::make_table`）
+- **Entities:**
+  - The nodes of one beneficial owner are merged into one entity, whose raw weight $w_k$ is the sum of its members' weights.
+  - Entities are numbered by the position of their first member in public-key order.
+  - An entity with at least one uncertified member belongs to the uncertified class; otherwise it is licensed.
+- **Positive weights only:** an entity with raw weight 0 has share 0; it does not vote, is not drawn as leader and does not count in the feasibility check.
+- **Share of the uncertified class:** $U=\min(\lfloor\sum_{k\in U}w_k\cdot10^{18}/\sum_k w_k\rfloor,\ u_{\max},\ n_U\cdot\mathrm{cap})$, where $n_U$ is the number of uncertified entities with positive weight; the licensed class receives $10^{18}-U$.
+- **Rejecting a roster (the cap is never relaxed):** `base_weights` returns `Infeasible` when
+  - no entity has positive weight (`Empty`);
+  - no licensed entity has positive weight (`NoLicensed`);
+  - for some class, the number of its entities with positive weight times cap is below the share of the class (`Cap`).
+- **Consequences of a rejection:**
+  - If the genesis roster is rejected, the node refuses to start (`check_roster`, `node.rs`).
+  - An admission, exit, change of class or merger that would make the roster rejected does not take effect. This is a rule of the scheme; the prototype has a fixed roster.
+  - If the remaining roster is rejected after an eviction for a fork, nothing is recomputed; the base share of the evicted entities is only set to 0 (`Punishment::evict`).
+  - An eviction that is not for a fork always only sets the share to 0, without recomputation: recomputing would hand the evicted share to the uncapped entities of the same class, and which entities are uncapped can be arranged by the adversary. An eviction for a fork (more than 1/3 in total) recomputes when the roster is feasible; otherwise the remaining entities would all be scaled up by about 1.5.
+- **Water-filling cap (`cap_normalize`):** distributes a share $S$ among the entities of one class.
+  1. In each round, let $\mathit{rest}=S-\mathrm{cap}\cdot(\text{number of fixed entities})$.
+  2. A fixed entity receives cap; an entity not yet fixed receives $\lfloor w_k\cdot\mathit{rest}/\sum_{\text{not fixed}}w\rfloor$, or 0 if the weights of the entities not yet fixed sum to 0.
+  3. Every entity not yet fixed whose result exceeds cap becomes fixed, and the round is repeated, until a round fixes no new entity.
+- **Fixed point:** a share of 1 is $10^{18}$; every division rounds down.
 
-1. $d_k=\lfloor b_k(10^6-r_k)/10^6\rfloor$，$r_k$ 以百万分之一计。若 $\sum_k d_k>B_{\mathrm{rep}}$，每个 $d_k$ 改为 $\lfloor d_k B_{\mathrm{rep}}/\sum_j d_j\rfloor$。
-2. $T_k=(b_k-d_k)z_k$。实体的整数权重为 $\lfloor T_k\cdot10^6/\sum_j T_j\rfloor$，合计可能比 $10^6$ 少，差额小于实体数，不再分配。
-3. 实体的整数权重按成员原始权重向下取整分给各成员，余数归该实体按公钥排序的第一个成员。
-4. 成员可以当领导者，当且仅当其实体既未被 G2 排除，也未被 G1 取消出块资格。G1 取消出块资格包括 L1、暂停中和已逐出；排队等待暂停的照常出块（DESIGN §15.31）。
-5. 法定集合：份额之和超过总和的 2/3。
-6. 起始纪元及其下一个纪元的表都由名册直接算出（$r=1$，无处罚）。
+## 2. Epoch table (`ttru::table`, `Epochs::split`, `Epochs::make_table`)
 
-## 3. 纪元与交接（`consensus/src/epoch.rs`、`core.rs`、`leader.rs`）
+1. $d_k=\lfloor b_k(10^6-r_k)/10^6\rfloor$, with $r_k$ in parts per million. If $\sum_k d_k>B_{\mathrm{rep}}$, each $d_k$ becomes $\lfloor d_k B_{\mathrm{rep}}/\sum_j d_j\rfloor$.
+2. $T_k=(b_k-d_k)z_k$. The integer weight of an entity is $\lfloor T_k\cdot10^6/\sum_j T_j\rfloor$; the total may fall short of $10^6$ by less than the number of entities, and the difference is not distributed.
+3. The integer weight of an entity is divided among its members by their raw weights, rounding down; the remainder goes to the member of the entity that comes first in public-key order.
+4. A member may lead if and only if its entity is neither excluded by G2 nor barred from proposing by G1. Being barred by G1 covers L1, a running suspension and eviction; an entity queued for suspension proposes as usual (DESIGN §15.31).
+5. Quorum: a share above 2/3 of the total.
+6. The tables of the initial epoch and of the next epoch are computed directly from the roster ($r=1$, no penalties).
 
-- **终止块：**$G_e$ 是账本上纪元 $e$ 中第一个视图号不小于 $v(G_{e-1})+25$ 的块，$G_0$ 为创世块，视图号为 0。视图号按编号计，跳过的视图也算。
-- **H1：**$W_{e+2}$ 在账本到达 $G_e$ 时计算，节点持有 $G_{e+1}$ 的提交证明后生效。
-- **H2：**纪元 $e+1$ 的块必须以节点自己的 $G_e$ 为祖先，否则不存储、不投票。
-- **H3：**节点持有终止块的提交证明才进入新纪元，进入后不再签旧纪元的消息。
-- **H4：**终止块之后的旧纪元块（后缀块）只用来认证终止块，内容不入账；诚实领导者把它们提议为空块。
-- **H5（双表计票）：**纪元 $e$ 的 QC 或 TC，视图不早于 $s_e+L$ 时，必须同时在 $W_e$ 和 $W_{e+1}$ 上份额超过 2/3（DESIGN §15.34）。没有 $W_{e+1}$ 的节点不接受这样的证书。
-- **H6（进入证明的传播）：**节点记下使自己进入当前纪元的那张 QC，即补全上一纪元终止块提交证明的 QC，称为进入证明。节点每次广播超时消息或 TC，都随附自己的进入证明（`ConsensusMessage::Entry`，与超时消息发给同一批节点）。仍在上一纪元的节点收到后，若它是本纪元末尾之后的 QC 且验证通过，就按普通 QC 处理，由此进入新纪元；缺它所认证的块时向其签名者索取。不属于本纪元或不在纪元末尾之后的进入证明不验证，直接丢弃（DESIGN §15.47、§15.48）。
-- **追赶：**超时消息和 TC 带发送者的最高 QC。节点收到后一纪元的超时消息或 TC 时，先处理其中不晚于本纪元的 QC；收到后一纪元的块时，向其 QC 的签名者索取它认证的块，沿父块回到该纪元的第一个块；收到后一纪元的投票时，向投票者索取那个块。
-- **V3：**块内嵌的 TC，纪元号不低于块的 QC 的纪元号，不高于块的纪元号。块摘要覆盖 QC 的纪元号，所以这一条只凭块头就能判断，也是 E2 的判据之一。
-- **起始视图：**纪元 $e$ 的块声明 $s_e$（`Block::start`），进入块摘要；节点只为所声明的值与自己一致的块投票。
-- **表链：**纪元 $e$ 的块声明 $W_e$ 的摘要（`Block::table`）。视图不早于 $s_e+L$ 的块，即终止块及其后的块，还声明 $W_{e+1}$ 的摘要（`Block::next_table`）；更早的块这一项为空。两项都进入块摘要。节点只为 `table` 与自己算出的一致、`next_table` 在该声明处与自己算出的一致而在该为空处为空的块投票（DESIGN §15.43）。$W_{e+1}$ 在账本越过 $G_{e-1}$ 时就已算出，到纪元 $e$ 末尾时各节点都已持有；纪元开头的块不声明下一张表，所以凭提交证明先进入新纪元、账本尚未走到终止块的节点可以照常出块和投票。
-- **纪元的视图范围：**视图 $v(G_e)+1$ 仍属纪元 $e$（$G_e$ 的子块）；纪元 $e+1$ 从视图 $v(G_e)+2$ 开始。
-- **领导者抽取（`leader`）：**
-  - **由哪张表抽取（DESIGN §15.58、§15.62）：**一个块所延伸的 QC 属于哪个纪元，这个视图的领导者就按哪个纪元的表抽取。
-    - 纪元内的块，QC 属于本纪元，按本纪元的表。纪元 $e+1$ 的第一个块，QC 属于纪元 $e$，按 $W_e$；不是由该视图按 $W_e$ 抽出的成员提出的，拒收。
-    - 节点已进入纪元 $e+1$ 而最高 QC 仍属于纪元 $e$ 时（新纪元还没有块被认证），按 $W_e$ 判断自己是否出块、TC 转交给谁。
-    - 投票发给按投票者所在纪元的表抽出的下一视图领导者，这一条不变。
-    - 提交证明按时形成时，新纪元的第一个块在视图 $v(G_e)+2$，即纪元 $e+1$ 的第一个视图仍由旧表主持（表中记为交接视图及其领导者）；这个视图超时后，旧表继续主持，直到新纪元的第一个块出现。
-  - **账本上的认定：**$W_{e+1}$ 从纪元 $e+1$ 在链上的第一个块的下一个视图起领导；到这个块为止的视图，领导者按 $W_e$ 认定。链上纪元 $e+1$ 的第一个块就是 QC 属于纪元 $e$ 的那个块。
-  - **候选与权重：**其余视图只在权重为正、可以当领导者的成员中抽取，权重即表中的整数权重。若没有这样的成员，则全体成员各取权重 1。
-  - **随机数：**$x$ 是 SHA-512 摘要的前 8 字节，按小端序读作 64 位无符号整数。摘要的输入是 16 字节小端序的纪元号，后接 8 字节小端序的视图号。
-  - **选出：**取落点 $\lfloor x\cdot W/2^{64}\rfloor$（$W$ 为候选权重之和），候选按公钥升序累加权重，落点所在的成员即为领导者。
-- **块声明的表：**块摘要覆盖其纪元权重表的摘要，即纪元号与按公钥排序的成员权重。诚实节点只为声明了自己那张表的块投票；E2 只按块声明的表裁决。
-- **拒收声明不符的块：**节点收到一个块（提议的，或同步来的祖先块）时，核对它声明的本纪元表摘要、下一张表摘要和起始视图；凡是节点自己持有对应值而声明与之不符的，这个块不存储、不处理、不入账（`handle_proposal`）。所以诚实节点的账本上没有声明了别的表的块。
+## 3. Epochs and handover (`consensus/src/epoch.rs`, `core.rs`, `leader.rs`)
 
-## 4. 协议规则（`messages.rs`、`core.rs`）
+- **Terminal block:** $G_e$ is the first block of epoch $e$ on the ledger whose view is at least $v(G_{e-1})+25$; $G_0$ is the genesis block, with view 0. Views are counted by number, skipped views included.
+- **H1:** $W_{e+2}$ is computed when the ledger reaches $G_e$ and takes effect once the node holds the commit proof of $G_{e+1}$.
+- **H2:** a block of epoch $e+1$ must have the node's own $G_e$ as an ancestor; otherwise it is neither stored nor voted for.
+- **H3:** a node enters a new epoch only once it holds the commit proof of the terminal block, and after entering it signs no message of the old epoch.
+- **H4:** the blocks of the old epoch after the terminal block (suffix blocks) only certify the terminal block, and their content is not applied to the ledger; honest leaders propose them empty.
+- **H5 (counting on two tables):** a QC or TC of epoch $e$ whose view is at least $s_e+L$ must reach a share above 2/3 on both $W_e$ and $W_{e+1}$ (DESIGN §15.34). A node without $W_{e+1}$ does not accept such a certificate.
+- **H6 (propagation of the entry proof):** a node records the QC that made it enter its current epoch, that is, the QC that completed the commit proof of the terminal block of the previous epoch, called the entry proof. Every time the node broadcasts a timeout or a TC, it attaches its entry proof (`ConsensusMessage::Entry`, sent to the same nodes as the timeout). A node still in the previous epoch that receives it processes it as an ordinary QC if it is a QC past the end of that epoch and verifies, and thereby enters the new epoch; if it lacks the certified block, it requests the block from the signers. An entry proof that does not belong to the node's epoch or is not past the end of the epoch is dropped without verification (DESIGN §15.47, §15.48).
+- **Catch-up:** timeouts and TCs carry the highest QC of their sender. A node that receives a timeout or TC of a later epoch first processes the QCs in it that are not later than its own epoch; on receiving a block of a later epoch it requests the block certified by its QC from the signers of that QC, and follows the parents back to the first block of that epoch; on receiving a vote of a later epoch it requests that block from the voter.
+- **V3:** the epoch of a TC embedded in a block is not lower than that of the block's QC and not higher than that of the block. The block digest covers the epoch of the QC, so this rule can be decided from the header alone; it is also one of the grounds of E2.
+- **Start view:** a block of epoch $e$ declares $s_e$ (`Block::start`), which enters the block digest; a node votes only for a block whose declared value equals its own.
+- **Table chain:** a block of epoch $e$ declares the digest of $W_e$ (`Block::table`). A block whose view is at least $s_e+L$, that is, the terminal block and the blocks after it, also declares the digest of $W_{e+1}$ (`Block::next_table`); for earlier blocks this field is empty. Both enter the block digest. A node votes only for a block whose `table` equals the one it computed and whose `next_table` equals the one it computed where it must be declared and is empty where it must be empty (DESIGN §15.43). $W_{e+1}$ is computed once the ledger passes $G_{e-1}$, so every node holds it by the end of epoch $e$; blocks at the start of an epoch do not declare the next table, so a node that entered the new epoch on a commit proof before its ledger reached the terminal block can propose and vote as usual.
+- **View range of an epoch:** view $v(G_e)+1$ still belongs to epoch $e$ (the child of $G_e$); epoch $e+1$ starts at view $v(G_e)+2$.
+- **Leader election (`leader`):**
+  - **Which table draws the leader (DESIGN §15.58, §15.62):** the leader of a view is drawn from the table of the epoch to which the QC extended by the block belongs.
+    - For a block inside an epoch the QC belongs to that epoch, and its table is used. For the first block of epoch $e+1$ the QC belongs to epoch $e$, so $W_e$ is used; such a block proposed by a member other than the one $W_e$ draws for that view is rejected.
+    - When a node has entered epoch $e+1$ but its highest QC still belongs to epoch $e$ (no block of the new epoch has been certified), it uses $W_e$ to decide whether it proposes and to whom it forwards a TC.
+    - Votes go to the leader of the next view drawn from the table of the voter's epoch; this is unchanged.
+    - When the commit proof forms on time, the first block of the new epoch is at view $v(G_e)+2$, so the first view of epoch $e+1$ is still led by the old table (recorded in the table as the handover view and its leader); if that view times out, the old table keeps leading until the first block of the new epoch appears.
+  - **Attribution on the ledger:** $W_{e+1}$ leads from the view after the first block of epoch $e+1$ on the chain; the leaders of the views up to that block are taken from $W_e$. The first block of epoch $e+1$ on the chain is the block whose QC belongs to epoch $e$.
+  - **Candidates and weights:** every other view is drawn only among members with positive weight that may lead, with their integer weights in the table. If there is no such member, every member takes weight 1.
+  - **Random value:** $x$ is the first 8 bytes of a SHA-512 digest, read as a little-endian 64-bit unsigned integer. The input of the digest is the epoch number as 16 little-endian bytes followed by the view number as 8 little-endian bytes.
+  - **Selection:** the point $\lfloor x\cdot W/2^{64}\rfloor$ is taken ($W$ is the total weight of the candidates); the candidates are accumulated in ascending public-key order, and the member whose interval contains the point is the leader.
+- **Table declared by a block:** the block digest covers the digest of the weight table of its epoch, that is, the epoch number and the member weights in public-key order. An honest node votes only for a block that declares its own table; E2 is judged only by the table the block declares.
+- **Rejecting blocks with mismatched declarations:** when a node receives a block (a proposal, or an ancestor obtained by synchronization), it checks the declared digest of the current table, the declared digest of the next table and the declared start view; if the node holds the corresponding value and the declaration differs, the block is not stored, not processed and not applied (`handle_proposal`). Hence the ledger of an honest node contains no block that declares another table.
 
-| 编号 | 规则 |
+## 4. Protocol rules (`messages.rs`, `core.rs`)
+
+| Rule | Content |
 |---|---|
-| R1 | 签名带纪元号；投票签块哈希；块哈希覆盖内嵌 QC 所认证的块摘要与视图以及整张内嵌 TC |
-| R2 | QC 逐签名者列出签名；TC 逐签名者保留其报告的 highQC 视图 $h_i$ 与 NR，并附最高 QC |
-| R3 | 签名视图单调：签过视图 $v$ 的投票或超时后，不再为不高于 $v$ 的视图投票；超时每视图只签一次 |
-| R5 | 超时所附 QC 的视图低于超时视图 |
-| R6 | 超时报告的 $h$ 等于本地 highQC 视图；highQC 只增不减；收到 TC 时采纳其最高 QC |
-| R8 | 上述签名状态在签名离开节点之前同步写入磁盘（fsync），进程崩溃和掉电都不丢失；每次投票或超时一次同步写入。状态包括最近一次签名所在的纪元号：重启后纪元表落后于它时，不签更早纪元的消息。实现上这份状态单独存放并单独同步，不要求块和交易批次随之落盘；掉电后丢失的块重新获取（DESIGN §15.41） |
-| N6 | NR = 1 表示到超时为止没有同时收到领导者提案的块头和块数据；投过票的节点必须签 NR = 0 |
-| P1 | TC 的传播：节点自己组装出 TC 时，把它广播给所有节点。节点凭别的成员发来的 TC 进入某个视图、而自己不是该视图的领导者时，把这张 TC 连同自己的进入证明（H6）转给该视图的领导者；每个视图至多转一次，已离开的视图的 TC 不转。块内嵌的 TC 不转，块的作者就是该视图的领导者（DESIGN §15.50） |
-| P3 | 视图的追赶：节点保留使自己进入当前视图的那张 TC；经 QC 进入的不保留，超时消息本来就带着最高 QC。计时器在同一视图再次到期时，除重发已签的超时消息外，把这张 TC 广播给所有节点；第一次到期不发。已进入新纪元的节点收到上一纪元的 TC 时，若它已越过该纪元的末尾、视图不低于自己的当前视图、且自己的最高 QC 不属于本纪元，按本纪元的 TC 处理，在新旧两张表上都要达到法定份额（H5）；其余更早纪元的消息照旧丢弃（DESIGN §15.67、§15.68） |
-| 合法块 | 父块视图为 $v-1$，或块内嵌 TC$(v-1)$ 且父块视图不低于 $\max_i h_i$ |
+| R1 | Signatures carry the epoch number; a vote signs the block hash; the block hash covers the digest and view of the block certified by the embedded QC and the whole embedded TC |
+| R2 | A QC lists the signatures by signer; a TC keeps, per signer, the reported highQC view $h_i$ and the NR bit, and carries the highest QC |
+| R3 | Signing views are monotonic: after signing a vote or timeout for view $v$, a node votes for no view up to $v$; at most one timeout per view |
+| R5 | The view of the QC attached to a timeout is lower than the view of the timeout |
+| R6 | The $h$ reported by a timeout equals the local highQC view; the highQC never decreases; on receiving a TC the node adopts its highest QC |
+| R8 | The signing state above is written to disk synchronously (fsync) before a signature leaves the node, so it survives both process crashes and power failures; one synchronous write per vote or timeout. The state includes the epoch of the latest signature: after a restart, if the node's epoch table lags behind it, the node signs no message of an earlier epoch. The implementation keeps and syncs this state separately and does not require blocks and transaction batches to be written with it; blocks lost in a power failure are fetched again (DESIGN §15.41) |
+| N6 | NR = 1 states that by the time of the timeout the node had not received both the header and the data of the leader's proposal; a node that voted must sign NR = 0 |
+| P1 | Propagation of TCs: a node that assembles a TC itself broadcasts it to all nodes. A node that enters a view on a TC sent by another member, and is not the leader of that view, forwards the TC together with its entry proof (H6) to the leader of that view; at most once per view, and no TC of a view already left is forwarded. A TC embedded in a block is not forwarded, since the author of the block is the leader of that view (DESIGN §15.50) |
+| P3 | Catching up on views: a node keeps the TC on which it entered its current view; a node that entered on a QC keeps nothing, since timeouts already carry the highest QC. When the timer expires again in the same view, the node resends the timeout it has signed and broadcasts this TC to all nodes; it does not do so at the first expiry. A node that has entered a new epoch and receives a TC of the previous epoch treats it as a TC of its own epoch if the TC is past the end of that epoch, its view is not below the node's current view and the node's highest QC does not belong to its own epoch; it must then reach a quorum on both the old and the new table (H5). All other messages of earlier epochs are dropped as before (DESIGN §15.67, §15.68) |
+| Valid block | The view of the parent is $v-1$, or the block embeds TC$(v-1)$ and the view of the parent is not below $\max_i h_i$ |
 
-## 5. G2（`aggregator.rs`、`inclusion.rs`、`reputation.rs`）
+## 5. G2 (`aggregator.rs`, `inclusion.rs`, `reputation.rs`)
 
-- **AT 指控：**某视图报告 NR = 1 的超时签名合计份额超过 2/3。指控带视图号和所在纪元号。
-- **受保护交易：**由所有者签名并带序号；节点首次收到即转发给所有节点。
-  - 证言：节点进入视图时，列出持有至少 $\Delta_g$（默认 500 ms）的待处理交易中，按本地到达先后最早的至多 64 笔。
-  - 打包：领导者按本地到达先后打包至多 1024 笔，冲突交易只取一笔。
-  - 漏包事实：份额超过 2/3 的证言都列出、块被认证而仍不在链上的交易，按（视图，交易）各记一条。唯一的豁免是交易已作废。
-  - 待处理状态不持久化。
-- **记录事实：**
-  - 账本上的指控和成立的漏包证明，都是其视图的异常事实。
-  - 每个视图只保留第一条事实及其纪元号。
-  - 视图号不大于已处理视图的事实丢弃，不回放。
-- **CUSUM：**每个实体一条，以百万分之一计。异常增量 +1,609,438（ln 5），正常增量 −587,787（ln 5/9），下限 0，判定阈值 5,703,782（ln 300），即连续 4 次异常事实判定（3 × ln 5 < ln 300 < 4 × ln 5）。
-- **按视图处理：**在 $G_e$ 处，按顺序处理上次之后到 $v(G_e)+1-10$ 为止的每个视图 $u$（滞后 10 个视图）。每个视图依次做两步：
-  1. **释放：**排除期满（截止视图不大于 $u$）的实体释放。
-  2. **观测：**取 $u$ 的领导者所在实体。
-     - 领导者的确定：按在视图 $u$ 上起领导作用的表（§3"账本上的认定"）；有事实且事实所带的纪元更早时，按事实所带纪元的表。
-     - 该实体正被排除时跳过；否则按 $u$ 有无事实加相应增量。
-     - 达到阈值即判定：有余量则排除；没有余量则这次判定作废（事件 `full`）。两种情形统计量都清零。
-- **不设队列（2026-11-12 起，DESIGN §15.31）：**此前没有余量的判定排队等待（严格先进先出，500 个视图后作废）。排队期间被判定者并未被排除、照常当领导者，队列只是把排除推迟到有余量时，还会让 GST 之前被陷害的诚实实体在 GST 之后才被排除。改为作废后，持续沉默的领导者在有余量后再失败约 3 次即被重新判定。
-- **排除：**
-  - 排除 500 个视图（截止视图 = 排除时的视图 + 500），统计量清零，排除期间不累积。
-  - 余量指：同时被排除的实体的基础份额（创世名册的 CapNorm 结果）加上本实体，不超过 50%。
-- **信誉：**处理完各视图后更新：
-  - 本次被排除的实体降 0.1，最低 0.7；作废的判定不降。
-  - 仍在排除期的实体不变。
-  - 其余实体每个纪元恢复 $20{,}000\cdot\text{纪元长度}/100$ ppm（25 视图纪元为 5,000），最高 $10^6$。
-  - 预算 $B_{\mathrm{rep}}=0.10$ 只作用于成表（§2），不改变信誉本身。
+- **AT accusation:** the timeout signatures of a view that report NR = 1 add up to a share above 2/3. An accusation carries its view and its epoch.
+- **Protected transactions:** signed by their owner and numbered; a node forwards a transaction to all nodes when it first receives it.
+  - Attestation: on entering a view, a node lists at most 64 pending transactions that it has held for at least $\Delta_g$ (500 ms by default), the earliest by local arrival.
+  - Packing: a leader packs at most 1024 transactions in order of local arrival, taking only one of conflicting transactions.
+  - Omission fact: a transaction listed by attestations with a share above 2/3 that is still not on chain after a block is certified yields one fact per (view, transaction). The only exemption is a transaction that has become void.
+  - The pending state is not persisted.
+- **Recording facts:**
+  - Accusations on the ledger and valid omission proofs are adverse facts of their views.
+  - Only the first fact of each view is kept, with its epoch.
+  - A fact whose view is not above the last processed view is dropped and not replayed.
+- **CUSUM:** one per entity, in parts per million. Adverse increment +1,609,438 (ln 5), normal increment −587,787 (ln 5/9), floor 0, conviction threshold 5,703,782 (ln 300); that is, 4 consecutive adverse facts convict (3 × ln 5 < ln 300 < 4 × ln 5).
+- **Processing by view:** at $G_e$, every view $u$ after the last processed one up to $v(G_e)+1-10$ is processed in order (a lag of 10 views). Each view takes two steps:
+  1. **Release:** entities whose exclusion has expired (deadline view not above $u$) are released.
+  2. **Observation:** take the entity of the leader of $u$.
+     - The leader is determined by the table that leads view $u$ ("Attribution on the ledger" in §3); if there is a fact and it carries an earlier epoch, by the table of that epoch.
+     - If that entity is excluded, the view is skipped; otherwise the increment for a view with or without a fact is added.
+     - On reaching the threshold the entity is convicted: with headroom it is excluded; without headroom the conviction is void (event `full`). In both cases the statistic is reset to 0.
+- **No queue (since 2026-11-12, DESIGN §15.31):** previously a conviction without headroom waited in a queue (strictly first in, first out, void after 500 views). While queued, the convicted entity was not excluded and kept leading; the queue only postponed the exclusion until there was headroom, and it let honest entities framed before GST be excluded after GST. With void convictions, a leader that stays silent is convicted again after about 3 more failures once there is headroom.
+- **Exclusion:**
+  - An exclusion lasts 500 views (deadline view = view of the exclusion + 500); the statistic is reset and does not accumulate during the exclusion.
+  - Headroom: the base shares (CapNorm result of the genesis roster) of the entities excluded at the same time, plus this entity, do not exceed 50%.
+- **Reputation:** updated after the views have been processed:
+  - An entity excluded in this round loses 0.1, down to 0.7; a void conviction does not lower reputation.
+  - An entity still excluded is unchanged.
+  - Every other entity recovers $20{,}000\cdot\text{epoch length}/100$ ppm per epoch (5,000 for 25-view epochs), up to $10^6$.
+  - The budget $B_{\mathrm{rep}}=0.10$ acts only when the table is built (§2) and does not change reputation itself.
 
-## 6. G1（`evidence.rs`、`punish.rs`）
+## 6. G1 (`evidence.rs`, `punish.rs`)
 
-- **证据：**
-  - 安全类：E1 双签；E2 为非法块投票（按块声明的表判断：结构违规；TC 的纪元不对；本纪元的 TC 在块声明的表上无效，或越过纪元末尾而在块声明的下一张表上份额不足；前一纪元的 TC 在块声明的表上份额不足）；E3 highQC 倒退（超时与投票同纪元，或超时的纪元更晚）；E4 跨纪元矛盾（一张投票，加上同一签名者在更早纪元签的、视图不低于它的投票或超时）。
-  - 活性类：E-NR，投票后又签 NR = 1。
-  - 每份证据带被指控者、签名纪元 $e_s$ 和上链纪元 $e_c$（所在块的纪元）。
-- **时长折算：**参考纪元数 $n$ 折算为 $\max(1,\lfloor(100n+\ell/2)/\ell\rfloor)$ 个纪元，$\ell$ 为纪元长度。默认值如下：
+- **Evidence:**
+  - Safety class: E1, a double vote; E2, a vote for an invalid block (judged by the table the block declares: a structural violation; a TC of the wrong epoch; a TC of the block's epoch that is invalid on the declared table or, past the end of the epoch, lacks a quorum on the declared next table; a TC of the previous epoch that lacks a quorum on the declared table); E3, highQC regression (the timeout is of the same epoch as the vote or of a later one); E4, a cross-epoch contradiction (a vote, together with a vote or timeout that the same signer signed in an earlier epoch for a view not lower).
+  - Liveness class: E-NR, a vote followed by NR = 1.
+  - Every piece of evidence carries the accused, the signing epoch $e_s$ and the epoch $e_c$ in which it went on chain (the epoch of its block).
+- **Converting durations:** a number $n$ of reference epochs becomes $\max(1,\lfloor(100n+\ell/2)/\ell\rfloor)$ epochs, where $\ell$ is the epoch length. Defaults:
 
-| 时长 | 参考纪元数 | 25 视图纪元下的纪元数 |
+| Duration | Reference epochs | Epochs at 25 views |
 |---|---|---|
-| L1 取消出块资格 | 1 | 4 |
-| 签名窗口 | 1 | 4 |
-| L2 暂停 | 4 | 16 |
-| L3 暂停 | 32 | 128 |
-| 链上窗口 | 32 | 128 |
-| 有效期与再犯回看期 | 64 | 256 |
-| L4 治理延迟 | 2 | 8 |
+| L1, barred from proposing | 1 | 4 |
+| Signing window | 1 | 4 |
+| L2 suspension | 4 | 16 |
+| L3 suspension | 32 | 128 |
+| On-chain window | 32 | 128 |
+| Validity and look-back period for repeat offenses | 64 | 256 |
+| L4 governance delay | 2 | 8 |
 
-- **生效时间：**纪元 $e$ 中上链（$G_e$ 及之前）的证据在 $W_{e+2}$ 生效。成 $W_k$ 时，收入所有 $e_c<k$ 的待处理证据，按上链顺序加入。
-- **有效期：**$e_c-e_s$ 大于回看期的证据在上链时即丢弃。
-- **E2 证据的时效：**E2 按块声明的表裁决，节点收到带有自己无法裁决的证据的块时整块拒绝，而节点只保留最近 17 张表。因此提议者丢弃块所在纪元早于当前纪元 14 个以上（`epoch::E2_MAX_AGE`）的 E2 证据；E1、E3、E-NR 不需要表，不受影响（DESIGN §15.31）。
-- **去重：**签名窗口按签名纪元号对齐，即 $\lfloor e_s/\text{签名窗口}\rfloor$ 相同的证据属同一窗口。同一（实体，类别，签名窗口）只记一项，后来的证据只用于升级。提议者也按同一个键保留待上链的证据，每个窗口只送一份上链（`Epochs::evidence_window`）。
-- **再犯次数：**一项证据第一次定级时计算，等于同一实体、同一类别、已定级且上链纪元不早于 $e_c-$回看期的项数。
-- **关联份额 $c$（安全类）：**取以下两者的较大者，均按创世名册的基础份额计、每个实体只计一次。
-  - 签名窗口相同的安全类证据涉及的实体份额之和；
-  - 若 $e_c+$链上窗口 $>k$：上链纪元在 $(k-\text{链上窗口},\,k]$ 内的安全类证据涉及的实体份额之和。
-- **定级：**每次成表时按证据项的加入顺序逐项重新计算，等级只升不降，升级即执行新等级。等级 = 起始等级 + 再犯次数，按类封顶：
+- **Taking effect:** evidence that goes on chain in epoch $e$ (at $G_e$ or before) takes effect in $W_{e+2}$. When $W_k$ is built, all pending evidence with $e_c<k$ is taken in, in on-chain order.
+- **Validity:** evidence with $e_c-e_s$ above the look-back period is dropped when it goes on chain.
+- **Age of E2 evidence:** E2 is judged by the table the block declares, a node rejects a whole block that carries evidence it cannot judge, and nodes keep only the latest 17 tables. Therefore a proposer drops E2 evidence whose block is from an epoch 14 or more before the current one (`epoch::E2_MAX_AGE`); E1, E3 and E-NR need no table and are not affected (DESIGN §15.31).
+- **Deduplication:** signing windows are aligned by signing epoch, that is, evidence with the same $\lfloor e_s/\text{signing window}\rfloor$ belongs to the same window. Each (entity, class, signing window) is recorded once; later evidence only serves to raise the grade. A proposer also keeps pending evidence under the same key and puts only one piece per window on chain (`Epochs::evidence_window`).
+- **Repeat offenses:** computed when an item is first graded, as the number of graded items of the same entity and class whose on-chain epoch is not earlier than $e_c-$ look-back period.
+- **Correlated share $c$ (safety class):** the larger of the following two, both in base shares of the genesis roster, each entity counted once:
+  - the share of the entities involved in safety-class evidence of the same signing window;
+  - if $e_c+$ on-chain window $>k$: the share of the entities involved in safety-class evidence whose on-chain epoch lies in $(k-\text{on-chain window},\,k]$.
+- **Grading:** recomputed item by item, in the order in which items were taken in, every time a table is built; a grade only rises, and a raised grade is carried out at once. Grade = starting grade + repeat offenses, capped by class:
 
-| 情形 | 起始 | 封顶 |
+| Case | Start | Cap |
 |---|---|---|
-| 活性类（E-NR） | L1 | L3 |
-| 安全类，$c\le$ cap | L2 | L4 |
-| 安全类，cap < $c\le1/3$ | L3 | L4 |
-| $c>1/3$ 或已分叉 | L4 | L4 |
+| Liveness class (E-NR) | L1 | L3 |
+| Safety class, $c\le$ cap | L2 | L4 |
+| Safety class, cap < $c\le1/3$ | L3 | L4 |
+| $c>1/3$ or a fork | L4 | L4 |
 
-- **处罚：**
-  - L1 取消出块资格到 $k+$L1 时长（不含）。
-  - L2、L3 请求暂停相应时长：
-    - 已在暂停中的，从原起点按新时长延长（只延不缩）；
-    - 已在队中的，取较长的时长；
-    - 否则入队。
-  - L4 在治理延迟后由治理确认：分叉或恶意证据导致逐出；否则降级，再犯降为 L3，首犯降为 L2。
-- **成表顺序：**
-  1. 收入证据并定级；
-  2. 执行到期的治理决定；
-  3. 释放截止纪元不大于 $k$ 的暂停；
-  4. 按先进先出处理暂停队列：暂停后的基础份额合计不超过 $L_{\max}$ 的予以暂停（截止纪元 = $k$ + 时长），第一个放不下的及其后的都留在队中。
-- **暂停上限：**$L_{\max}$ 取配置值与最大基础份额中的较大者。排队期间照常出块：G1 证据不可伪造，推迟暂停不会误伤；若排队即取消出块资格，这部分份额不受 $L_{\max}$ 限制，一次大面积客户端缺陷就会让出块权集中到其余成员。
+- **Penalties:**
+  - L1 bars proposing until $k+$ L1 duration (exclusive).
+  - L2 and L3 request a suspension of the corresponding duration:
+    - an entity already suspended is extended from the original start to the new duration (extended only, never shortened);
+    - an entity already queued takes the longer duration;
+    - otherwise the entity is queued.
+  - L4 is confirmed by governance after the governance delay: a fork or evidence of malice leads to eviction; otherwise the grade is lowered, to L3 for a repeat offense and to L2 for a first one.
+- **Order when a table is built:**
+  1. take in the evidence and grade it;
+  2. carry out the governance decisions that are due;
+  3. release the suspensions whose deadline epoch is not above $k$;
+  4. process the suspension queue first in, first out: entities are suspended (deadline epoch = $k$ + duration) as long as the suspended base share stays within $L_{\max}$; the first one that does not fit and all after it stay queued.
+- **Suspension cap:** $L_{\max}$ is the larger of the configured value and the largest base share. Queued entities propose as usual: G1 evidence cannot be forged, so postponing a suspension harms no honest node; if queuing barred proposing, that share would not be limited by $L_{\max}$, and a single widespread client defect would concentrate proposing rights on the remaining members.
 
-## 7. 成表时的处理顺序
+## 7. Order of processing when a table is built
 
-账本到达 $G_e$ 时，依次执行：
-1. 收集 $G_e$ 及之前的事实，后缀块不计；
-2. G2 按视图处理（§5）；
-3. 更新信誉；
-4. G1 定级、释放、排队暂停，目标为 $W_{e+2}$（§6）；
-5. 成表（§2），得到 $W_{e+2}$；
-6. 进入纪元 $e+1$，记下其交接视图与交接领导者（§3）。$W_{e+1}$ 从哪个视图起领导，在账本到达纪元 $e+1$ 的第一个块时确定。
+When the ledger reaches $G_e$, the node:
+1. collects the facts at $G_e$ and before, not counting suffix blocks;
+2. processes G2 by view (§5);
+3. updates reputations;
+4. grades G1, releases and queues suspensions, for $W_{e+2}$ (§6);
+5. builds the table (§2), giving $W_{e+2}$;
+6. enters epoch $e+1$ and records its handover view and handover leader (§3). The view from which $W_{e+1}$ leads is fixed when the ledger reaches the first block of epoch $e+1$.
 
-## 8. 默认参数
+## 8. Default parameters
 
-| 参数 | 值 |
+| Parameter | Value |
 |---|---|
-| cap（单实体上限） | 5%（小委员会须不小于 $(1-U)/n_L$，否则名册被拒绝） |
-| $u_{\max}$（未认证类上限） | 25% |
-| $L_{\max}$ | 10%，且不小于 cap |
+| cap (per entity) | 5% (a small committee needs at least $(1-U)/n_L$, otherwise the roster is rejected) |
+| $u_{\max}$ (uncertified class) | 25% |
+| $L_{\max}$ | 10%, and at least cap |
 | $B_{\mathrm{rep}}$ | 10% |
-| 纪元长度 | 25 个视图 |
-| 视图超时 | 1 秒（原型实验） |
+| Epoch length | 25 views |
+| View timeout | 1 second (prototype experiments) |
 
-## 9. 跨实现测试向量
+## 9. Cross-implementation test vectors
 
-以下向量都在 `consensus/src/tests/`：
+All vectors are in `consensus/src/tests/`:
 
-| 向量 | 内容 | 来源 |
+| Vector | Content | Source |
 |---|---|---|
-| `ttru_vectors.json` | CapNorm，含被拒绝的边界用例 | 仿真器（`sim2/`） |
-| `g1_vectors.json` | G1 逐纪元状态 | 仿真器 |
-| `g2_vectors.json` | CUSUM 规则日志 | 仿真器 |
-| `replay_vectors.json` | 账本重放 | `scripts/replay_ref.py` |
+| `ttru_vectors.json` | CapNorm, including rejected boundary cases | Simulator (`sim2/`) |
+| `g1_vectors.json` | G1 state per epoch | Simulator |
+| `g2_vectors.json` | Log of the CUSUM rules | Simulator |
+| `replay_vectors.json` | Ledger replay | `scripts/replay_ref.py` |
 
-### 账本重放向量
+### Ledger replay vectors
 
-向量给出两段已提交账本：
-- `small-committee`：7 个成员，910 个块，53 个终止块；
-- `default-caps`：23 个成员，默认上限，327 个块，13 个终止块。
+The vectors give two committed ledgers:
+- `small-committee`: 7 members, 910 blocks, 53 terminal blocks;
+- `default-caps`: 23 members, default caps, 327 blocks, 13 terminal blocks.
 
-每个块只有视图号、纪元号、指控（视图，纪元）和证据（成员，E1 或 E-NR，签名纪元）。
+Each block has only its view, its epoch, its accusations (view, epoch) and its evidence (member, E1 or E-NR, signing epoch).
 
-期望结果：
-- 实体编号与基础份额；
-- 每个终止块的视图号；
-- 每个终止块处：已处理到的视图、G2 与 G1 事件、各实体的 CUSUM、信誉、排除、$z$、出块资格和 G1 暂停队列；
-- 每个纪元的权重表（整数权重、能否当领导者、交接视图及其领导者）；
-- 每个视图的领导者。
+Expected results:
+- entity numbering and base shares;
+- the view of every terminal block;
+- at every terminal block: the last processed view, the G2 and G1 events, the CUSUM of every entity, reputations, exclusions, $z$, eligibility to propose and the G1 suspension queue;
+- the weight table of every epoch (integer weights, eligibility to lead, the handover view and its leader);
+- the leader of every view.
 
-覆盖的情形：
-- **事实与时序：**迟到事实（恰为已处理视图的丢弃、下一视图的计入）；滞后期内留到下一个终止块的事实；无异常视图的负增量；后缀块里的指控和证据被忽略；无块无指控的超时视图使终止块后移。
-- **G2：**排除、50% 上限下判定作废、有余量后再次判定并排除、释放、恢复、预算触顶。
-- **G1：**同一签名窗口去重、L1 到再犯 L2、关联份额超过 cap 的 L3、$L_{\max}$ 排队、暂停期满释放。
-- **领导者与表：**交接视图由旧表领导者主持；交接视图的领导者沉默时旧表继续主持，直到新纪元的第一个块；零权重成员；多成员实体的余数归属；$n_U\cdot\mathrm{cap}$ 约束未认证类份额。
+Cases covered:
+- **Facts and timing:** late facts (dropped when exactly at the last processed view, counted when at the next view); facts within the lag that are kept for the next terminal block; negative increments of views without adverse facts; accusations and evidence in suffix blocks being ignored; timed-out views without blocks or accusations moving the terminal block later.
+- **G2:** exclusion, a void conviction under the 50% cap, a new conviction and exclusion once there is headroom, release, recovery, the budget being reached.
+- **G1:** deduplication within a signing window, L1 rising to L2 for a repeat offense, L3 for a correlated share above cap, queuing under $L_{\max}$, release at the end of a suspension.
+- **Leaders and tables:** the handover view being led by the leader of the old table; the old table continuing to lead while the leader of the handover view is silent, until the first block of the new epoch; members with zero weight; the remainder of multi-member entities; $n_U\cdot\mathrm{cap}$ limiting the share of the uncertified class.
 
-未覆盖：漏包证明（在账本上与指控同为该视图的异常事实）、分叉逐出与治理确认的恶意、信誉下限 0.7、证据有效期。
+Not covered: omission proofs (on the ledger they are adverse facts of their view, like accusations), eviction for a fork and malice confirmed by governance, the reputation floor of 0.7, the validity period of evidence.
 
-**原型核对：**`epoch::replay_tests` 用 `Epochs` 按 `Core::commit` 的方式重放，以上各项逐位一致。
+**Check against the prototype:** `epoch::replay_tests` replays the ledgers with `Epochs` as `Core::commit` does, and all items above agree bit by bit.
 
-**区分能力：**`scripts/replay_mutants.py` 把参考实现改成 15 种常见的错误实现，每一种都会使向量对不上。例如：
-- 后缀块内容计入；
-- 滞后取 0 或 5；
-- 纪元号按 8 字节编码；
-- 恢复未按纪元长度折算；
-- G1 时长未折算；
-- 余数归最后一个成员；
-- 不取 $n_U\cdot\mathrm{cap}$；
-- 交接视图不保留旧领导者；
-- 新表不等本纪元的第一个块就开始领导；
-- 下一张表只提前一个纪元确定。
+**Discriminating power:** `scripts/replay_mutants.py` turns the reference implementation into 15 common faulty implementations, each of which makes the vectors mismatch. Examples:
+- counting the content of suffix blocks;
+- a lag of 0 or 5;
+- encoding the epoch number in 8 bytes;
+- recovery not scaled by the epoch length;
+- G1 durations not converted;
+- giving the remainder to the last member;
+- not applying $n_U\cdot\mathrm{cap}$;
+- not keeping the old leader for the handover view;
+- the new table leading before the first block of its epoch;
+- fixing the next table only one epoch in advance.
 
-### 运行
+### Running
 
-从仓库根目录执行：
-- `python3 prototype/scripts/gen_replay_vectors.py`：生成重放向量，只用标准库；
-- `python3 prototype/scripts/replay_mutants.py`：检查区分能力；
-- 其余三套向量的生成脚本也在 `prototype/scripts/`，以 `PYTHONPATH=.` 运行。
+From the repository root:
+- `python3 prototype/scripts/gen_replay_vectors.py` generates the replay vectors, using the standard library only;
+- `python3 prototype/scripts/replay_mutants.py` checks the discriminating power;
+- the generators of the other three vectors are also in `prototype/scripts/` and run with `PYTHONPATH=.`.
