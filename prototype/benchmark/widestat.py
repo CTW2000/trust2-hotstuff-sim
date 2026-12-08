@@ -26,7 +26,10 @@ def stamp(line):
 def one(tgz):
     with tempfile.TemporaryDirectory() as tmp:
         with tarfile.open(tgz) as tar:
-            tar.extractall(tmp, filter="data")
+            try:
+                tar.extractall(tmp, filter="data")
+            except TypeError:                                # Python before 3.12: the archive is our own
+                tar.extractall(tmp)
         logs = os.path.join(tmp, "logs")
         silent = set()
         for name in os.listdir(logs):

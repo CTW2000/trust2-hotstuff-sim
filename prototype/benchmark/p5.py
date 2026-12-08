@@ -662,6 +662,15 @@ def tgtwide():
             extra=local_stats)
 
 
+def tgtwide2():
+    """DESIGN.md §15.74, second pilot: in 600 s the framed nodes were convicted 35 times but, excluded for 500 views
+    after each conviction and recovering in between, reached a total cut of only 8.5% (T = 11) and 9.0% (T = 16).
+    T = 16 for 1800 s, so that the framed nodes cycle down to the floor and the cut passes the budget."""
+    base = dict(build="trust2", nodes=31, net="base", epoch_length=25)
+    run("tgt_wide", dict(scenario="w16long", rep=1, **base, silent=16), 1800, keep_logs="w16long-1",
+        extra=local_stats)
+
+
 def r2():
     """Mock review R2 (DESIGN.md §15.25): the handover under disturbance -- a region outage that keeps hitting epoch
     changes, Byzantine leaders that withhold the commit proof or fill suffix blocks, and both with late messages."""
@@ -827,4 +836,4 @@ def compare_x2(rows):
 
 if __name__ == "__main__":
     {"sync": sync, "h5live": h5live, "wl": wl, "wlsat": wlsat, "silent2": silent2, "scale": scale, "x2": x2, "x3": x3, "p3": p3, "x4": x4, "xa": xa, "xb": xb, "xc": xc, "xe": xe, "xr": xr, "xt": xt, "r7x2": r7x2, "r7spot": r7spot, "r7len": r7len, "r7xt": r7xt, "f25": f25,
-     "cmp": cmp, "cmpg": cmpg, "cmpb": cmpb, "h24": h24, "r2": r2, "r3": r3, "r4": r4, "r4k": r4k, "r34x": r34x, "thr": thr, "thr2": thr2, "tgt": tgt, "tgtwide": tgtwide, "g100": g100, "lc": lc, "a1": a1, "a3": a3, "a6": a6, "a7": a7, "a5": a5, "a1b": a1b, "report": report}[sys.argv[1]]()
+     "cmp": cmp, "cmpg": cmpg, "cmpb": cmpb, "h24": h24, "r2": r2, "r3": r3, "r4": r4, "r4k": r4k, "r34x": r34x, "thr": thr, "thr2": thr2, "tgt": tgt, "tgtwide": tgtwide, "tgtwide2": tgtwide2, "g100": g100, "lc": lc, "a1": a1, "a3": a3, "a6": a6, "a7": a7, "a5": a5, "a1b": a1b, "report": report}[sys.argv[1]]()

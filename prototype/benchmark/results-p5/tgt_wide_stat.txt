@@ -1,0 +1,2 @@
+{'run': 'w11-1.tgz', 'silent': 11, 'nodes': 31, 'convictions': {'silent': 35, 'other': 0}, 'silent_at_floor_end': 2, 'raw_cut_max': 0.0853, 'raw_cut_end': 0.0848, 'scaled_cut_end': 0.0848, 'first_over_budget_s': None, 'top6_other_share_max': 0.2116, 'bound': 0.2151}
+{'run': 'w16-1.tgz', 'silent': 16, 'nodes': 31, 'convictions': {'silent': 35, 'other': 0}, 'silent_at_floor_end': 0, 'raw_cut_max': 0.09, 'raw_cut_end': 0.0868, 'scaled_cut_end': 0.0868, 'first_over_budget_s': None, 'top6_other_share_max': 0.2127, 'bound': 0.2151}
