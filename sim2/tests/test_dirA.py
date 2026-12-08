@@ -83,7 +83,7 @@ def _charges(r, views, tau):
 
 
 def v02_checks():
-    """方向A v0.2: counterexample A2' at tau = q, the identifiability threshold tau = q + floor(f/2)
+    """Direction A v0.2: counterexample A2' at tau = q, the identifiability threshold tau = q + floor(f/2)
     (theorem A4: both sides correct iff f0 <= floor(f/2), model S), and the leave rule."""
     bad = 0
     n, views = 31, 600

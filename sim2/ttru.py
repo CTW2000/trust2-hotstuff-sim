@@ -1,4 +1,4 @@
-"""T_tru weighted voting for the protocol-level simulator (信任2.0_方案重构说明 v0.4). Abstract only.
+"""T_tru weighted voting for the protocol-level simulator (scheme notes v0.4). Abstract only.
 
 Base weight b = CapNorm(V), V_i = stake_i + pi * K for licensed entities (forfeitable value: stake
 plus the license value K discounted by the enforcement probability pi); the uncertified class gets
@@ -15,15 +15,15 @@ weight is not redistributed); z = 0 for proven liars (G1, contradictions of view
 g1 is set. Soft exclusions ("exclude_soft") do not touch r at all (no cut, no frozen recovery).
 Log entries are read by their view field (<= B - lag), not by log position, because "g1" entries are
 logged with view v - lag and the log is not sorted by view.
-Graded G1 punishment (方案 v0.12 §3.3): with punish = punish.GradedPunishment, z and the base weights
+Graded G1 punishment (scheme v0.12 §3.3): with punish = punish.GradedPunishment, z and the base weights
 of every table come from it (suspension, eviction with CapNorm recomputed) instead of g1; formula A
 of v0.12 is base_weights(..., K=0) (punish builds its own base from stake). The punish object is a
 template: every State gets its own copy (punisher(st)), so verify_leaders can replay a run. bars(st, v)
 gives the replicas barred from leading by the punishment (for CusumExclusion.bars).
-Epoch hand-over (理论_可问责安全与纪元交接 定理 4): the simulator switches tables at fixed views and does
+Epoch hand-over (theory notes, Theorem 4): the simulator switches tables at fixed views and does
 not model forks; the protocol must let a new table take effect only after the last block of the old
 epoch is committed, otherwise the bound needs beta0 < (1 - 2 b_rep)/3 (cuts that never recover) or
-tighter (理论 定理 6).
+tighter (theory notes, Theorem 6).
 """
 import copy
 import os
@@ -33,7 +33,7 @@ import numpy as np
 from . import schedule as S
 
 # The recommended protocol's G2 CUSUM threshold gamma (h = ln gamma): 300 since 2026-11-22 (prototype DESIGN.md
-# §15.46: four bad leads in a row convict), 10^2 from 2026-11-05 (§15.13, 验证 v0.21 §4.9), 10^4 before. The
+# §15.46: four bad leads in a row convict), 10^2 from 2026-11-05 (§15.13, validation notes v0.21 §4.9), 10^4 before. The
 # experiments of the recommended protocol (dirTtruV12, dirTtruV12b) use it.
 GAMMA = 300.0
 

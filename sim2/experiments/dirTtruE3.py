@@ -1,4 +1,4 @@
-"""Hard check of accountable-safety evidence E3 on honest replicas (理论_可问责安全与纪元交接 §4 item 12).
+"""Hard check of accountable-safety evidence E3 on honest replicas (theory notes §4 item 12).
 
 Lemma 1 there: under R1-R8 an honest replica never signs a vote of v1 (block justified by QC(j)) and a
 timeout of v2 >= v1 with hq view h < j. The simulator allows late votes for views a replica has left
@@ -6,7 +6,7 @@ timeout of v2 >= v1 with hq view h < j. The simulator allows late votes for view
 it. Same population, colluders and T_tru weights as dirTtru; leader rule CUSUM over AT (x = 2/3).
 Networks: S, eps 0.05 / 0.1 / 0.2 late messages, 300 asynchronous views (p = 0.5, up to 3 s).
 Adversaries: none, framing (withhold votes in honest views + NR=1), targeted partial send.
-Positive control (review v0.5 exp #5; schedule of 理论 命题 3(b), honest-only, n = 7, counting votes): the
+Positive control (review v0.5 exp #5; schedule of theory notes, Proposition 3(b), honest-only, n = 7, counting votes): the
 network delays chosen messages around view J so that an honest replica times out in J+2 with hq < J and then
 receives the late proposal of J+1 (justified by QC(J)); without R3 it votes for it and e3_violators flags it,
 with R3 it does not. This checks that the detector and the R3 switch work, which the random runs cannot.
@@ -105,9 +105,9 @@ def main():
         w = csv.DictWriter(fh, fieldnames=list(rows[0].keys()))
         w.writeheader()
         w.writerows(rows)
-    L = [f"# 诚实节点产生 E3（highQC 倒退）证据的次数（每格 {SEEDS} 个人群，{VIEWS} 视图）\n",
-         "每格：产生 E3 的诚实节点数（人群平均）/ 其最大基础份额；左为允许迟到投票（现状），右为 R3 单调投票。\n",
-         "| 协议 | 对手 | " + " | ".join(NETS) + " |", "|---|---|" + "---|" * len(NETS)]
+    L = [f"# E3 (highQC regression) evidence produced by honest nodes (per cell {SEEDS} populations, {VIEWS} views)\n",
+         "Per cell: honest nodes producing E3 (mean over populations) / their largest base share; left: late votes allowed (status quo), right: R3 monotonic voting.\n",
+         "| protocol | adversary | " + " | ".join(NETS) + " |", "|---|---|" + "---|" * len(NETS)]
     for p in ("P2", "P1"):
         for a in ADVS:
             cells = []
@@ -118,7 +118,7 @@ def main():
                     c.append(f"{np.mean([o['honest_e3'] for o in G]):.1f}/{max(o['honest_e3_share'] for o in G):.2f}")
                 cells.append(" → ".join(c))
             L.append(f"| {p} | {a} | " + " | ".join(cells) + " |")
-    L += ["\n提交比例 / 每秒提交块数（左：允许迟到投票；右：R3）：\n", "| 协议 | 对手 | " + " | ".join(NETS) + " |", "|---|---|" + "---|" * len(NETS)]
+    L += ["\nCommit fraction / committed blocks per second (left: late votes allowed; right: R3):\n", "| protocol | adversary | " + " | ".join(NETS) + " |", "|---|---|" + "---|" * len(NETS)]
     for p in ("P2", "P1"):
         for a in ADVS:
             cells = []
@@ -128,7 +128,7 @@ def main():
                 cells.append(f"{c[0][0]:.3f}/{c[0][1]:.2f} → {c[1][0]:.3f}/{c[1][1]:.2f}")
             L.append(f"| {p} | {a} | " + " | ".join(cells) + " |")
     pos = {m: positive(m) for m in (False, True)}
-    L.append(f"\n正例（命题 3(b) 的对抗调度，n=7）：产生 E3 的诚实节点，允许迟到投票 {pos[False]}，R3 {pos[True]}")
+    L.append(f"\nPositive case (adversarial schedule of Proposition 3(b), n=7): honest nodes producing E3, late votes allowed {pos[False]}, R3 {pos[True]}")
     L.append(f"\nwall {time.time() - t0:.0f}s")
     with open(os.path.join(OUT, "dirTtru_e3.md"), "w") as fh:
         fh.write("\n".join(L) + "\n")

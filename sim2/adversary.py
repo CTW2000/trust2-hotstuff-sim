@@ -232,7 +232,7 @@ class PartialSend(Adversary):
 
 
 class AdaptivePartialSend(Adversary):
-    """Rule-aware targeted partial send (信任2.0_协议级验证 §3.4): a colluding leader knows the soft
+    """Rule-aware targeted partial send (protocol-level validation notes §3.4): a colluding leader knows the soft
     "noqc" CUSUM of the leader rule (s_up, s_down, h) and runs its own copy over the outcomes of its
     led views (qc_exists, which it observes); it attacks (sends to the k heaviest honest replicas,
     colluders do not vote) only when one more failure keeps its copy below (1 - margin) * h.
@@ -290,7 +290,7 @@ def _timed_plan(st, w, k, margin, base_lat, tau):
 
 
 class TimedRelease(Adversary):
-    """Timed release (review v0.8 结论与文档 #7): partial send to the k heaviest honest replicas R, timed to
+    """Timed release (review v0.8 conclusions and documentation #7): partial send to the k heaviest honest replicas R, timed to
     reach R about `margin` ms before its timeout. With proposal forwarding the forwarded copies reach the
     other replicas only after their timeouts, so the view still fails, and R (which holds the proposal)
     keeps the NR=1 share below the AT threshold when its share exceeds 1 - beta - x."""
@@ -397,7 +397,7 @@ class Compose(Adversary):
 
 
 def _partial_frame_plan(w, st, C, delay_ms, delay_all_ms=1000.0):
-    """Plan of the 方向A v0.2 counterexample A2' (colluding leader of w, honest collector C):
+    """Plan of the Direction A v0.2 counterexample A2' (colluding leader of w, honest collector C):
     the proposal reaches the colluders and exactly q-1 honest replicas including C, so C gets q-1
     direct votes; colluders vote but not to C (in P1: no direct vote) and carry their votes in their
     timeouts, which reach C delay_ms late and everybody else delay_all_ms late (so that no replica
@@ -450,7 +450,7 @@ class LateProposalFramer(Adversary):
 
 
 class PartialFrameCollector(Adversary):
-    """方向A v0.2 A2' (review A-1): in every view led by a colluder whose collector is honest, frame
+    """Direction A v0.2 A2' (review A-1): in every view led by a colluder whose collector is honest, frame
     the honest collector (see _partial_frame_plan). Combine with CollectorFraming for the other side."""
     name = "A2p_partial_frame_collector"
 
@@ -465,7 +465,7 @@ class PartialFrameCollector(Adversary):
 
 
 class AdaptiveFramer(Adversary):
-    """Informed, budgeted framing against a threshold reputation rule (方向A v0.2, review A-2).
+    """Informed, budgeted framing against a threshold reputation rule (Direction A v0.2, review A-2).
     Attacks by role:
       "a2p":      as leader with an honest collector, A2' (frame the collector);
       "late":     as leader with an honest collector, the late-proposal framing (review v0.3 S1);

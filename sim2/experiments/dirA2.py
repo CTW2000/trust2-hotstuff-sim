@@ -1,4 +1,4 @@
-"""Direction A v0.4 (方向A_收集者问责.md): compare four evidence schemes against the framings of an
+"""Direction A v0.4 (Direction A: collector accountability.md): compare four evidence schemes against the framings of an
 honest collector (A2', late proposal) and of an honest leader (withholding collector), with and
 without the collector's TC-wait rule, against fixed, adaptive and focused adversaries.
 Abstract models only.
@@ -161,7 +161,7 @@ def main():
                 for e in (0.0, 0.05) for s in range(SEEDS)]
         with Pool(PROCS) as pool:
             rows = [x for part_rows in pool.map(attr_job, jobs) for x in part_rows]
-        print("| 对手 | 等待规则 | f0 | ε | " + " | ".join(f"{s}：诚实 / 同伙" for s in SCHEMES) + " |")
+        print("| adversary | wait rule | f0 | ε | " + " | ".join(f"{s}: honest / colluding" for s in SCHEMES) + " |")
         print("|---|---|---|---|" + "---|" * len(SCHEMES))
         for a in ("double", "late"):
             for wt in (False, True):
@@ -172,7 +172,7 @@ def main():
                             g = [r for r in rows if (r["adversary"], r["wait"], r["f0"], r["eps"], r["scheme"]) == (a, wt, f0, e, s)]
                             cells.append(f"{np.mean([r['honest_rate'] for r in g]):.3f} / "
                                          f"{np.mean([r['colluder_rate'] for r in g]):.3f}")
-                        print(f"| {a} | {'有' if wt else '无'} | {f0} | {e} | " + " | ".join(cells) + " |")
+                        print(f"| {a} | {'yes' if wt else 'no'} | {f0} | {e} | " + " | ".join(cells) + " |")
     else:
         jobs = [(sc, adv, True, f0, s) for adv in ("adaptive", "focused") for sc in SCHEMES for f0 in F0S
                 for s in range(SEEDS)]
@@ -181,17 +181,17 @@ def main():
             rows = pool.map(collapse_job, jobs, chunksize=1)
         cols = [(sc, True) for sc in SCHEMES] + [("A_tau", False)]
         for adv in ("adaptive", "focused"):
-            print(f"\n对手：知情{'+集中' if adv == 'focused' else '（分散）'}。同伙领导份额（后半段 / 最后 5%）；"
-                  f"括号内为期末低档的诚实 / 同伙节点数")
-            print("| β0 | " + " | ".join(f"{sc}{'' if wt else '（无等待）'}" for sc, wt in cols) + " |")
+            print(f"\nAdversary: informed{'+focused' if adv == 'focused' else ' (spread)'}. Colluding leader share (second half / last 5%); "
+                  f"in parentheses: honest / colluding nodes in the low tier at the end")
+            print("| β0 | " + " | ".join(f"{sc}{'' if wt else ' (no wait)'}" for sc, wt in cols) + " |")
             print("|---|" + "---|" * len(cols))
             for f0 in F0S:
                 cells = []
                 for sc, wt in cols:
                     g = [r for r in rows if (r["adversary"], r["scheme"], r["wait"], r["f0"]) == (adv, sc, wt, f0)]
                     cells.append(f"{np.mean([r['lam_half'] for r in g]):.3f} / {np.mean([r['lam_last5pct'] for r in g]):.3f}"
-                                 f"（{np.mean([r['honest_low_tier'] for r in g]):.1f} / "
-                                 f"{np.mean([r['colluder_low_tier'] for r in g]):.1f}）")
+                                 f" ({np.mean([r['honest_low_tier'] for r in g]):.1f} / "
+                                 f"{np.mean([r['colluder_low_tier'] for r in g]):.1f})")
                 print(f"| {f0 / N:.3f} | " + " | ".join(cells) + " |")
     with open(os.path.join(OUT, f"dirA2_{part}.csv"), "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=list(rows[0].keys()))

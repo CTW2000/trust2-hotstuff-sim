@@ -48,7 +48,7 @@ class RunConfig:
                                        # QC/TC need a share strictly above 2/3 (weighted_hit; equal shares reproduce
                                        # counting when n is not a multiple of 3); leaders are drawn in proportion
                                        # (Uniform, CusumExclusion); event engine only
-    prop_forward: Optional[str] = None  # proposal forwarding by honest replicas (信任2.0_协议级验证 §3.8):
+    prop_forward: Optional[str] = None  # proposal forwarding by honest replicas (protocol-level validation notes §3.8):
                                        # "full" = forward the whole proposal (header, and the block if held) on first
                                        # receipt; "hdr" = forward the signed header only, replicas without the block
                                        # fetch it from honest holders (cascading); None = off (default).
@@ -72,7 +72,7 @@ class RunConfig:
                                        # votes seen by honest replicas (st.nr1, st.vote_seen); event engine only.
                                        # Also logs every signed vote (k, v, justify view) in st.sig_votes and every
                                        # signed timeout (k, v, hq view) in st.sig_tmos (accountable safety, E3)
-    vote_monotone: bool = False        # R3 of 理论_可问责安全与纪元交接 (as Aptos/Jolteon): a replica votes in v only if
+    vote_monotone: bool = False        # R3 of theory notes on accountable safety and epoch handover (as Aptos/Jolteon): a replica votes in v only if
                                        # v is above every view it has signed a vote or timeout for (no late votes for
                                        # views it already left with a timeout of a later view); event engine only
     tc_wait_ms: float = None           # direction A v0.4: an honest leader of v+1 that entered by TC(v) without

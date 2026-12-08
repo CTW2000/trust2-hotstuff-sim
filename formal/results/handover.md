@@ -1,31 +1,31 @@
-# 纪元交接的有界模型检查（`formal/mc_handover.py`，2026-11-16）
+# Bounded model checking of the epoch handover (`formal/mc_handover.py`, 2026-11-16)
 
-**模型：**两个纪元。创世块是旧纪元的终止块，所以其余旧纪元的块都是后缀块，新纪元在界内不结束。权重为整数，每张表一组。诚实节点持有终止块的提交证明后才进入新纪元，只签自己所在纪元的消息；进入新纪元后可以在同一视图再签一份新纪元的超时。拜占庭节点随时签任何消息。运行环境：服务器，Python 3.14。
+**Model:** two epochs. The genesis block is the terminal block of the old epoch, so every other old-epoch block is a suffix block, and the new epoch does not end within the bound. Weights are integers, one set per table. An honest node enters the new epoch only once it holds a commit proof of the terminal block, and it signs only messages of its current epoch; after entering the new epoch it may sign one more timeout of the new epoch in the same view. Byzantine nodes sign any message at any time. Environment: server, Python 3.14.
 
-**检查的性质：**
-- 诚实节点不持有指向自己的证据（E1、推广的 E3、E4）。
-- 任意两个冲突的直接提交，按证明的分情况得到的被指认集合在新表上份额超过 1/3，且不含诚实节点；否则记为"被指认份额不足"。
-- 新纪元里两个冲突的块都被提交，记为"账本分叉"。
+**Properties checked:**
+- No honest node holds evidence pointing at itself (E1, generalized E3, E4).
+- For any two conflicting direct commits, the set named by the case analysis of the proof holds more than 1/3 of the new table and contains no honest node; otherwise the state is recorded as "named share insufficient".
+- Two conflicting blocks committed in the new epoch are recorded as a "ledger fork".
 
-**规则变体：**
-- `--h5 none`：证书只按本纪元的表计票（修补前）。`suffix`：评审稿 S16 草案，只有后缀块的 QC 和后缀块内嵌的 TC 双表计票。`full`：越过纪元末尾的旧纪元证书一律双表计票（现行）。
-- `--tc-epoch any`：块可以内嵌任一纪元的 TC（修补前）。`chain`：TC 的纪元在块的 QC 的纪元与块的纪元之间（V3）。
-- `--votes late`：可以为不高于当前视图、但高于已签过的任何视图的块投票（论文规则 N2）。`current`：只在当前视图投票（原型的做法，是前者的子集）。
+**Rule variants:**
+- `--h5 none`: certificates are counted only on the table of their own epoch (before the fix). `suffix`: the S16 draft, in which only the QCs of suffix blocks and the TCs embedded in suffix blocks are counted on both tables. `full`: every old-epoch certificate past the end of the epoch is counted on both tables (current rule).
+- `--tc-epoch any`: a block may embed a TC of any epoch (before the fix). `chain`: the epoch of the TC lies between the epoch of the block's QC and the epoch of the block (V3).
+- `--votes late`: a node may vote for a block of a view not higher than its current view but higher than any view it has signed (rule N2 of the paper). `current`: votes only in the current view (the prototype's behavior, a subset of the former).
 
-## 一、拜占庭份额 30%，两张表上诚实权重互换（37/33/30 换成 33/37/30）
+## 1. Byzantine share 30%, honest weights swapped between the two tables (37/33/30 becomes 33/37/30)
 
-| 规则 | 视图数 | 投票 | 状态数 | 结果 |
+| rule | views | votes | states | result |
 |---|---|---|---|---|
-| 修补前 | 3 | late | 1,349,078（穷举） | 冲突的直接提交，被指认份额不足（30%）；3 个视图内没有账本分叉 |
-| 修补前 | 4 | late | 253,774（找到即停） | **账本分叉**，6 步 |
-| 修补前 | 5 | current | 1,207,672（找到即停） | **账本分叉**，7 步 |
-| S16 草案的 H5，V3 | 5 | current | 181,871（找到即停） | **账本分叉**，8 步（旧纪元的 TC 嵌在新纪元的块里） |
-| 现行规则，S16 草案的 E4 | 3 | late | 166（找到即停） | **诚实节点被指认**（同一视图在两个纪元各签一份超时） |
-| 现行规则 | 3 | late | 52,349（穷举） | 无违规 |
-| 现行规则 | 4 | late | 3,715,363（穷举） | 无违规 |
-| 现行规则 | 5 | current | 11,303,755（内存达到 6 GB 时截断，12 步以内全部检查） | 无违规 |
+| before the fix | 3 | late | 1,349,078 (exhaustive) | conflicting direct commits, named share insufficient (30%); no ledger fork within 3 views |
+| before the fix | 4 | late | 253,774 (stop on first) | **ledger fork**, 6 steps |
+| before the fix | 5 | current | 1,207,672 (stop on first) | **ledger fork**, 7 steps |
+| H5 of the S16 draft, V3 | 5 | current | 181,871 (stop on first) | **ledger fork**, 8 steps (an old-epoch TC embedded in a new-epoch block) |
+| current rules, E4 of the S16 draft | 3 | late | 166 (stop on first) | **honest node named** (one timeout signed in each epoch in the same view) |
+| current rules | 3 | late | 52,349 (exhaustive) | no violation |
+| current rules | 4 | late | 3,715,363 (exhaustive) | no violation |
+| current rules | 5 | current | 11,303,755 (cut off at 6 GB of memory; everything within 12 steps checked) | no violation |
 
-修补前 7 步的执行（r0 仍在旧纪元，r1 已进入新纪元，r2 为拜占庭节点）：
+The 7-step execution before the fix (r0 still in the old epoch, r1 already in the new epoch, r2 Byzantine):
 
 ```
 r0 votes S1<G> in epoch 1
@@ -37,49 +37,49 @@ r1 votes N4<S1<G>,TC1(m=1)> in epoch 2
 r1 votes N5<N4<S1<G>,TC1(m=1)>> in epoch 2
 ```
 
-N2 由 N3 提交，N4 由 N5 提交，两者冲突。每张证书都由一个诚实节点加拜占庭节点构成：旧纪元的 TC 在旧表上是 r0 与 r2（67%），新纪元的 QC 在新表上是 r1 与 r2（67%）。
+N2 is committed by N3 and N4 by N5, and the two conflict. Each certificate consists of one honest node plus the Byzantine node: the old-epoch TC is r0 and r2 on the old table (67%), and the new-epoch QC is r1 and r2 on the new table (67%).
 
-## 二、其他权重
+## 2. Other weights
 
-| 权重（旧表，新表） | 拜占庭份额 | 规则 | 视图数 | 投票 | 状态数 | 结果 |
+| weights (old table, new table) | Byzantine share | rule | views | votes | states | result |
 |---|---|---|---|---|---|---|
-| 25/25/25/25，25/25/25/25 | 50%，50% | 现行 | 3 | late | 3,124,501（穷举） | 438,795 个状态有冲突的提交（其中账本分叉 14,156 对）；每一处被指认集合在新表上都超过 1/3，不含诚实节点；证据为 E1 或 E4 |
-| 25/25/25/25，25/25/25/25 | 50%，50% | 现行 | 4 | current | 10,373,589（内存达到 8 GB 时截断，7 步以内全部检查） | 108,803 个状态有冲突的提交（其中账本分叉 5,324 对），全部可归责；除同视图两张 QC 的情形外，出现了经过 TC 的情形，证据为 E3（8,627 处）或 E4（2,763 处） |
-| 35/30/35，30/35/35 | 35%，35% | 现行 | 3 | late | 52,349（穷举） | 无冲突的提交 |
-| 35/30/35，30/35/35 | 35%，35% | 现行 | 4 | current | 2,811,350（穷举） | 无冲突的提交 |
-| 33/32/35，38/34/28 | 35%，28% | 现行 | 4 | late | 1,035,001（穷举） | 无冲突的提交 |
+| 25/25/25/25, 25/25/25/25 | 50%, 50% | current | 3 | late | 3,124,501 (exhaustive) | 438,795 states with conflicting commits (14,156 pairs of them ledger forks); in every one the named set holds more than 1/3 of the new table and contains no honest node; the evidence is E1 or E4 |
+| 25/25/25/25, 25/25/25/25 | 50%, 50% | current | 4 | current | 10,373,589 (cut off at 8 GB of memory; everything within 7 steps checked) | 108,803 states with conflicting commits (5,324 pairs of them ledger forks), all attributable; besides two QCs in the same view, cases through a TC appear, with evidence E3 (8,627) or E4 (2,763) |
+| 35/30/35, 30/35/35 | 35%, 35% | current | 3 | late | 52,349 (exhaustive) | no conflicting commits |
+| 35/30/35, 30/35/35 | 35%, 35% | current | 4 | current | 2,811,350 (exhaustive) | no conflicting commits |
+| 33/32/35, 38/34/28 | 35%, 28% | current | 4 | late | 1,035,001 (exhaustive) | no conflicting commits |
 
-## 三、范围
+## 3. Scope
 
-- 只有两个纪元、一个终止块；不同终止块之间的冲突（定理证明的情形 1）不在模型内，它归结为同一张表下的冲突。
-- 3 个视图内的分叉只有同视图两张 QC 的情形（证明的 A、B 两类）；经过 TC 的情形要 4 个视图以上。等权 4 节点、4 个视图时状态数超出 Python 穷举的能力，只检查到 7 步以内。
-- 这是有界检查，不是机器证明。
+- Only two epochs and one terminal block; conflicts between different terminal blocks (case 1 of the proof of the theorem) are outside the model, since they reduce to conflicts under one table.
+- Within 3 views the only forks are two QCs in the same view (classes A and B of the proof); cases through a TC need 4 views or more. With 4 nodes of equal weight and 4 views the state space exceeds exhaustive search in Python, so only executions within 7 steps are checked.
+- This is bounded checking, not a machine-checked proof.
 
-## 四、TLA+ 规约与 TLC 的对照（`formal/Handover.tla`）
+## 4. TLA+ specification against TLC (`formal/Handover.tla`)
 
-`Handover.tla` 是 `mc_handover.py` 的 TLA+ 移植，状态和转移一一对应；权重表写在包装模块 `MCHandover.tla` 里（TLC 的配置文件不能写元组）。不变式三条：`NoHonestEvidence`、`Accountable`、`NoLedgerFork`。运行环境：服务器，TLC 2.19，Java 21，8 个工作线程。TLC 不做对称约简，等权配置与 Python 的 `--no-symmetry` 对照。
+`Handover.tla` is a TLA+ port of `mc_handover.py`, with states and transitions in one-to-one correspondence; the weight tables are written in the wrapper module `MCHandover.tla` (TLC configuration files cannot hold tuples). Three invariants: `NoHonestEvidence`, `Accountable`, `NoLedgerFork`. Environment: server, TLC 2.19, Java 21, 8 workers. TLC does no symmetry reduction, so configurations with equal weights are compared with Python's `--no-symmetry`.
 
-| 配置文件 | 规则与配置 | TLC 的状态数 | Python 的状态数 | 结果 |
+| configuration | rules and setting | TLC states | Python states | result |
 |---|---|---|---|---|
-| `Handover_fix3.cfg` | 现行，30%，3 个视图 | 52,349 | 52,349 | 无违规 |
-| `Handover_fix4.cfg` | 现行，30%，4 个视图 | 3,715,363 | 3,715,363 | 无违规（6 分 40 秒） |
-| `Handover_mixed4.cfg` | 现行，35% 与 28%，4 个视图 | 1,035,001 | 1,035,001 | 无违规 |
-| `Handover_forks3.cfg` | 现行，等权 50%，3 个视图 | 6,248,606 | 6,248,606 | 无违规（12 分 41 秒）；有冲突提交的状态 877,590 个，全部可归责 |
-| `Handover_count3.cfg` | 修补前，30%，3 个视图，不设不变式 | 1,349,078 | 1,349,078 | 只比较状态数 |
-| `Handover_gap4.cfg` | 修补前，4 个视图 | 找到即停 | 找到即停 | `NoLedgerFork` 被违反，6 步，与 Python 相同 |
-| `Handover_gap5.cfg` | 修补前，5 个视图，只在当前视图投票 | 找到即停 | 找到即停 | `NoLedgerFork` 被违反，7 步，与 Python 相同 |
-| `Handover_draft5.cfg` | S16 草案的 H5，5 个视图 | 找到即停 | 找到即停 | `NoLedgerFork` 被违反，8 步，与 Python 相同 |
-| `Handover_draftE4.cfg` | S16 草案的 E4，3 个视图 | 找到即停 | 找到即停 | `NoHonestEvidence` 被违反，4 步，与 Python 相同 |
+| `Handover_fix3.cfg` | current, 30%, 3 views | 52,349 | 52,349 | no violation |
+| `Handover_fix4.cfg` | current, 30%, 4 views | 3,715,363 | 3,715,363 | no violation (6 min 40 s) |
+| `Handover_mixed4.cfg` | current, 35% and 28%, 4 views | 1,035,001 | 1,035,001 | no violation |
+| `Handover_forks3.cfg` | current, equal weights 50%, 3 views | 6,248,606 | 6,248,606 | no violation (12 min 41 s); 877,590 states with conflicting commits, all attributable |
+| `Handover_count3.cfg` | before the fix, 30%, 3 views, no invariant | 1,349,078 | 1,349,078 | state counts compared only |
+| `Handover_gap4.cfg` | before the fix, 4 views | stop on first | stop on first | `NoLedgerFork` violated, 6 steps, as in Python |
+| `Handover_gap5.cfg` | before the fix, 5 views, votes only in the current view | stop on first | stop on first | `NoLedgerFork` violated, 7 steps, as in Python |
+| `Handover_draft5.cfg` | H5 of the S16 draft, 5 views | stop on first | stop on first | `NoLedgerFork` violated, 8 steps, as in Python |
+| `Handover_draftE4.cfg` | E4 of the S16 draft, 3 views | stop on first | stop on first | `NoHonestEvidence` violated, 4 steps, as in Python |
 
-穷举的五组，两种实现的状态数逐项相同。
+For the five exhaustive configurations, the state counts of the two implementations agree one by one.
 
-## 五、重现
+## 5. Reproduction
 
 ```bash
 python formal/mc_handover.py --witness
 python formal/mc_handover.py --views 5 --h5 none --tc-epoch any --votes current --stop-on ledger_fork
 python formal/mc_handover.py --views 4 --h5 full --tc-epoch chain --safety
 python formal/mc_handover.py --w1 25,25,25,25 --w2 25,25,25,25 --byz 2,3 --views 3
-# TLC（在 formal/ 目录下；tla2tools.jar 放在 formal/tools/）
+# TLC (from formal/; tla2tools.jar in formal/tools/)
 java -XX:+UseParallelGC -cp tools/tla2tools.jar tlc2.TLC -workers auto -config Handover_fix4.cfg MCHandover.tla
 ```

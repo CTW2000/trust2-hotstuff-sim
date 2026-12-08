@@ -1,19 +1,19 @@
-# 推荐协议的参数复核（更多人群，带 95% 区间）
+# Parameter review of the recommended protocol (more populations, with 95% intervals)
 
-推荐协议：P2；AT 份额 > 2/3、CUSUM q=0.5、ρ̄=0.1、γ=10⁴、D=500、排除上限按权重 0.5；T_tru：r_min=0.7、步长 0.1、每纪元恢复 0.02、B_rep=0.10；NR 含块；R3 开启；不用软证据、不转发。n=31。区间为对人群的自助法 95% 区间；"出现诚实定罪的人群"给出个数与 Wilson 95% 上界。
+Recommended protocol: P2; AT share > 2/3, CUSUM q=0.5, ρ̄=0.1, γ=10⁴, D=500, exclusion cap 0.5 by weight; T_tru: r_min=0.7, step 0.1, recovery 0.02 per epoch, B_rep=0.10; NR covers the block; R3 on; no soft evidence, no forwarding. n=31. Intervals are bootstrap 95% intervals over populations; "populations with an honest conviction" gives the count and the Wilson 95% upper bound.
 
 
-## GST 之前的混乱期（GST = 视图 3000，共 5000 视图；同伙陷害）
+## Disordered period before GST (GST = view 3000, 5000 views in all; colluders framing)
 
-| 混乱期网络 | 诚实 AT 定罪记账：GST 前 / 后（总数） | GST 后诚实领导视图的 AT 指控（总数） | 诚实被降权重最大（预算 0.10） | 同伙份额最大 / 单表界（最大超界） | 诚实节点被排除的最后视图（最大） | GST+D 之后的 QC 率 |
+| network of the disordered period | honest AT convictions recorded: before / after GST (total) | AT accusations of honest-led views after GST (total) | max honest weight reduction (budget 0.10) | max colluder share / single-table bound (max excess) | last view with an honest node excluded (max) | QC rate after GST+D |
 |---|---|---|---|---|---|---|
-| iid | 0 / 0 | 0 | 0.000 [0.000, 0.000]（最大 0.000） | 0.232 / 0.258（-0.0227） | 0 | 1.000 [1.000, 1.000] |
-| outage | 188 / 0 | 0 | 0.038 [0.033, 0.042]（最大 0.062） | 0.239 / 0.258（-0.0134） | 3478 | 1.000 [1.000, 1.000] |
-| adv | 1424 / 17 | 0 | 0.092 [0.086, 0.096]（最大 0.100） | 0.256 / 0.258（+0.0000） | 3653 | 1.000 [1.000, 1.000] |
+| iid | 0 / 0 | 0 | 0.000 [0.000, 0.000] (max 0.000) | 0.232 / 0.258 (-0.0227) | 0 | 1.000 [1.000, 1.000] |
+| outage | 188 / 0 | 0 | 0.038 [0.033, 0.042] (max 0.062) | 0.239 / 0.258 (-0.0134) | 3478 | 1.000 [1.000, 1.000] |
+| adv | 1424 / 17 | 0 | 0.092 [0.086, 0.096] (max 0.100) | 0.256 / 0.258 (+0.0000) | 3653 | 1.000 [1.000, 1.000] |
 
-## 预算界（沿用 dirTtru.budget_job 的设置：P1 收集者陷害、ρ̄=0.01、不开 R3；预算界本身与协议无关；B_rep = 0.10）
+## Budget bound (settings of dirTtru.budget_job: P1 collector framing, ρ̄=0.01, R3 off; the budget bound itself does not depend on the protocol; B_rep = 0.10)
 
-| 证据 | 同伙份额最大 / 单表界（最大超界） | 诚实被降权重最大 | 同伙被降权重最大 |
+| evidence | max colluder share / single-table bound (max excess) | max honest weight reduction | max colluder weight reduction |
 |---|---|---|---|
-| 失败提议者（可被陷害） | 0.2588 / 0.2588（+0.00000） | 0.1000 [0.1000, 0.1000] | 0.0000 [0.0000, 0.0000] |
-| AT（抗陷害） | 0.2329 / 0.2588（-0.02263） | 0.0000 [0.0000, 0.0000] | 0.0000 [0.0000, 0.0000] |
+| failed proposer (frameable) | 0.2588 / 0.2588 (+0.00000) | 0.1000 [0.1000, 0.1000] | 0.0000 [0.0000, 0.0000] |
+| AT (framing-resistant) | 0.2329 / 0.2588 (-0.02263) | 0.0000 [0.0000, 0.0000] | 0.0000 [0.0000, 0.0000] |

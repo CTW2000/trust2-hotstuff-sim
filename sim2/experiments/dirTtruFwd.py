@@ -1,5 +1,5 @@
-"""Proposal forwarding and the slot-duration evidence under stronger leader attacks (信任2.0_协议级验证 §3.8),
-v2 after review 信任2.0_v08_审查_代码与实验 (C1-C5, S1-S4, E1). Abstract only.
+"""Proposal forwarding and the slot-duration evidence under stronger leader attacks (protocol-level validation notes §3.8),
+v2 after review v0.8 review of code and experiments (C1-C5, S1-S4, E1). Abstract only.
 
 Same population, colluders and weights as dirTtru (n = 31; colluders = cheapest set with base share target
 0.2 -> ~0.24 or 0.27 -> ~0.28, capped at 0.30). P2. Leader rule: CUSUM over AT (x = 2/3, rho_bar = 0.1)
@@ -147,17 +147,17 @@ def run():
         rows = pool.map(job, jobs, chunksize=1)
     relative(rows, ("soft", "nrd", "eps", "target", "seed"))
     write("dirTtru_fwd.csv", rows)
-    L = [f"# 提案转发与出块时长分数：更强的领导者攻击（每格 {SEEDS} 个人群，{VIEWS} 视图；P2；AT x=2/3、ρ̄=0.1；"
-         f"软证据为出块时长分数（相对门限 {SLOT_REL}× 近 200 视图中位数，ρ̄_s={SLOT_RHO}）或关闭；上行串行发送，1 Gbps）\n",
-         "每格：吞吐（相对无对手、不转发） / 吞吐（相对无对手、同一转发） / 字节数（相对无对手、不转发） / 同伙视图失败率 / "
-         "同伙被排除比例 / 诚实软、硬误定罪（每千个诚实领导视图、总次数）\n"]
+    L = [f"# Proposal forwarding and block production time score: stronger leader attacks (per cell {SEEDS} populations, {VIEWS} views; P2; AT x=2/3, ρ̄=0.1; "
+         f"soft evidence is the block production time score (relative threshold {SLOT_REL}× median of the last 200 views, ρ̄_s={SLOT_RHO}) or off; serial uplink sending, 1 Gbps)\n",
+         "Per cell: throughput (vs. no adversary, no forwarding) / throughput (vs. no adversary, same forwarding) / bytes (vs. no adversary, no forwarding) / failure rate of colluder views / "
+         "colluders excluded / honest soft and hard false convictions (per thousand honest-led views, total)\n"]
     P = L.append
     for tg, nrd, modes in ((0.2, True, MODES), (0.2, False, ("none", "withhold", "frame_withhold")),
                            (0.27, True, ("none", "targeted", "withhold", "frame_withhold"))):
         beta = np.mean([o["beta"] for o in rows if o["target"] == tg])
         for so in SOFTS:
-            P(f"\n## 同伙份额约 {beta:.2f}，NR 位 = {'无可用提案（头 + 块）' if nrd else '无提案头'}，软证据{'关闭' if so == 'off' else '开启'}\n")
-            P("| 对手 | 转发 | " + " | ".join(f"ε={e}" for e in EPS) + " |")
+            P(f"\n## Colluder share about {beta:.2f}, NR bit = {'no usable proposal (header + block)' if nrd else 'no proposal header'}, soft evidence {'off' if so == 'off' else 'on'}\n")
+            P("| adversary | forwarding | " + " | ".join(f"ε={e}" for e in EPS) + " |")
             P("|---|---|" + "---|" * len(EPS))
             for m in modes:
                 for f in FWDS:
@@ -168,7 +168,7 @@ def run():
                         mm = lambda c: float(np.nanmean([o[c] for o in g]))  # noqa: E731
                         cells.append(f"{mm('bps_rel'):.2f} / {mm('bps_rel_same'):.2f} / {mm('bytes_rel'):.1f}× / "
                                      f"{mm('fail_byz'):.2f} / {mm('byz_excluded'):.2f} / "
-                                     f"{mm('honest_soft_per_1000'):.2f}、{sum(o['honest_hard'] for o in g)}")
+                                     f"{mm('honest_soft_per_1000'):.2f}, {sum(o['honest_hard'] for o in g)}")
                     P(f"| {m} | {f} | " + " | ".join(cells) + " |")
     P(f"\nwall {time.time() - t0:.0f}s")
     with open(os.path.join(OUT, "dirTtru_fwd.md"), "w") as fh:
@@ -187,10 +187,10 @@ def run_net():
         rows = pool.map(job, jobs, chunksize=1)
     relative(rows, ("soft", "nrd", "eps", "target", "seed", "net", "theta", "bw"))
     write("dirTtru_fwd_net.csv", rows)
-    L = [f"# 出块时长门限在不同网络下的误判，以及 100 Mbps 下的转发代价（每格 {SEEDS} 个人群；转发提案头；NR = 头 + 块）\n",
-         "网络：base = 3 区域；wide = 8 区域、每单位距离 120 ms；wide_jit = 再加 20 ms 抖动。\n",
-         "## 诚实领导视图被记坏事实的比例 / 每千个诚实领导视图的软误定罪 / 同伙被排除比例\n",
-         "| 对手 | 网络 | 门限 | ε=0 | ε=0.1 |", "|---|---|---|---|---|"]
+    L = [f"# False convictions of the block production time threshold under different networks, and the cost of forwarding at 100 Mbps (per cell {SEEDS} populations; header forwarding; NR = header + block)\n",
+         "Networks: base = 3 regions; wide = 8 regions, 120 ms per unit distance; wide_jit = wide plus 20 ms jitter.\n",
+         "## honest-led views with an adverse fact / soft false convictions per thousand honest-led views / colluders excluded\n",
+         "| adversary | network | threshold | ε=0 | ε=0.1 |", "|---|---|---|---|---|"]
     for m in ("none", "frame_withhold", "slow"):
         for net in NETS:
             for th in ("200", "rel"):
@@ -199,13 +199,13 @@ def run_net():
                     g = [o for o in rows if (o["mode"], o["net"], o["theta"], o["eps"], o["bw"]) == (m, net, th, e, 1000.0)]
                     mm = lambda c: float(np.nanmean([o[c] for o in g]))  # noqa: E731
                     cells.append(f"{mm('honest_slot_flag'):.3f} / {mm('honest_soft_per_1000'):.2f} / {mm('byz_excluded'):.2f}")
-                L.append(f"| {m} | {net} | {'200 ms' if th == '200' else f'{SLOT_REL}× 中位数'} | " + " | ".join(cells) + " |")
-    L += ["\n## 100 Mbps 下的吞吐（相对无对手、不转发）与字节数\n", "| 对手 | 不转发 | 转发提案头 | 转发整个提案 |", "|---|---|---|---|"]
+                L.append(f"| {m} | {net} | {'200 ms' if th == '200' else f'{SLOT_REL}× median'} | " + " | ".join(cells) + " |")
+    L += ["\n## 100 Mbps link: throughput (vs. no adversary, no forwarding) and bytes\n", "| adversary | no forwarding | header forwarding | full-proposal forwarding |", "|---|---|---|---|"]
     for m in ("none", "targeted", "withhold"):
         cells = []
         for f in FWDS:
             g = [o for o in rows if (o["mode"], o["fwd"], o["bw"]) == (m, f, 100.0)]
-            cells.append(f"{np.mean([o['bps_rel'] for o in g]):.2f}（{np.mean([o['bytes_rel'] for o in g]):.1f}×）")
+            cells.append(f"{np.mean([o['bps_rel'] for o in g]):.2f} ({np.mean([o['bytes_rel'] for o in g]):.1f}×)")
         L.append(f"| {m} | " + " | ".join(cells) + " |")
     L.append(f"\nwall {time.time() - t0:.0f}s")
     with open(os.path.join(OUT, "dirTtru_fwd_net.md"), "w") as fh:
@@ -223,9 +223,9 @@ def run_timed():
         rows = pool.map(job, jobs, chunksize=1)
     relative(rows, ("soft", "nrd", "eps", "target", "seed"))
     write("dirTtru_fwd_timed.csv", rows)
-    L = [f"# 定时释放（提案只发给最重的少数诚实节点，在它们超时前约 80 ms 送达）对提案转发的影响（每格 {SEEDS} 个人群）\n",
-         "每格：吞吐（相对无对手、不转发） / 同伙视图失败率 / 同伙被排除比例 / 诚实软、硬误定罪\n",
-         "| 对手 | 转发 | 软证据 | NR 位 | ε=0 | ε=0.05 |", "|---|---|---|---|---|---|"]
+    L = [f"# Timed release (proposal sent only to the few heaviest honest nodes, arriving about 80 ms before their timeout) and proposal forwarding (per cell {SEEDS} populations)\n",
+         "Per cell: throughput (vs. no adversary, no forwarding) / failure rate of colluder views / colluders excluded / honest soft and hard false convictions\n",
+         "| adversary | forwarding | soft evidence | NR bit | ε=0 | ε=0.05 |", "|---|---|---|---|---|---|"]
     for m in ("timed", "atimed"):
         for f in FWDS:
             for so in SOFTS:
@@ -235,8 +235,8 @@ def run_timed():
                         g = [o for o in rows if (o["mode"], o["fwd"], o["soft"], o["nrd"], o["eps"]) == (m, f, so, nrd, e)]
                         mm = lambda c: float(np.nanmean([o[c] for o in g]))  # noqa: E731
                         cells.append(f"{mm('bps_rel'):.2f} / {mm('fail_byz'):.2f} / {mm('byz_excluded'):.2f} / "
-                                     f"{mm('honest_soft_per_1000'):.2f}、{sum(o['honest_hard'] for o in g)}")
-                    L.append(f"| {m} | {f} | {'开' if so == 'slot' else '关'} | {'头 + 块' if nrd else '头'} | " + " | ".join(cells) + " |")
+                                     f"{mm('honest_soft_per_1000'):.2f}, {sum(o['honest_hard'] for o in g)}")
+                    L.append(f"| {m} | {f} | {'on' if so == 'slot' else 'off'} | {'header + block' if nrd else 'header'} | " + " | ".join(cells) + " |")
     L.append(f"\nwall {time.time() - t0:.0f}s")
     with open(os.path.join(OUT, "dirTtru_fwd_timed.md"), "w") as fh:
         fh.write("\n".join(L) + "\n")
@@ -267,10 +267,10 @@ def plot():
         return float(np.nanmean(g)) if g else float("nan")
 
     col = {"off": "#555555", "hdr": "#2a78d6", "full": "#eb6834"}
-    lab = {"off": "不转发", "hdr": "转发提案头 + 取块", "full": "转发整个提案"}
+    lab = {"off": "no forwarding", "hdr": "header forwarding + fetch", "full": "full-proposal forwarding"}
     modes = ("targeted", "adaptive", "late_partial", "timed", "atimed", "withhold", "slow", "slow_p75", "frame_withhold")
-    names = ("定向部分\n发送", "了解软 CUSUM\n的部分发送\n（不知道转发）", "迟到的\n部分发送", "定时释放", "了解规则的\n定时释放",
-             "数据扣留", "慢领导者", "概率性\n慢领导者", "扣票 +\n迟到")
+    names = ("targeted\npartial sending", "partial sending\naware of soft CUSUM\n(unaware of forwarding)", "late\npartial sending", "timed release", "rule-aware\ntimed release",
+             "data withholding", "slow leaders", "probabilistic\nslow leaders", "vote withholding\n+ lateness")
     fig, ax = plt.subplots(1, 1, figsize=(13, 4.6))
     xs = np.arange(len(modes))
     for i, f in enumerate(FWDS):
@@ -280,13 +280,13 @@ def plot():
         ax.bar(x, [mean("bps_rel", **c) for c in cond], 0.25, color=col[f], label=lab[f])
         if f != "off":      # same-forwarding baseline (review v0.8 code E1)
             ax.scatter(x, [mean("bps_rel_same", **c) for c in cond], marker="_", s=120, color="black", zorder=3,
-                       label="相对无对手、同一转发" if f == "hdr" else None)
+                       label="vs. no adversary, same forwarding" if f == "hdr" else None)
     ax.set_xticks(xs, names, fontsize=8)
     ax.set_ylim(0, 1.25)
     ax.axhline(1, color="#999", lw=0.8)
-    ax.set_ylabel("吞吐（柱：相对无对手、不转发）")
-    ax.set_title("领导者攻击下的吞吐（同伙份额约 0.24；软证据开启，NR = 无可用提案；扣票 + 迟到取 ε=0.05，其余 ε=0；"
-                 "上行串行发送 1 Gbps）", fontsize=9)
+    ax.set_ylabel("Throughput (bars: vs. no adversary, no forwarding)")
+    ax.set_title("Throughput under leader attacks (colluder share about 0.24; soft evidence on, NR = no usable proposal; ε=0.05 for vote withholding + lateness, ε=0 otherwise; "
+                 "serial uplink sending 1 Gbps)", fontsize=9)
     ax.legend(fontsize=8, frameon=False, loc="upper center", ncol=4)
     ax.grid(alpha=0.25, lw=0.5, axis="y")
     fig.tight_layout()

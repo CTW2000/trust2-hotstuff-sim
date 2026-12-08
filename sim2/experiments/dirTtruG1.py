@@ -1,4 +1,4 @@
-"""G1 slashing (z = 0) in the weighted closed loop (信任2.0_协议级验证 §4.1). Abstract only.
+"""G1 slashing (z = 0) in the weighted closed loop (protocol-level validation notes §4.1). Abstract only.
 
 Same population, colluders and weights as dirTtru (n = 31, colluders = the cheapest ~0.24 of base weight).
 Colluders run LieNRVote: in honest leaders' views every colluder claims NR=1; a share `greedy` of them
@@ -75,9 +75,9 @@ def main():
         w = csv.DictWriter(fh, fieldnames=list(rows[0].keys()))
         w.writeheader()
         w.writerows(rows)
-    L = [f"# G1 罚没（NR 自相矛盾 → z=0）的加权闭环（每格 {SEEDS} 个人群，{VIEWS} 视图）\n",
-         "| 协议 | 贪心说谎者比例 | 网络 | 同伙数 / 其中贪心 | 被证实的说谎者 | 被误证实的诚实节点 | 首次证据所在视图 | "
-         "被罚没的份额 | 同伙基础份额 → 期末投票份额 | 诚实领导视图被 AT 指控率 | 后半段同伙领导份额 | QC 率 |",
+    L = [f"# G1 slashing (self-contradictory NR → z=0) in a weighted closed loop (per cell {SEEDS} populations, {VIEWS} views)\n",
+         "| protocol | greedy liar fraction | network | colluders / of which greedy | liars proven | honest nodes wrongly proven | view of first evidence | "
+         "slashed share | colluder base share → final voting share | AT accusation rate of honest-led views | colluding leader share, second half | QC rate |",
          "|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for p in ("P2", "P1"):
         for g in (0.0, 0.5, 1.0):

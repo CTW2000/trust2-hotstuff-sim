@@ -121,7 +121,7 @@ def main():
         w = csv.DictWriter(fh, fieldnames=list(rows[0].keys()))
         w.writeheader()
         w.writerows(rows)
-    print("| 协议 | f0 | ε | 对手 | " + " | ".join(RULES) + " |")
+    print("| protocol | f0 | ε | adversary | " + " | ".join(RULES) + " |")
     print("|---|---|---|---|" + "---|" * len(RULES))
     for p in ("P2", "P1"):
         for f0 in (6, 10):
@@ -131,10 +131,10 @@ def main():
                     for rn in RULES:
                         G = [r for r in rows if (r["proto"], r["f0"], r["eps"], r["adversary"], r["rule"]) == (p, f0, e, a, rn)]
                         m = lambda c: np.mean([r[c] for r in G])
-                        cells.append(f"{m('slot_ms'):.0f} ms · {m('colluder_share'):.2f} · 诚实 {m('honest_barred'):.2f}"
-                                     f"（{max(r['honest_presence_convicted'] for r in G)}）· 同伙 {m('colluder_barred'):.1f}")
+                        cells.append(f"{m('slot_ms'):.0f} ms · {m('colluder_share'):.2f} · honest {m('honest_barred'):.2f}"
+                                     f" ({max(r['honest_presence_convicted'] for r in G)}) · colluders {m('colluder_barred'):.1f}")
                     print(f"| {p} | {f0} | {e} | {a} | " + " | ".join(cells) + " |")
-    print("格式：平均槽位 · 同伙领导份额 · 诚实节点平均被禁数（因在场分被定罪过的诚实节点数，各种子取最大）· 同伙平均被禁数")
+    print("Format: mean slot · colluding leader share · mean number of barred honest nodes (honest nodes ever convicted by presence score, maximum over seeds) · mean number of barred colluders")
     print(f"wall {time.time() - t0:.0f}s")
 
 

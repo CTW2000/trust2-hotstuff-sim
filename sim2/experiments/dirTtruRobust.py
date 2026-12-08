@@ -1,4 +1,4 @@
-"""Robustness of the T_tru leader rule (信任2.0_协议级验证 §3.3-§3.4). Abstract only.
+"""Robustness of the T_tru leader rule (protocol-level validation notes §3.3-§3.4). Abstract only.
 
 Same population, colluders and weights as dirTtru (n = 31, colluders = the cheapest ~0.24 of base weight);
 P2; leader rule = CUSUM over AT (x = 2/3, rho_bar = 0.03) plus optionally the soft "noqc" CUSUM
@@ -163,12 +163,12 @@ def run_async():
     with Pool(PROCS) as pool:
         rows = pool.map(async_job, jobs, chunksize=1)
     write("dirTtru_async.csv", rows)
-    L = [f"# GST 之前的混乱期（P2；每格 {seeds} 个人群，{VIEWS} 视图，GST = 视图 {GST}）\n",
-         "混乱期网络：iid = 每条消息以概率 0.5 额外延迟 0–3 s；outage = 区域故障（每视图以 0.02 的概率开始，"
-         "该区域消息 +5 s）；adv = 对抗调度（诚实领导者的提案对刚超过 2/3−β 份额的最重诚实节点延迟 6 s）。\n",
-         "| 同伙 | 混乱期网络 | 软证据 | 诚实被 AT 定罪：GST 前 / 后（总数） | 出现硬定罪的人群 | 诚实被软定罪：GST 前 / 后 | "
-         "诚实被降投票权重（最大；预算 0.10） | 同伙投票份额最大 / 单表界 | 诚实被排除领导权重（最大） | 诚实排除结束于视图 | "
-         "QC 率：GST 前 / GST+D 之后 |",
+    L = [f"# Disordered period before GST (P2; per cell {seeds} populations, {VIEWS} views, GST = view {GST})\n",
+         "Networks of the disordered period: iid = each message delayed by an extra 0–3 s with probability 0.5; outage = regional failures (starting with probability 0.02 per view, "
+         "messages of the region +5 s); adv = adversarial scheduling (proposals of honest leaders delayed by 6 s to the heaviest honest nodes holding just over 2/3−β).\n",
+         "| colluders | network of the disordered period | soft evidence | honest AT convictions: before / after GST (total) | populations with a hard conviction | honest soft convictions: before / after GST | "
+         "honest voting weight reduced (max; budget 0.10) | max colluder voting share / single-table bound | honest leader weight excluded (max) | honest exclusion ends at view | "
+         "QC rate: before GST / after GST+D |",
          "|---|---|---|---|---|---|---|---|---|---|---|"]
     for fr in (False, True):
         for nm in NETS:
@@ -176,12 +176,12 @@ def run_async():
                 G = [o for o in rows if (o["frame"], o["net"], o["soft"]) == (fr, nm, sr)]
                 m = lambda c: float(np.mean([o[c] for o in G]))  # noqa: E731
                 if True:
-                    L.append(f"| {'扣票+谎报' if fr else '守规矩'} | {nm} | {'关闭' if sr < 0 else sr} | "
+                    L.append(f"| {'withholding + false NR' if fr else 'well-behaved'} | {nm} | {'off' if sr < 0 else sr} | "
                              f"{sum(o['hard_pre'] for o in G)} / {sum(o['hard_post'] for o in G)} | "
                              f"{sum(o['hard_pre'] + o['hard_post'] > 0 for o in G)}/{len(G)} | "
                              f"{m('soft_pre'):.1f} / {m('soft_post'):.1f} | "
                              f"{m('honest_vote_cut_max'):.3f} | {m('colluder_share_max'):.3f} / {m('bound'):.3f}"
-                             f"（超界 {max(o['colluder_share_max'] - o['bound'] for o in G):+.4f}） | "
+                             f" (excess {max(o['colluder_share_max'] - o['bound'] for o in G):+.4f}) | "
                              f"{m('honest_lead_excl_max'):.3f} | {max(o['excl_until'] for o in G)} | "
                              f"{m('qc_pre'):.3f} / {m('qc_post'):.3f} |")
     L.append(f"\nwall {time.time() - t0:.0f}s")
@@ -197,9 +197,9 @@ def run_adaptive():
     with Pool(PROCS) as pool:
         rows = pool.map(adaptive_job, jobs, chunksize=1)
     write("dirTtru_adaptive.csv", rows)
-    L = [f"# 了解规则的自适应部分发送者（P2；每格 {SEEDS} 个人群，{VIEWS} 视图；软 CUSUM q={SOFT_Q}）\n",
-         "| ρ̄_s | p*(ρ̄_s) | 安全余量 | 同伙另外陷害 | ε | 同伙领导视图失败率 | 失败数 / 引理上界（未被排除的运行） | 同伙被排除比例 | "
-         "诚实领导视图失败率 | 诚实软 / 硬定罪 | 后半段同伙领导份额 | 后半段提交比例 | 后半段每秒提交块数 |",
+    L = [f"# Rule-aware adaptive partial senders (P2; per cell {SEEDS} populations, {VIEWS} views; soft CUSUM q={SOFT_Q})\n",
+         "| ρ̄_s | p*(ρ̄_s) | safety margin | colluders also frame | ε | failure rate of colluder-led views | failures / lemma bound (runs without exclusion) | colluders excluded | "
+         "failure rate of honest-led views | honest soft / hard convictions | colluding leader share, second half | commit fraction, second half | committed blocks per second, second half |",
          "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for sr in (0.3, 0.5, 0.7):
         for mg in (0.0, 0.2):
@@ -209,8 +209,8 @@ def run_adaptive():
                     m = lambda c: float(np.mean([o[c] for o in G]))  # noqa: E731
                     U = [o for o in G if o["byz_excluded"] == 0]
                     fb = (f"{np.mean([o['fail_count'] for o in U]):.0f} / {np.mean([o['fail_bound'] for o in U]):.0f}"
-                          f"（{sum(o['fail_count'] <= o['fail_bound'] for o in U)}/{len(U)} 满足）") if U else "—"
-                    L.append(f"| {sr} | {p_star(sr):.2f} | {mg} | {'是' if fr else '否'} | {e} | {m('fail_byz'):.3f} | {fb} | "
+                          f" ({sum(o['fail_count'] <= o['fail_bound'] for o in U)}/{len(U)} satisfied)") if U else "—"
+                    L.append(f"| {sr} | {p_star(sr):.2f} | {mg} | {'yes' if fr else 'no'} | {e} | {m('fail_byz'):.3f} | {fb} | "
                              f"{m('byz_excluded'):.2f} | {m('fail_honest'):.3f} | {m('honest_soft'):.1f} / {m('honest_hard'):.1f} | "
                              f"{m('colluder_lead'):.3f} | {m('commit_late'):.3f} | {m('bps_late'):.2f} |")
     L.append(f"\nwall {time.time() - t0:.0f}s")

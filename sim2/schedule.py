@@ -81,7 +81,7 @@ def collector_fault(st, u: int, v: int, tau: int = None) -> bool:
     return rec(st, u, tau) and not succeeded(st.prop_parent, u, v - 3)
 
 
-# ---- NR self-contradiction (G1; 证据扩展设计 第一部分), needs cfg.track_signed
+# ---- NR self-contradiction (G1; evidence extension design, part 1), needs cfg.track_signed
 
 def contradictions(st, u: int) -> np.ndarray:
     """Replicas caught in view u: a signed timeout of u with NR=1 and a signed vote of u held by an
@@ -225,7 +225,7 @@ class _ForgetEstimate(LeaderRule):
     on the State (so each engine keeps its own).
     Direction A (P1, vote-carrying timeouts): blame_collector also scores each replica's collector
     turns (leader of u+1) with collector_fault(u) = rec_tau(u) and u orphaned; rec_tau = None is the
-    quorum q (v0.1), q + floor(f/2) is the identifiability threshold of 方向A v0.2 (A4); pair = True
+    quorum q (v0.1), q + floor(f/2) is the identifiability threshold of Direction A v0.2 (A4); pair = True
     charges the leader too on collector_fault (pair evidence A5), so the leader is charged on every
     orphaned block and the collector on the reconstructible ones."""
 
@@ -290,7 +290,7 @@ class ForgetThreshold(_ForgetEstimate):
 
 
 class CusumExclusion(LeaderRule):
-    """R5, the Phase-1 module (阶段1 §4): constant share before conviction (uniform over replicas
+    """R5, the Phase-1 module (Stage 1 §4): constant share before conviction (uniform over replicas
     that are not excluded), a CUSUM per replica over its own led views, exclusion when the CUSUM
     reaches h = ln(gamma), an exclusion period, an optional exclusion cap with a FIFO queue.
 
@@ -299,7 +299,7 @@ class CusumExclusion(LeaderRule):
                        TCs, so this always ends);
     expiry = "commit": an exclusion ends after D further successful views (a proxy for committed
                        blocks). If every leader candidate is silent, nothing succeeds and the
-                       exclusions never end: the absorbing state of DQ扩展 Lemma D.
+                       exclusions never end: the absorbing state of DQ extension Lemma D.
     cap:   at most floor(cap * n) replicas excluded at once (equal weights). With queue = True (the
            earlier experiments) further convictions wait in a strict FIFO queue (one entry per replica;
            while the queue is non-empty every new conviction joins it, and the queue is served head
@@ -331,7 +331,7 @@ class CusumExclusion(LeaderRule):
                  Checked every presence_every views once at least half the window has facts.
                  Note: presence convictions are logged as hard "exclude" (kept for the earlier
                  experiments); do not combine presence_theta with T_tru reputation.
-    double (方案 v0.12 §3.3, off by default): a hard exclusion of a replica with m earlier hard exclusions
+    double (scheme v0.12 §3.3, off by default): a hard exclusion of a replica with m earlier hard exclusions
                  within double_lookback views lasts D * min(2**m, double_max) views.
     bars:        optional callable (st, v) -> replicas barred from leading by another module (graded G1
                  punishment, TtruWeights.bars); they are skipped by the draw and by blocked()."""
@@ -481,7 +481,7 @@ class CusumExclusion(LeaderRule):
 
 
 def slot_score(st, u: int, lie: bool = True, excl: np.ndarray = None, shift_index: bool = False) -> float:
-    """Slot-duration score of view u (评分与性能 v0.2 §1-§2, §6.1).
+    """Slot-duration score of view u (scoring and performance notes v0.2 §1-§2, §6.1).
 
     Honest replica j reports e_j = entry_j(u+1) - entry_j(u) = know[u, j] - know[u-1, j]. The
     certificate carries q = 2f+1 reports and the score is their (f+1)-th smallest. Colluders lie
@@ -524,7 +524,7 @@ def slot_score(st, u: int, lie: bool = True, excl: np.ndarray = None, shift_inde
 
 
 def weighted_slot_score(st, u: int, lie: bool = True) -> float:
-    """Weighted slot-duration score of view u (信任2.0_协议级验证 §3.7; weighted analogue of slot_score).
+    """Weighted slot-duration score of view u (protocol-level validation notes §3.7; weighted analogue of slot_score).
 
     Replica j reports e_j = entry_j(u+1) - entry_j(u) (know[u, j] - know[u-1, j]). The next certificate
     carries reports of a set with voting share strictly above 2/3 (W_QUORUM) and the score is the
@@ -606,7 +606,7 @@ def slot_threshold(st, u: int) -> float:
 
 class PerfTilt(LeaderRule):
     """R6: R5 (AT + CUSUM exclusion, optional) plus a bounded tilt on slot-duration scores
-    (评分与性能 v0.2 §5-§6): estimate = mean of the replica's last W own scores, samples older than
+    (scoring and performance notes v0.2 §5-§6): estimate = mean of the replica's last W own scores, samples older than
     V views are dropped and missing samples filled with the baseline b = (f+1)-th smallest estimate
     among replicas with samples; weight clip(exp(-L (estimate - b)), 1/K, 1). L is per ms.
     clean = True (NRC-2, needs cfg.track_signed): each view's score is taken from the report pool
@@ -759,7 +759,7 @@ def fill_leaders(st, w: int) -> None:
 
 
 def e3_violators(st) -> np.ndarray:
-    """Accountable-safety evidence E3 (理论_可问责安全与纪元交接 §2.3) from the signed logs (needs
+    """Accountable-safety evidence E3 (theory notes §2.3) from the signed logs (needs
     cfg.track_signed): replica k signed a vote of v1 for a block whose justify view is j and a timeout of
     v2 >= v1 whose hq view is h < j. Returns a bool array over replicas."""
     n = st.cfg.n

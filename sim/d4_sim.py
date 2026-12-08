@@ -1,6 +1,6 @@
 """Simulation check of Theorem D4 (T3-dyn): Byzantine role share under graded reputation.
 
-Model (matches T3dyn_动态陷害率前沿.md, section 1 and Theorem D4):
+Model (matches T3dyn_dynamic framing-rate frontier.md, section 1 and Theorem D4):
   * n equal-weight validators; the first f0 = floor(beta0 * n + 1/2) are the colluders B0.
     All outputs record the ACTUAL colluder share f0/n (column `beta0`), not the nominal value.
   * Each slot: leader L ~ p_t and framing-role holder R ~ p_t, drawn independently.

@@ -3,7 +3,7 @@
 For each protocol, timing model and adversary, measure per honest-led view and per colluder-led
 view: (a) the failed-proposer rate (the evidence used in M1), (b) the AT accusation rate
 (2f+1 timeouts with NR=1). Colluders claim NR=1 for honest leaders and NR=0 for colluding ones.
-Theory (阶段1 Theorem AT, TR, generalised to f0 colluders): an honest leader can be accused only
+Theory (Stage 1 Theorem AT, TR, generalised to f0 colluders): an honest leader can be accused only
 if at least q - f0 honest replicas time out without its proposal (with f0 = f this is f+1); a
 silent leader is always accused; a partial sender is never accused once it reaches at least
 (n - f0) - q + 1 honest replicas (with f0 = f and n = 3f+1 this is 1, i.e. k_max = 0).
@@ -92,7 +92,7 @@ def stress():
         w = csv.DictWriter(fh, fieldnames=list(rows[0].keys()))
         w.writeheader()
         w.writerows(rows)
-    print("| 协议 | 同伙 f0（f=10） | ε | 诚实领导者被 AT 指控率 | 其中以 TC 结束的视图中 | 上界 P(Bin(n-f0-1,ε) ≥ q-f0) |")
+    print("| protocol | colluders f0 (f=10) | ε | AT accusation rate of honest leaders | of which in views ending with a TC | upper bound P(Bin(n-f0-1,ε) ≥ q-f0) |")
     print("|---|---|---|---|---|---|")
     for k in sorted({(r["protocol"], r["f0"], r["eps"]) for r in rows}):
         g = [r for r in rows if (r["protocol"], r["f0"], r["eps"]) == k]
@@ -112,7 +112,7 @@ def main():
         w = csv.DictWriter(fh, fieldnames=list(rows[0].keys()))
         w.writeheader()
         w.writerows(rows)
-    print("| 协议 | n | 对手（另加陷害与谎报 NR） | ε | 诚实：失败提议者率 | 诚实：AT 指控率 | 同伙：失败提议者率 | 同伙：AT 指控率 |")
+    print("| protocol | n | adversary (plus framing and false NR) | ε | honest: failed-proposer rate | honest: AT accusation rate | colluders: failed-proposer rate | colluders: AT accusation rate |")
     print("|---|---|---|---|---|---|---|---|")
     keys = sorted({(r["protocol"], r["n"], r["adversary"], r["eps"]) for r in rows})
     for k in keys:

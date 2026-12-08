@@ -1,4 +1,4 @@
-"""Unenforceable licenses and the agency problem (信任2.0_协议级验证 §2.4-§2.5). Abstract only.
+"""Unenforceable licenses and the agency problem (protocol-level validation notes §2.4-§2.5). Abstract only.
 
 Same populations as ttru_region (n31, n100; alpha 1.16; u_max 0.25), theta = 1/3, exact knapsack costs.
 
@@ -81,15 +81,15 @@ def job_b(args):
 def fmt(a):
     a = np.asarray(a, float)
     a = a[~np.isnan(a)]
-    return "—" if not a.size else f"{np.median(a):.2f}（{np.mean(a > 1):.0%}）"
+    return "—" if not a.size else f"{np.median(a):.2f} ({np.mean(a > 1):.0%})"
 
 
 def main():
-    L = ["# 处罚不可执行与代理问题（C_T / C_纯质押 的中位数，括号内为 T_tru 成本更高的人群比例；"
-         f"{SEEDS} 个人群）\n",
-         f"## A. 处罚不可执行的持牌机构改按未认证处理（π_i < {PI_MIN} 即降级）\n",
-         "注：降级后把持牌单体上限提高到刚好可行，即 (1−U)/n_L'，这意味着剩余持牌机构全部被封顶，等权分得 1−U。\n",
-         "| 人群 | K | 不可执行比例 | π_lo | 按名义 K | 按各自 π_iK | 降级为未认证 | 降级后的持牌单体上限 | 降级后凑齐 1/3 所需实体数（中位数） |",
+    L = ["# Unenforceable penalties and the agency problem (median of C_T / C_stake, in parentheses the fraction of populations where T_tru costs more; "
+         f"{SEEDS} populations)\n",
+         f"## A. Licensed institutions whose penalties cannot be enforced are treated as uncertified (π_i < {PI_MIN} means downgrade)\n",
+         "Note: after the downgrade the licensed entity cap is raised until just feasible, i.e. (1−U)/n_L', so every remaining licensed institution is capped and they share 1−U equally.\n",
+         "| population | K | unenforceable fraction | π_lo | by nominal K | by individual π_iK | downgraded to uncertified | licensed entity cap after downgrade | entities needed for 1/3 after downgrade (median) |",
          "|---|---|---|---|---|---|---|---|---|"]
     with Pool(int(os.environ.get("SIM_PROCS", "8"))) as pool:
         for name, c in MAIN.items():
@@ -99,19 +99,19 @@ def main():
                         out = pool.map(job_a, [(c["n"], c["cap"], K, frac, pi_lo, sd) for sd in range(SEEDS)], chunksize=4)
                         L.append(f"| {name} | {K} | {frac:.0%} | {pi_lo} | {fmt([o['nominal'] for o in out])} | "
                                  f"{fmt([o['per_entity'] for o in out])} | {fmt([o['reclass'] for o in out])} | "
-                                 f"{np.median([o['cap_reclass'] for o in out]):.3f}（原 {c['cap']}） | "
+                                 f"{np.median([o['cap_reclass'] for o in out]):.3f} (originally {c['cap']}) | "
                                  f"{np.median([o['nak_reclass'] for o in out]):.0f} |")
-        L += ["\n## B. 代理问题：一部分持牌机构的节点由可被收买的运维方操作\n",
-              "收买该节点的代价 = λ_s·质押 + λ_K·πK（λ=1 即无代理问题）；权重不知道哪些节点受影响。\n",
-              "| 人群 | πK | 受影响比例 a | λ_s | λ_K | C_T / C_纯质押 |", "|---|---|---|---|---|---|"]
+        L += ["\n## B. Agency problem: the nodes of some licensed institutions are run by operators who can be bribed\n",
+              "Cost of bribing such a node = λ_s·stake + λ_K·πK (λ=1 means no agency problem); the weights do not know which nodes are affected.\n",
+              "| population | πK | affected fraction a | λ_s | λ_K | C_T / C_stake |", "|---|---|---|---|---|---|"]
         for name, c in MAIN.items():
             for piK in (0.05, 0.1):
                 for a, lam_s, lam_k in ((0.0, 1, 1), (0.3, 1, 0.25), (0.3, 1, 0.0), (1.0, 1, 0.25), (1.0, 1, 0.0),
                                         (0.3, 0.25, 0.25), (1.0, 0.25, 0.25)):
                     out = pool.map(job_b, [(c["n"], c["cap"], piK, a, lam_s, lam_k, sd) for sd in range(SEEDS)], chunksize=4)
                     L.append(f"| {name} | {piK} | {a:.0%} | {lam_s} | {lam_k} | {fmt(out)} |")
-        L += ["\n对称设定：代理折扣施加于所有实体（持牌与未认证都由可被收买的运维方操作）。\n",
-              "| 人群 | πK | 受影响比例 a（全体） | λ_s | λ_K | C_T / C_纯质押 |", "|---|---|---|---|---|---|"]
+        L += ["\nSymmetric setting: the agency discount applies to all entities (licensed and uncertified are both run by operators who can be bribed).\n",
+              "| population | πK | affected fraction a (all) | λ_s | λ_K | C_T / C_stake |", "|---|---|---|---|---|---|"]
         for name, c in MAIN.items():
             for piK in (0.05, 0.1):
                 for a, lam_s, lam_k in ((0.3, 0.25, 0.25), (1.0, 0.25, 0.25), (1.0, 0.5, 0.5)):

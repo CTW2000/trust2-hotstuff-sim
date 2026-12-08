@@ -1,4 +1,4 @@
-"""Inclusion attestations (G2) under T_tru weighted voting (证据扩展设计 §2.5 E-INC1..3, 信任2.0_协议级验证 §4.2).
+"""Inclusion attestations (G2) under T_tru weighted voting (evidence extension design §2.5 E-INC1..3, protocol-level validation notes §4.2).
 
 Same population, colluders and weights as dirTtru (n = 31, colluders = the cheapest ~0.24 of base weight);
 P2. Transaction layer: sim2.txlayer with the weighted due threshold (attesting share > 2/3; control:
@@ -100,15 +100,15 @@ def run_reliab():
     with Pool(PROCS) as pool:
         rows = pool.map(reliab_job, jobs, chunksize=1)
     write("dirTtru_inc_reliab.csv", rows)
-    L = [f"# 交易包含证言的可靠性（加权；每格 {SEEDS} 个人群，{VIEWS} 视图；同伙每个诚实视图都尝试陷害并制造冲突交易）\n",
-         "| 到期门槛 | " + " | ".join(NETS) + " |", "|---|" + "---|" * len(NETS)]
+    L = [f"# Reliability of transaction inclusion attestations (weighted; per cell {SEEDS} populations, {VIEWS} views; colluders try to frame and create conflicting transactions in every honest view)\n",
+         "| due threshold | " + " | ".join(NETS) + " |", "|---|" + "---|" * len(NETS)]
     for thr in ("w", "w13"):
         cells = []
         for n in NETS:
             G = [o for o in rows if (o["threshold"], o["net"]) == (thr, n)]
             cells.append(f"{np.mean([o['honest_flagged'] for o in G]):.4f}")
-        L.append(f"| {'份额 > 2/3' if thr == 'w' else '份额 > 1/3（对照）'} | " + " | ".join(cells) + " |")
-    L.append("\n（表中为被记 omit 的诚实领导、已认证视图的比例）")
+        L.append(f"| {'share > 2/3' if thr == 'w' else 'share > 1/3 (control)'} | " + " | ".join(cells) + " |")
+    L.append("\n(entries: fraction of honest-led certified views recorded as omit)")
     L.append(f"\nwall {time.time() - t0:.0f}s")
     with open(os.path.join(OUT, "dirTtru_inc_reliab.md"), "w") as fh:
         fh.write("\n".join(L) + "\n")
@@ -122,9 +122,9 @@ def run_detect():
     with Pool(PROCS) as pool:
         rows = pool.map(detect_job, jobs, chunksize=1)
     write("dirTtru_inc_detect.csv", rows)
-    L = [f"# 审查的检出与约束（加权到期门槛 > 2/3；每格 {SEEDS} 个人群，{VIEWS} 视图）\n",
-         "| 领导者规则证据 | 审查概率 | ε | 审查视图被记 omit | 诚实视图被记 omit | 同伙被定罪比例 | 诚实被定罪 | "
-         "受害交易上链延迟（均值 / 95%） | 其他交易延迟 | 后半段同伙领导份额 | 期末同伙投票份额 | QC 率 |",
+    L = [f"# Detection and containment of censorship (weighted due threshold > 2/3; per cell {SEEDS} populations, {VIEWS} views)\n",
+         "| leader-rule evidence | censoring probability | ε | censoring views recorded as omit | honest views recorded as omit | colluders convicted | honest convicted | "
+         "inclusion delay of victim transactions (mean / 95%) | delay of other transactions | colluding leader share, second half | final colluder voting share | QC rate |",
          "|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for ev in ("at", "at+omit"):
         for c in (1.0, 0.5, 0.2):

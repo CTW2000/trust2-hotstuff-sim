@@ -126,18 +126,18 @@ def show(g):
 
 def report():
     rows = load("static")
-    L = ["# 权重参数的二维扫描\n",
-         "每格：任一份额超过 θ = (1 − B_rep)/3 的联盟至少含几家持牌实体（200 个人群中的最坏值，括号内为公式 "
-         "⌊(θ − u_max)/cap_eff⌋ + 1）/ 计入 L_max 时 θ' = (1 − B_rep − L_max)/3 的同一数 / 使基础份额超过 θ 所需的"
-         "最少质押占比（中位数）。cap_eff = max(cap, (1 − u_max)/n_L)：持牌家数太少时 CapNorm 只能放宽 cap，带 * 的格子"
-         "即放宽过。0 表示未认证类单独即可越线（u_max ≥ θ）。按质押直接计票时最后一项为 θ 本身。\n"]
+    L = ["# Two-dimensional sweep of the weight parameters\n",
+         "Per cell: the minimum number of licensed entities in any coalition whose share exceeds θ = (1 − B_rep)/3 (worst value over 200 populations; in parentheses the formula "
+         "⌊(θ − u_max)/cap_eff⌋ + 1) / the same number for θ' = (1 − B_rep − L_max)/3, counting L_max / the "
+         "smallest stake fraction (median) that gives a base share above θ. cap_eff = max(cap, (1 − u_max)/n_L): with too few licensed entities CapNorm can only relax cap; cells marked * "
+         "were relaxed. 0 means the uncertified class alone crosses the line (u_max ≥ θ). With plain stake voting the last item is θ itself.\n"]
     for pop, ((nl, nu, na), cap0) in POPS.items():
-        L += [f"## n = {nl + nu + na}（{nl} 家持牌、{nu} 家未认证、{na} 个小节点）\n",
-              "### cap × u_max（B_rep = 0.10）\n", "| cap \\ u_max | " + " | ".join(f"{u:g}" for u in U_MAX) + " |",
+        L += [f"## n = {nl + nu + na} ({nl} licensed, {nu} uncertified, {na} small nodes)\n",
+              "### cap × u_max (B_rep = 0.10)\n", "| cap \\ u_max | " + " | ".join(f"{u:g}" for u in U_MAX) + " |",
               "|---|" + "---|" * len(U_MAX)]
         for cap in CAPS[pop]:
             L.append(f"| {cap:g} | " + " | ".join(show(cell(rows, pop, "cap_umax", cap, u, 0.10)) for u in U_MAX) + " |")
-        L += ["", f"### B_rep × u_max（cap = {cap0:g}）\n",
+        L += ["", f"### B_rep × u_max (cap = {cap0:g})\n",
               "| B_rep \\ u_max | " + " | ".join(f"{u:g}" for u in U_MAX) + " |", "|---|" + "---|" * len(U_MAX)]
         for b in B_REP:
             L.append(f"| {b:g} | " + " | ".join(show(cell(rows, pop, "brep_umax", cap0, u, b)) for u in U_MAX) + " |")
@@ -146,14 +146,14 @@ def report():
         bad = [r for r in rows if r["lic_min"] >= 0 and r["lic_min"] < r["lic_formula"]]
         bad2 = [r for r in rows if r["lic_min_lmax"] >= 0 and r["lic_min_lmax"] < r["lic_formula_lmax"]]
         tight = sum(1 for c in static_cells() if (g := cell(rows, *c)) and min(r["lic_min"] for r in g) == g[0]["lic_formula"])
-        L += ["## 公式是否成立\n",
-              f"- 人群中持牌家数少于公式的：θ 下 {len(bad)} 个、θ' 下 {len(bad2)} 个（共 {len(rows)} 个人群）。",
-              f"- 最坏值恰好等于公式（紧）的格子：{tight} / {len(static_cells())}。\n"]
+        L += ["## Does the formula hold\n",
+              f"- Populations with fewer licensed entities than the formula: θ gives {len(bad)}, θ' gives {len(bad2)} (of {len(rows)} populations).",
+              f"- Cells where the worst value equals the formula (tight): {tight} / {len(static_cells())}.\n"]
     dyn = load("n100")
     if dyn:
-        L += ["## 论文默认参数下的动态结果（n = 100、cap 0.05、u_max 0.25、B_rep 0.10、r_min 0.7）\n",
-              "| 场景 | 目标份额 | 运行数 | 合谋者基础份额（中位数） | 末段份额 / 上界 β/(1 − B_rep)（最大比值） | "
-              "诚实定罪 | 诚实削减最大值 | 合谋者全部被定罪的比例 |", "|---|---|---|---|---|---|---|---|"]
+        L += ["## Dynamic results at the default parameters of the paper (n = 100, cap 0.05, u_max 0.25, B_rep 0.10, r_min 0.7)\n",
+              "| scenario | target share | runs | colluder base share (median) | final share / bound β/(1 − B_rep) (max ratio) | "
+              "honest convictions | max honest reduction | runs with all colluders convicted |", "|---|---|---|---|---|---|---|---|"]
         for part in ("silent", "frame"):
             for tg in (0.2, 0.25):
                 g = [r for r in dyn if r["part"] == part and abs(r["target"] - tg) < 1e-9]
@@ -162,7 +162,7 @@ def report():
                 ratio = max(r["colluder_share_max"] / r["bound"] for r in g)
                 conv = sum(r.get("honest_conv", 0) or 0 for r in g)
                 byz = np.mean([r["byz_convicted"] == 1 for r in g]) if part == "silent" else float("nan")
-                L.append(f"| {'沉默领导者' if part == 'silent' else '陷害（30% 迟到）'} | {tg:g} | {len(g)} | "
+                L.append(f"| {'silent leaders' if part == 'silent' else 'framing (30% late)'} | {tg:g} | {len(g)} | "
                          f"{np.median([r['beta'] for r in g]):.3f} | {ratio:.3f} | {conv:.0f} | "
                          f"{max(r['honest_cut_max'] for r in g):.4f} | {'' if np.isnan(byz) else f'{byz:.2f}'} |")
         L.append("")

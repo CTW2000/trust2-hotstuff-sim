@@ -1,7 +1,7 @@
-"""T_tru weighted voting v0.2: cost of attack, concentration, and the reputation budget (信任2.0).
+"""T_tru weighted voting v0.2: cost of attack, concentration, and the reputation budget (Trust2.0).
 
 Abstract population model only: no consensus protocol is run and nothing touches a real system.
-v0.2 follows review/信任2.0_重构说明_审查.md: per-class capping (the uncertified-class cap now holds
+v0.2 follows review/review of the scheme notes.md: per-class capping (the uncertified-class cap now holds
 exactly, with feasibility checks), exact minimum bribery cost (knapsack DP), the license value K as
 the first sensitivity axis, a licensed-only consortium (PoA, 1:1) baseline, a corrected Sybil
 search, deterministic seeds. v0.1: ttru_sim_v01.py, results_v01/.
@@ -241,28 +241,28 @@ def main():
     rows = part1(p, sc)
     write("part1_static.csv", rows)
     m = lambda K, pop, name, c: float(np.mean([r[c] for r in rows if (r["K"], r["population"], r["scheme"]) == (K, pop, name)]))
-    names = [("mixed", "one_node", "混合人群 · 1:1 投票"), ("mixed", "stake", "混合人群 · 纯质押"),
-             ("mixed", "stake_tau", "混合人群 · 质押^τ+上限"), ("mixed", "ttru", "混合人群 · T_tru"),
-             ("mixed", "ttru_value", "混合人群 · T_tru（基础权重=可没收价值）"),
-             ("consortium", "one_node", "纯持牌联盟 · 1:1（PoA）"), ("consortium", "ttru", "纯持牌联盟 · T_tru")]
-    print(f"## 第一部分：控制 1/3 投票权的最低收买成本（精确，20 个人群均值；全网质押 = 1）\n")
-    print(f"参数：τ={sc.tau}，单节点上限 {sc.cap:.0%}，未认证类上限 {sc.u_max:.0%}，B_rep={sc.b_rep:.0%}\n")
+    names = [("mixed", "one_node", "mixed population · 1:1 voting"), ("mixed", "stake", "mixed population · pure stake"),
+             ("mixed", "stake_tau", "mixed population · stake^τ + cap"), ("mixed", "ttru", "mixed population · T_tru"),
+             ("mixed", "ttru_value", "mixed population · T_tru (base weight = slashable value)"),
+             ("consortium", "one_node", "licensed-only consortium · 1:1 (PoA)"), ("consortium", "ttru", "licensed-only consortium · T_tru")]
+    print(f"## Part 1: minimum bribery cost of controlling 1/3 of the voting power (exact, mean over 20 populations; total stake = 1)\n")
+    print(f"Parameters: τ={sc.tau}, per-node cap {sc.cap:.0%}, uncertified class cap {sc.u_max:.0%}, B_rep={sc.b_rep:.0%}\n")
     Ks = sorted({r["K"] for r in rows})
-    print("| 场景 · 加权方式 | " + " | ".join(f"K={K}" for K in Ks) + " | Nakamoto | 最大份额 | 未认证类份额 |")
+    print("| scenario · weighting | " + " | ".join(f"K={K}" for K in Ks) + " | Nakamoto | max share | uncertified share |")
     print("|---|" + "---|" * len(Ks) + "---|---|---|")
     for pop, name, label in names:
         cells = [f"{m(K, pop, name, 'bribe_33'):.3f}" for K in Ks]
         print(f"| {label} | " + " | ".join(cells) + f" | {m(Ks[0], pop, name, 'nakamoto'):.1f} | "
               f"{m(Ks[0], pop, name, 'max_share'):.3f} | {m(Ks[0], pop, name, 'uncert_share'):.2f} |")
-    print("\n相对纯质押（混合人群，门槛 1/3 / 0.30）：")
+    print("\nvs. pure stake (mixed population, threshold 1/3 / 0.30): ")
     for K in Ks:
         print(f"- K={K}: T_tru {m(K, 'mixed', 'ttru', 'bribe_33') / m(K, 'mixed', 'stake', 'bribe_33'):.2f}× / "
-              f"{m(K, 'mixed', 'ttru', 'bribe_30') / m(K, 'mixed', 'stake', 'bribe_30'):.2f}×；"
-              f"相对 1:1 {m(K, 'mixed', 'ttru', 'bribe_33') / m(K, 'mixed', 'one_node', 'bribe_33'):.1f}×；"
-              f"T_tru 门槛 0.30 时 {m(K, 'mixed', 'ttru', 'bribe_30'):.3f}")
+              f"{m(K, 'mixed', 'ttru', 'bribe_30') / m(K, 'mixed', 'stake', 'bribe_30'):.2f}×; "
+              f"vs. 1:1 {m(K, 'mixed', 'ttru', 'bribe_33') / m(K, 'mixed', 'one_node', 'bribe_33'):.1f}×; "
+              f"T_tru at threshold 0.30 {m(K, 'mixed', 'ttru', 'bribe_30'):.3f}")
 
-    print("\n## 第二部分：开放准入时注册新身份达到 1/3 的成本（K=0.02，前 3 个人群）\n")
-    print("| 加权方式 | 成本 |")
+    print("\n## Part 2: cost of reaching 1/3 by registering new identities under open admission (K=0.02, first 3 populations)\n")
+    print("| weighting | cost |")
     print("|---|---|")
     syb = []
     for name in ("one_node", "stake", "stake_tau", "ttru"):
@@ -271,9 +271,9 @@ def main():
         print(f"| {name} | {np.mean(vals):.3f} |")
     write("part2_sybil.csv", syb)
 
-    print("\n## 第三部分：信誉放在上限之内（v0.1）还是之后加预算（v0.2）\n")
-    print(f"r_min=0.7，B_rep={sc.b_rep:.0%}，300 个纪元，10 个人群\n")
-    print("| 公式 | 证据 | 对手 | 初始 | 末段 | 最高 |")
+    print("\n## Part 3: reputation inside the caps (v0.1) or after them with a budget (v0.2)\n")
+    print(f"r_min=0.7, B_rep={sc.b_rep:.0%}, 300 epochs, 10 populations\n")
+    print("| formula | evidence | adversary | initial | final | highest |")
     print("|---|---|---|---|---|---|")
     out3 = []
     for formula in ("v1", "v2"):
@@ -285,11 +285,11 @@ def main():
                 print(f"| {formula} | {ev} | {adv} | {T[0]:.3f} | {T[-50:].mean():.3f} | {T.max():.3f} |")
     write("part3_formula.csv", out3)
 
-    print("\n## 第四部分：T_tru 参数敏感性（K=0.02；不可行的组合标出）\n")
-    print("| 参数 | 取值 | Nakamoto | 最大份额 | 未认证类份额 | 收买成本（1/3） |")
+    print("\n## Part 4: T_tru parameter sensitivity (K=0.02; infeasible combinations marked)\n")
+    print("| parameter | value | Nakamoto | max share | uncertified share | bribery cost (1/3) |")
     print("|---|---|---|---|---|---|")
     out4 = []
-    for label, field, vals in (("单节点上限", "cap", (0.03, 0.04, 0.05, 0.08)), ("未认证类上限", "u_max", (0.15, 0.25, 0.30)),
+    for label, field, vals in (("per-node cap", "cap", (0.03, 0.04, 0.05, 0.08)), ("uncertified class cap", "u_max", (0.15, 0.25, 0.30)),
                                ("τ", "tau", (0.5, 0.7, 1.0))):
         for val in vals:
             sc2 = replace(sc, **{field: val})
@@ -304,7 +304,7 @@ def main():
                 out4.append(dict(param=field, value=val, nakamoto=a[0], max_share=a[1], uncert=a[2], bribe=a[3]))
                 print(f"| {label} | {val} | {a[0]:.1f} | {a[1]:.3f} | {a[2]:.2f} | {a[3]:.3f} |")
             except ValueError as e:
-                print(f"| {label} | {val} | 不可行：{e} | | | |")
+                print(f"| {label} | {val} | infeasible: {e} | | | |")
     write("part4_sweep.csv", out4)
     figures(rows, sc)
 
@@ -321,23 +321,23 @@ def figures(rows, sc):
     plt.rcParams["axes.unicode_minus"] = False
     Ks = sorted({r["K"] for r in rows})
     fig, ax = plt.subplots(1, 2, figsize=(10.5, 3.8))
-    for pop, name, label, st in (("mixed", "one_node", "混合 · 1:1", ":"), ("mixed", "stake", "混合 · 纯质押", "--"),
-                                 ("mixed", "ttru", "混合 · 认证系数×质押^τ", "-"), ("mixed", "ttru_value", "混合 · T_tru（权重=可没收价值）", "-"),
-                                 ("consortium", "one_node", "纯持牌 · 1:1", "-.")):
+    for pop, name, label, st in (("mixed", "one_node", "mixed · 1:1", ":"), ("mixed", "stake", "mixed · pure stake", "--"),
+                                 ("mixed", "ttru", "mixed · certification factor × stake^τ", "-"), ("mixed", "ttru_value", "mixed · T_tru (weight = slashable value)", "-"),
+                                 ("consortium", "one_node", "licensed only · 1:1", "-.")):
         ys = [np.mean([r["bribe_33"] for r in rows if (r["K"], r["population"], r["scheme"]) == (K, pop, name)]) for K in Ks]
         ax[0].plot(Ks, ys, st, marker="o", label=label)
-    ax[0].set_xlabel("单张牌照价值 K（全网质押 = 1）")
-    ax[0].set_ylabel("控制 1/3 投票权的最低收买成本")
-    ax[0].set_title("作恶成本随牌照价值的变化")
+    ax[0].set_xlabel("value of one license K (total stake = 1)")
+    ax[0].set_ylabel("minimum bribery cost of controlling 1/3 of the voting power")
+    ax[0].set_title("cost of attack against license value")
     ax[0].legend(fontsize=8)
     br = np.linspace(0.0, 0.4, 81)
     for b0 in (0.20, 0.25, 0.30):
         ax[1].plot(br, b0 / (1 - br), label=f"β0 = {b0:.2f}")
     ax[1].axhline(1 / 3, color="k", ls="--", lw=1)
-    ax[1].text(0.005, 0.34, "安全界 1/3", fontsize=8)
-    ax[1].set_xlabel("信誉预算 B_rep")
-    ax[1].set_ylabel("最坏情况下拜占庭投票份额")
-    ax[1].set_title("信誉预算与安全")
+    ax[1].text(0.005, 0.34, "safety bound 1/3", fontsize=8)
+    ax[1].set_xlabel("reputation budget B_rep")
+    ax[1].set_ylabel("worst-case Byzantine voting share")
+    ax[1].set_title("reputation budget and safety")
     ax[1].legend(fontsize=8)
     fig.tight_layout()
     fig.savefig(os.path.join(OUT, "fig_cost_and_budget.png"), dpi=160)

@@ -11,11 +11,11 @@ from collections import defaultdict
 from statistics import median
 
 PANELS = (
-    (4, r"\nextgroupplot[title={$n=4$},xmax=400,xtick distance=100,ylabel={端到端时延（ms）},legend to name=xtlegend]"),
-    (10, r"\nextgroupplot[title={$n=10$},xmax=200,xtick distance=50,xlabel={端到端吞吐（千 tx/s）}]"),
+    (4, r"\nextgroupplot[title={$n=4$},xmax=400,xtick distance=100,ylabel={End-to-end latency (ms)},legend to name=xtlegend]"),
+    (10, r"\nextgroupplot[title={$n=10$},xmax=200,xtick distance=50,xlabel={End-to-end throughput (thousand tx/s)}]"),
     (31, r"\nextgroupplot[title={$n=31$},xmax=80,xtick distance=20]"),
 )
-SERIES = (("baseline", "cbase", "*", "基线"), ("trust2", "ctrust", "square*", "信任 2.0"))
+SERIES = (("baseline", "cbase", "*", "Baseline"), ("trust2", "ctrust", "square*", "Trust 2.0"))
 HEAD = r"""\begin{tikzpicture}
 \begin{groupplot}[paper, group style={group size=3 by 1,horizontal sep=5mm,yticklabels at=edge left},
   scale only axis,width=4.85cm,height=2.6cm,ymode=log,ymin=250,ymax=8000,
@@ -71,7 +71,7 @@ def main():
         if nodes == 4:
             lines.append(r"\addlegendimage{only marks,mark=*,mark size=2pt,mark options={fill=white,draw=cmuted,"
                          r"line width=0.8pt}}")
-            lines.append(r"\addlegendentry{出现超时的档位}")
+            lines.append(r"\addlegendentry{load levels with timeouts}")
     lines.append(TAIL)
     print("\n".join(lines))
 

@@ -1,11 +1,11 @@
-"""T_tru weighted voting at protocol level (信任2.0_方案重构说明 v0.4 §6 step 3). Abstract models only.
+"""T_tru weighted voting at protocol level (scheme notes v0.4 §6 step 3). Abstract models only.
 
 Population: n = 31 (10 licensed, 12 uncertified, 9 small), Pareto stakes; license value K = 0.05
 (stake units, total stake 1); base weight = CapNorm(stake + pi*K for licensed), cap 0.10, uncertified
 class at most 0.25; voting shares per epoch from ttru.TtruWeights (reputation budget, r_min 0.7).
 A node's bribery cost is what it loses when proven guilty: stake + pi*K if licensed.
 
-Part "econ" (E-T1) was removed after review (信任2.0_区域图与加权_审查 #1-#2): silencing the bought
+Part "econ" (E-T1) was removed after review (review of the region map and weighting #1-#2): silencing the bought
 nodes is a liveness attack that leaves no G1 evidence, so pricing it at stake + pi*K was wrong, and
 the halting outcome equalled the static test "bought share >= 1/3" in every run. The economic cost
 model is evaluated statically in ttru/ttru_region.py.
@@ -174,8 +174,8 @@ def main():
         with Pool(PROCS) as pool:
             rows = pool.map(at_job, jobs, chunksize=1)
         write("dirTtru_at.csv", rows)
-        print("| 计票 | 对手 | AT 门槛 | ε | 接收者数 k | AT 指控：同伙 / 诚实领导视图 | 被定罪同伙 | 诚实被定罪次数 | 定罪前领导次数 | "
-              "后半段同伙领导份额 | 同伙最低 r | 期末同伙投票份额 | 提交比例 |")
+        print("| counting | adversary | AT threshold | ε | receivers k | AT accusations: colluding / honest-led views | colluders convicted | honest convictions | leads before conviction | "
+              "colluding leader share, second half | lowest colluder r | final colluder voting share | commit fraction |")
         print("|---|---|---|---|---|---|---|---|---|---|---|---|---|")
         for wt in (False, True):
             for a in ("silent", "partial", "targeted", "lienr"):
@@ -185,7 +185,7 @@ def main():
                         if not g:
                             continue
                         m = lambda c: float(np.nanmean([r[c] for r in g]))
-                        print(f"| {'T_tru 加权' if wt else '按个数'} | {a} | {'q' if x is None else f'{x:.3f}'} | {e} | "
+                        print(f"| {'T_tru weighted' if wt else 'by count'} | {a} | {'q' if x is None else f'{x:.3f}'} | {e} | "
                               f"{m('k'):.1f} | {m('at_byz'):.3f} / {m('at_honest'):.4f} | {m('convicted'):.1f}/{m('n_byz'):.1f} | "
                               f"{m('honest_convictions'):.1f} | "
                               f"{m('views_to_conviction'):.1f} | {m('colluder_lead_late'):.3f} | {m('colluder_r_min'):.2f} | "
@@ -196,8 +196,8 @@ def main():
         with Pool(PROCS) as pool:
             rows = pool.map(budget_job, jobs, chunksize=1)
         write("dirTtru_budget.csv", rows)
-        print("| 证据 | 同伙另外作恶 | B_rep | 同伙基础份额 | 单表界 β0/(1−B_rep) | 期末投票份额 | 最高投票份额 | "
-              "诚实被降权重（最大） | 同伙被降权重（最大） | 诚实被排除权重（最大） | QC 率 |")
+        print("| evidence | colluders also misbehave | B_rep | colluder base share | single-table bound β0/(1−B_rep) | final voting share | highest voting share | "
+              "honest weight reduced (max) | colluder weight reduced (max) | honest weight excluded (max) | QC rate |")
         print("|---|---|---|---|---|---|---|---|---|---|---|")
         for ev in ("failed", "at"):
             for mb in (False, True):
@@ -205,9 +205,9 @@ def main():
                     g = [r for r in rows if (r["evidence"], r["misbehave"], r["b_rep"]) == (ev, mb, b)]
                     m = lambda c: float(np.mean([r[c] for r in g]))
                     mx = lambda c: float(np.max([r[c] for r in g]))
-                    print(f"| {'可被陷害（失败提议者）' if ev == 'failed' else '抗陷害（AT）'} | {'是' if mb else '否'} | {b} | "
+                    print(f"| {'frameable (failed proposer)' if ev == 'failed' else 'framing-resistant (AT)'} | {'yes' if mb else 'no'} | {b} | "
                           f"{m('base_share'):.3f} | {m('bound'):.3f} | {m('share_end'):.3f} | {m('share_max'):.3f} "
-                          f"(最大超界 {max(r['share_max'] - r['bound'] for r in g):+.4f}) | "
+                          f"(max excess {max(r['share_max'] - r['bound'] for r in g):+.4f}) | "
                           f"{m('honest_removed_max'):.3f} | {m('colluder_removed_max'):.3f} | {mx('honest_excluded_max'):.3f} | "
                           f"{m('qc_rate'):.3f} |")
     print(f"wall {time.time() - t0:.0f}s")

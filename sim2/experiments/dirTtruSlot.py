@@ -1,4 +1,4 @@
-"""Weighted slot-duration score as soft evidence against slow leaders and partial send (信任2.0_协议级验证 §3.7).
+"""Weighted slot-duration score as soft evidence against slow leaders and partial send (protocol-level validation notes §3.7).
 
 Same population, colluders and weights as dirTtru (n = 31; colluders = cheapest set with base share target
 0.2 -> ~0.24 or 0.27 -> ~0.28, capped at 0.30). P2. Leader rule: CUSUM over AT (x = 2/3, rho_bar = 0.1,
@@ -123,10 +123,10 @@ def key(o):
 
 def lab(ev, theta, rho):
     if ev == "off":
-        return "关闭"
+        return "off"
     if ev == "noqc":
-        return f"无 QC，ρ̄_s={rho}"
-    return f"时长 θ={int(theta)} ms，ρ̄_s={rho}"
+        return f"no QC, ρ̄_s={rho}"
+    return f"duration θ={int(theta)} ms, ρ̄_s={rho}"
 
 
 def run():
@@ -146,18 +146,18 @@ def run():
         w = csv.DictWriter(fh, fieldnames=list(rows[0].keys()))
         w.writeheader()
         w.writerows(rows)
-    L = [f"# 加权出块时长分数作为软证据（陷害格每格 {SEEDS} 个人群，攻击格 {SEEDS // 2} 个；{VIEWS} 视图；AT x=2/3、ρ̄=0.1；"
-         f"软 CUSUM q={SOFT_Q}）\n",
-         "软 CUSUM 漂移转正的坏事实率 p*(ρ̄_s)：" + "，".join(f"{r}: {p_star(r):.2f}" for r in (0.5, 0.7)) + "\n",
-         "吞吐 = 后半段每秒提交块数，相对同 ε、同人群、无对手且不加软证据的运行。\n"]
+    L = [f"# Weighted block production time score as soft evidence (framing cells: {SEEDS} populations each, attack cells: {SEEDS // 2} each; {VIEWS} views; AT x=2/3, ρ̄=0.1; "
+         f"soft CUSUM q={SOFT_Q})\n",
+         "Adverse-fact rate at which the soft CUSUM drift turns positive, p*(ρ̄_s): " + ", ".join(f"{r}: {p_star(r):.2f}" for r in (0.5, 0.7)) + "\n",
+         "Throughput = committed blocks per second in the second half, relative to the run with the same ε and population, no adversary and no soft evidence.\n"]
     P = L.append
     frame_keys = [("off", -1.0, -1.0)] + [("slot", t, r) for t in THETAS for r in SLOT_RHOS]
     for tg in (0.2, 0.27):
-        for m, title in (("none", "无对手（只有迟到）"), ("frame_withhold", "陷害：同伙扣票、谎报 NR=1、在时长报告中谎报 +∞，叠加迟到")):
+        for m, title in (("none", "no adversary (lateness only)"), ("frame_withhold", "framing: colluders withhold votes, report NR=1 falsely and report +∞ in duration reports, plus lateness")):
             G0 = [o for o in rows if o["target"] == tg and o["mode"] == m]
-            P(f"\n## {title}（同伙基础份额约 {np.mean([o['beta'] for o in G0]):.2f}）：诚实视图被记坏事实的比例 / "
-              "每千个诚实领导视图的软误定罪 / 诚实硬定罪 / 平均被排除的诚实权重 / 吞吐\n")
-            P("| 软证据 | " + " | ".join(f"ε={e}" for e in EPS_FRAME) + " |")
+            P(f"\n## {title} (colluder base share about {np.mean([o['beta'] for o in G0]):.2f}): honest views with an adverse fact / "
+              "soft false convictions per thousand honest-led views / honest hard convictions / mean excluded honest weight / throughput\n")
+            P("| soft evidence | " + " | ".join(f"ε={e}" for e in EPS_FRAME) + " |")
             P("|---|" + "---|" * len(EPS_FRAME))
             for kk in frame_keys:
                 cells = []
@@ -167,8 +167,8 @@ def run():
                     cells.append(f"{mm('soft_fact_honest'):.3f} / {mm('honest_soft_per_1000'):.2f} / "
                                  f"{sum(o['honest_hard'] for o in g)} / {mm('honest_excluded_w'):.3f} / {mm('bps_rel'):.2f}")
                 P(f"| {lab(kk[0], kk[1], kk[2])} | " + " | ".join(cells) + " |")
-    P("\n## 领导者攻击（同伙基础份额约 0.24）：同伙被排除比例 / 排除前领导次数 / 同伙视图被记坏事实的比例 / 吞吐\n")
-    P("| 攻击 | 软证据 | " + " | ".join(f"ε={e}" for e in EPS_ATTACK) + " |")
+    P("\n## Leader attacks (colluder base share about 0.24): colluders excluded / leads before exclusion / colluder views with an adverse fact / throughput\n")
+    P("| attack | soft evidence | " + " | ".join(f"ε={e}" for e in EPS_ATTACK) + " |")
     P("|---|---|" + "---|" * len(EPS_ATTACK))
     for m in ATTACKS:
         for ev, t, r in SOFT_CFGS:
@@ -213,23 +213,23 @@ def plot():
         for tg, ls in ((0.2, "-"), (0.27, "--")):
             ax[0].plot(eps, [mean("honest_soft_per_1000", mode="frame_withhold", ev="slot", theta=t, rho=0.7, eps=e, target=tg)
                              for e in eps], color=col[t], ls=ls, lw=2 if ls == "-" else 1.3, marker="o", ms=4,
-                       label=f"θ={int(t)} ms，同伙份额约 {0.24 if tg == 0.2 else 0.28}")
-    ax[0].set_xlabel("消息迟到率 ε")
-    ax[0].set_ylabel("每千个诚实领导视图的软误定罪")
-    ax[0].set_title(r"陷害下的软误定罪（$\bar\rho_s$=0.7）", fontsize=9)
+                       label=f"θ={int(t)} ms, colluder share about {0.24 if tg == 0.2 else 0.28}")
+    ax[0].set_xlabel("message lateness rate ε")
+    ax[0].set_ylabel("soft false convictions per thousand honest-led views")
+    ax[0].set_title(r"Soft false convictions under framing ($\bar\rho_s$=0.7)", fontsize=9)
     ax[0].legend(fontsize=7, frameon=False, loc="upper left")
     ax[0].grid(alpha=0.25, lw=0.5)
-    cfgs = [("off", -1.0, -1.0, "关闭"), ("noqc", -1.0, 0.7, "无 QC")] + [("slot", t, 0.7, f"θ={int(t)}") for t in THETAS]
+    cfgs = [("off", -1.0, -1.0, "off"), ("noqc", -1.0, 0.7, "no QC")] + [("slot", t, 0.7, f"θ={int(t)}") for t in THETAS]
     xs = np.arange(len(cfgs))
-    for i, (m, c, name) in enumerate((("slow1800", "#2a78d6", "慢领导者 1.8 s"), ("slow_evade", "#eb6834", "刚好低于门限的慢领导者"),
-                                      ("adaptive", "#1baf7a", "了解规则的部分发送"), ("combo", "#eda100", "组合"))):
+    for i, (m, c, name) in enumerate((("slow1800", "#2a78d6", "slow leaders 1.8 s"), ("slow_evade", "#eb6834", "slow leaders just below the threshold"),
+                                      ("adaptive", "#1baf7a", "rule-aware partial sending"), ("combo", "#eda100", "combination"))):
         y = [mean("bps_rel", mode=m, ev=ev, theta=t, rho=r, eps=0.0) for ev, t, r, _ in cfgs]
         ax[1].bar(xs + (i - 1.5) * 0.2, y, 0.18, color=c, label=name)
     ax[1].set_xticks(xs, [c[3] for c in cfgs])
     ax[1].set_ylim(0, 1.0)
-    ax[1].set_xlabel(r"软证据（$\bar\rho_s$=0.7）")
-    ax[1].set_ylabel("吞吐（相对无对手，ε=0）")
-    ax[1].set_title("领导者攻击下的吞吐（每秒提交块数）", fontsize=9)
+    ax[1].set_xlabel(r"soft evidence ($\bar\rho_s$=0.7)")
+    ax[1].set_ylabel("throughput (vs. no adversary, ε=0)")
+    ax[1].set_title("Throughput under leader attacks (committed blocks per second)", fontsize=9)
     ax[1].legend(fontsize=7, frameon=True, framealpha=0.9, edgecolor="none", loc="upper left")
     ax[1].grid(alpha=0.25, lw=0.5, axis="y")
     fig.tight_layout()

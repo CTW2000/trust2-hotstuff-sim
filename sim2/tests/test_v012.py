@@ -1,4 +1,4 @@
-"""Checks for the v0.12 scheme (信任2.0_方案重构说明 v0.12 §3.3): formula A base weights, graded G1
+"""Checks for the v0.12 scheme (scheme notes v0.12 §3.3): formula A base weights, graded G1
 punishment (punish.GradedPunishment) and the AT exclusion doubling of CusumExclusion.
 - formula A: base_weights(..., K=0) respects the entity cap and the class cap u_max;
 - an isolated safety item gives L2 (4-epoch suspension), a repeat L3, a second repeat L4; with malicious

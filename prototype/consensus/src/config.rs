@@ -169,7 +169,7 @@ fn default_epoch_length() -> u64 {
     25
 }
 
-/// The scheme's default class cap u_max = 25% (方案 §3.3, the paper's default; it must stay below (1 - B_rep)/3).
+/// The scheme's default class cap u_max = 25% (the paper's default; it must stay below (1 - B_rep)/3).
 fn default_class_cap_ppm() -> u64 {
     250_000
 }
@@ -216,7 +216,7 @@ impl Default for Parameters {
 }
 
 impl Parameters {
-    /// The scheme requires cap <= L_max (方案 §3.3): a member above L_max could never be suspended, and at the head
+    /// The scheme requires cap <= L_max: a member above L_max could never be suspended, and at the head
     /// of the strict FIFO suspension queue it would hold up everyone behind it.
     /// The class cap must stay below (1 - B_rep - L_max)/3, or the uncertified class alone could hold a third of the
     /// votes once reputation cuts and suspensions of honest members have shrunk the rest (the paper's corollary on

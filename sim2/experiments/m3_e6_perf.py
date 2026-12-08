@@ -118,14 +118,14 @@ def main():
     assert all(r["stale_leaders"] == 0 for r in rows), "stale facts used by a leader rule"
     m = lambda rn, sc, c: np.mean([r[c] for r in rows if r["rule"] == rn and r["scenario"] == sc])
     print(f"f0 = {f0} of n = {N}; wall {time.time() - t0:.0f}s")
-    print("| 规则 | 老实表现：同伙份额（暴露） | 老实表现：平均槽位 | " + " | ".join(SCEN[1:])
-          + " | **最坏平均槽位** | 最坏情形的失败率 |")
+    print("| rule | behaving honestly: colluder share (exposure) | behaving honestly: mean slot | " + " | ".join(SCEN[1:])
+          + " | **worst mean slot** | failure rate in the worst case |")
     print("|" + "---|" * (len(SCEN) + 4))
     for rn in rules():
         worst_sc = max(SCEN[1:], key=lambda sc: m(rn, sc, "slot_ms"))
         print(f"| {rn} | {m(rn, 'behave', 'colluder_share'):.3f} | {m(rn, 'behave', 'slot_ms'):.0f} | "
               + " | ".join(f"{m(rn, sc, 'slot_ms'):.0f}" for sc in SCEN[1:])
-              + f" | **{m(rn, worst_sc, 'slot_ms'):.0f}**（{worst_sc}） | {m(rn, worst_sc, 'fail_rate'):.3f} |")
+              + f" | **{m(rn, worst_sc, 'slot_ms'):.0f}** ({worst_sc}) | {m(rn, worst_sc, 'fail_rate'):.3f} |")
 
 
 if __name__ == "__main__":

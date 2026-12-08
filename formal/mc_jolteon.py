@@ -1,5 +1,5 @@
 """Bounded explicit-state model checker for accountable safety of Jolteon-style two-chain HotStuff
-(理论_可问责安全与纪元交接 §3.1 定理 1, 命题 3). Abstract model only; nothing contacts a real system.
+(theory notes §3.1, Theorem 1, Proposition 3). Abstract model only; nothing contacts a real system.
 
 Model
 * n replicas with weights w; Byzantine set B with share above 1/3, so that forks are possible; a quorum
@@ -33,7 +33,7 @@ Checks, on every reachable state
   e.g. V1, V2 and the minimality of Z, hold) and outputs C that contains no honest replica.
   "weight(C) > 1/3" holds by quorum intersection for any two quorums (lemma 0), so it is checked but
   cannot fail; "no honest replica in C" amounts to "no honest replica holds E1 or E3".
-Scope (review 信任2.0_写作前准备_审查 I-6): with V <= 4, C3 forks only have w = u+2, where R3 is not
+Scope (review pre-writing review I-6): with V <= 4, C3 forks only have w = u+2, where R3 is not
 needed; R3 matters from V = 5 on, shown by the scripted witness (--witness), not by exhaustive search.
 Blocks of the same view with the same parent and TC are identical here (no payload bit), so case C2 is
 unreachable for V <= 4.
@@ -394,7 +394,7 @@ def replay(model, script):
 
 
 B1 = (1, G, None)
-WITNESS_NO_R3 = [                              # 命题 3(b): without R3 an honest replica is convicted (V = 5)
+WITNESS_NO_R3 = [                              # Proposition 3(b): without R3 an honest replica is convicted (V = 5)
     ("vote", 1, B1),                           # r1 votes B1; QC(B1) with the Byzantine pair
     ("timeout", 0, 1, 0),                      # r0 times out in view 1 with hq 0 -> TC(1)
     ("timeout", 1, 2, 0),                      # r1 enters view 2 by TC(1), never learns QC(B1); TC(2), m = 0
@@ -430,7 +430,7 @@ def main(argv=None):
     ap.add_argument("--max-states", type=int, default=20_000_000)
     ap.add_argument("--stop-on", default="", help="comma list of findings that end the search early")
     ap.add_argument("--mem-gb", type=float, default=None, help="stop (truncated) when the peak RSS exceeds this")
-    ap.add_argument("--witness", action="store_true", help="replay the scripted 命题 3(b) execution and exit")
+    ap.add_argument("--witness", action="store_true", help="replay the scripted Proposition 3(b) execution and exit")
     a = ap.parse_args(argv)
     if a.witness:
         check_witness(r3=False)

@@ -35,7 +35,7 @@ def main():
         w = csv.DictWriter(fh, fieldnames=list(out[0].keys()))
         w.writeheader()
         w.writerows(out)
-    print("| 规则 | f0=9：同伙份额 | 平均槽位 | f0=3：同伙份额 | 平均槽位 |")
+    print("| rule | f0=9: colluder share | mean slot | f0=3: colluder share | mean slot |")
     print("|---|---|---|---|---|")
     for rn in rules():
         a = [o for o in out if o["rule"] == rn and o["f0"] == 9]

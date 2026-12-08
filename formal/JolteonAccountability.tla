@@ -1,8 +1,8 @@
 --------------------------- MODULE JolteonAccountability ---------------------------
 (***************************************************************************)
 (* Accountable safety of Jolteon-style two-chain HotStuff with timeout      *)
-(* certificates (TCs), bounded model (理论_可问责安全与纪元交接 §3.1 定理 1, *)
-(* 命题 3). TLA+ port of formal/mc_jolteon.py; abstract model only.          *)
+(* certificates (TCs), bounded model of the accountable-safety theorem on  *)
+(* one table. TLA+ port of formal/mc_jolteon.py; abstract model only.      *)
 (*                                                                         *)
 (* * Equal weights; a quorum is a set holding more than 2/3 of the nodes.   *)
 (*   Byz holds more than 1/3, so forks are possible.                         *)

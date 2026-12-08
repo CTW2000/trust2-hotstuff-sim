@@ -5,7 +5,7 @@ withholding, with a uniform random leader each view (so the colluder share of ev
 base share), measure the failure rate of honest leaders and split it by whether the next leader
 is a colluder.
 
-Theory (阶段1 Theorem P, §1.8):
+Theory (Stage 1 Theorem P, §1.8):
   P1, model S: an honest leader fails iff the next leader is a colluder: rho = lambda (kappa = 1).
   P2, model S: rho = 0.
   P2, model P: an honest leader fails iff more than (n - f0) - q of the other honest replicas miss
@@ -82,7 +82,7 @@ def main():
         w.writeheader()
         w.writerows(rows)
     # aggregate over seeds
-    print("| 协议 | n | β0 | ε | 诚实领导者失败率 ρ | 理论 | P(失败∣下一任是同伙) | P(失败∣下一任诚实) | 下一任是同伙的比例 |")
+    print("| protocol | n | β0 | ε | honest leader failure rate ρ | theory | P(fail ∣ next is colluder) | P(fail ∣ next is honest) | fraction with a colluding next leader |")
     print("|---|---|---|---|---|---|---|---|---|")
     keys = sorted({(r["protocol"], r["n"], r["f0"], r["eps"]) for r in rows})
     for p, n, f0, e in keys:

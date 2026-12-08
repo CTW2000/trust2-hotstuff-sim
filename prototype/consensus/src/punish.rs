@@ -1,4 +1,4 @@
-//! Graded G1 punishment on the ledger (方案说明 v0.12 §3.3; prototype/DESIGN.md §13): levels L1-L4 from the
+//! Graded G1 punishment on the ledger (SPEC.md §6; prototype/DESIGN.md §13): levels L1-L4 from the
 //! evidence class, the correlated share c and repeats k; L1 bars from leading, L2/L3 suspend (z = 0) within the
 //! suspension cap L_max through a strict FIFO queue, L4 goes to governance (stand-in: a fork or confirmed
 //! malice evicts, otherwise downgraded to L2, or to L3 for a repeat). The rules are those of the simulator
@@ -36,7 +36,7 @@ pub struct PunishConfig {
 }
 
 impl Default for PunishConfig {
-    /// The adopted defaults (方案说明 §3.3): L_max 10%, L2 4 and L3 32 epochs, L1 one epoch, windows 32 and 64,
+    /// The adopted defaults (SPEC.md §6): L_max 10%, L2 4 and L3 32 epochs, L1 one epoch, windows 32 and 64,
     /// governance after 2 epochs.
     fn default() -> Self {
         Self {

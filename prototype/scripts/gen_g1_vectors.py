@@ -1,6 +1,6 @@
 """G1 test vectors for prototype/consensus/src/punish.rs from the simulator's graded punishment.
 
-sim2/punish.py `GradedPunishment` (方案说明 v0.12 §3.3: levels L1-L4, suspension cap L_max with a FIFO queue,
+sim2/punish.py `GradedPunishment` (scheme notes v0.12 §3.3: levels L1-L4, suspension cap L_max with a FIFO queue,
 governance stand-in, eviction with CapNorm recomputed for fork culprits) runs on scripted evidence items
 (entity, class, sign epoch, chain epoch, malicious, fork); an item is visible at the table of epoch k when its
 chain epoch is < k, as on the prototype's ledger. Parameters are the adopted defaults (repeat_evict=False;

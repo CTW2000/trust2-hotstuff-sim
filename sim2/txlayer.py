@@ -1,4 +1,4 @@
-"""Transaction inclusion attestations (G2; 证据扩展_NR矛盾与包含证言_设计.md, part 2). Abstract models only.
+"""Transaction inclusion attestations (G2; evidence extension design: NR contradiction and inclusion attestations.md, part 2). Abstract models only.
 
 Transactions do not change consensus in this model (block contents never affect voting), so the
 transaction layer is computed lazily from facts the engines have already fixed: entry times

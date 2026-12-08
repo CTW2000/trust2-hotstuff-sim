@@ -41,7 +41,7 @@ pub struct G2Config {
 }
 
 impl Default for G2Config {
-    /// The recommended protocol (信任2.0_协议级验证 §4.4, γ from §4.9): q = 0.5, ρ̄ = 0.1, γ = 300, D = 500,
+    /// The recommended protocol (SPEC.md §5; γ = 300 since DESIGN.md §15.46): q = 0.5, ρ̄ = 0.1, γ = 300, D = 500,
     /// cap 0.5, r_min = 0.7, step 0.1, recovery 0.02, B_rep = 0.10, lag 10. A run of bad facts convicts after
     /// 4 leads: ln 300 = 5.70 lies between 3 ln 5 = 4.83 and 4 ln 5 = 6.44. γ was 10⁴ (6 leads) until the
     /// threshold sweep of 2026-11-04 (DESIGN.md §15.13) and 10² (3 leads) until 2026-11-22 (§15.46): three failed

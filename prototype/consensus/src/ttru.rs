@@ -1,4 +1,4 @@
-//! T_tru weight table (方案说明 v0.12 §2): T_i = CapNorm(w_i) · r_i · z_i.
+//! T_tru weight table (SPEC.md §1-§2): T_i = CapNorm(w_i) · r_i · z_i.
 //!
 //! Everything is integer fixed point (1.0 = `ONE`), so that every node derives the same table bit for bit.
 //! CapNorm gives every entity at most `cap` and the uncertified class at most `u_max` of the weight (and no

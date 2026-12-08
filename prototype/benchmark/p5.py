@@ -269,7 +269,7 @@ def xc():
 
 
 def xe():
-    """Entity binding (方案说明 §0): one owner runs 5 of 31 nodes, entity cap 5%. Bound into one entity they share the
+    """Entity binding (scheme notes §0): one owner runs 5 of 31 nodes, entity cap 5%. Bound into one entity they share the
     cap and the punishments; counted as separate entities they hold 5/31 and only the signer is punished. Normal
     case and one double-voting node (of the 5), base network."""
     for rep in (1, 2):

@@ -1,4 +1,4 @@
-"""Where does T_tru cost more to corrupt than pure stake? (信任2.0, v0.2 after review 信任2.0_区域图与加权_审查)
+"""Where does T_tru cost more to corrupt than pure stake? (Trust 2.0, v0.2 after the review of the region map and weighting)
 
 Abstract population model only. A node's cost is what it loses when proven guilty of a SAFETY attack
 (G1 evidence: equivocation): V_i = stake_i + pi*K for licensed entities (pi = probability that the
@@ -8,7 +8,7 @@ Liveness attacks (silence) leave no G1 evidence and are NOT priced here.
 
 Weightings (all with the same cost V):
   stake        w ~ stake
-  value_prop   w ~ V, no cap: maximises the fractional minimum cost (lemma in 信任2.0_协议级验证 §2:
+  value_prop   w ~ V, no cap: maximises the fractional minimum cost (lemma in protocol-level validation notes §2:
                for any weights the cheapest theta of weight costs at most theta * sum V)
   ttru         CapNorm(V) per class: uncertified class at most u_max, per-entity cap
   one_node     1:1
@@ -159,12 +159,12 @@ def main():
             w.writeheader()
             w.writerows(rows)
 
-        P(f"# 区域扫描结果（每格 {SEEDS} 个人群；θ=1/3；成本 = 质押 + πK）\n")
+        P(f"# Region sweep results (per cell {SEEDS} populations; θ=1/3; cost = stake + πK)\n")
         for name, res in main_res.items():
             whale = np.array([p["whale"] for p in res])
-            P(f"\n## {name}：鲸鱼人群（纯质押下单体 ≥ 1/3）占 {whale.mean():.0%}\n")
-            P("| πK | C_T/C_S 中位数 [10%, 90%] | T_tru 胜出比例 | 非鲸鱼人群胜出 | 鲸鱼人群中位数 | "
-              "C_T/C_按价值成比例 中位数（最大） | C_T/C_1:1 中位数 | 均值之比 |")
+            P(f"\n## {name}: whale populations (one entity ≥ 1/3 under pure stake) make up {whale.mean():.0%}\n")
+            P("| πK | C_T/C_S median [10%, 90%] | fraction where T_tru wins | wins among non-whale populations | median among whale populations | "
+              "C_T/C_value-proportional median (max) | C_T/C_1:1 median | ratio of means |")
             P("|---|---|---|---|---|---|---|---|")
             R, Rv, Ro = matrix(res, "ct_cs"), matrix(res, "ct_cv"), matrix(res, "ct_co")
             Ct, Cs = matrix(res, "ct"), matrix(res, "cs")
@@ -172,15 +172,15 @@ def main():
                 j = int(np.argmin(np.abs(XS - x)))
                 mw = f"{np.median(R[whale, j]):.2f}" if whale.any() else "—"
                 P(f"| {x} | {pct(R[:, j])} | {np.mean(R[:, j] > 1):.0%} | {np.mean(R[~whale, j] > 1):.0%} | {mw} | "
-                  f"{np.median(Rv[:, j]):.2f}（{Rv[:, j].max():.3f}） | {np.median(Ro[:, j]):.1f} | "
+                  f"{np.median(Rv[:, j]):.2f} ({Rv[:, j].max():.3f}) | {np.median(Ro[:, j]):.1f} | "
                   f"{Ct[:, j].mean() / Cs[:, j].mean():.2f} |")
             j = int(np.argmin(np.abs(XS - 0.05)))
             ns, nv, nt = (matrix(res, k)[:, j] for k in ("nak_s", "nak_v", "nak_t"))
             ms, mt = matrix(res, "max_s")[:, j], matrix(res, "max_t")[:, j]
-            P(f"\n集中度（πK=0.05）：凑齐 1/3 权重所需实体数的中位数（只需 1 个实体的人群比例）："
-              f"纯质押 {np.median(ns):.0f}（{np.mean(ns == 1):.0%}），按价值成比例 {np.median(nv):.0f}（{np.mean(nv == 1):.0%}），"
-              f"T_tru {np.median(nt):.0f}（{np.mean(nt == 1):.0%}）。最大单体份额中位数：纯质押 {np.median(ms):.3f}"
-              f"（最大 {ms.max():.3f}），T_tru {np.median(mt):.3f}（最大 {mt.max():.3f}）。\n")
+            P(f"\nConcentration (πK=0.05): median number of entities needed for 1/3 of the weight (fraction of populations needing only 1 entity): "
+              f"pure stake {np.median(ns):.0f} ({np.mean(ns == 1):.0%}), value-proportional {np.median(nv):.0f} ({np.mean(nv == 1):.0%}), "
+              f"T_tru {np.median(nt):.0f} ({np.mean(nt == 1):.0%}). Median of the largest entity share: pure stake {np.median(ms):.3f}"
+              f" (max {ms.max():.3f}), T_tru {np.median(mt):.3f} (max {mt.max():.3f}).\n")
 
         configs = [(name, c["n"], c["cap"], U_MAX, ALPHA, BASE, SEEDS) for name, c in MAIN.items()]
         for name, c in MAIN.items():
@@ -202,9 +202,9 @@ def main():
             w = csv.DictWriter(fh, fieldnames=list(brows[0].keys()))
             w.writeheader()
             w.writerows(brows)
-        P("\n## 持平点 (πK)*：C_T/C_S 的中位数越过 1 的位置\n")
-        P("| 人群 | α | 类别基数 L:U:A | u_max | 鲸鱼人群 | 未认证质押份额 S_U | (πK)* [95% CI] | 非鲸鱼人群 (πK)* | "
-          "均值之比的 (πK)* | 薄尾预测 (S_U−u_max)/n_L | n_L·(πK)* |")
+        P("\n## Break-even point (πK)*: where the median of C_T/C_S crosses 1\n")
+        P("| population | α | class sizes L:U:A | u_max | whale populations | uncertified stake share S_U | (πK)* [95% CI] | non-whale populations (πK)* | "
+          "(πK)* of the ratio of means | thin-tail prediction (S_U−u_max)/n_L | n_L·(πK)* |")
         P("|---|---|---|---|---|---|---|---|---|---|---|")
         for r in brows:
             P(f"| {r['population']} | {r['alpha']} | {r['base']} | {r['u_max']} | {r['whale']:.0%} | {r['S_U']:.2f} | "
@@ -212,8 +212,8 @@ def main():
               f"{r['piK_star_mean_ratio']:.3f} | {r['pred_thin_tail']:.3f} | {r['n_L'] * r['piK_star']:.2f} |")
 
         hrows = []
-        P("\n## 执行概率因法域而异：一半持牌机构 π=1，另一半 π=π_lo；C_T/C_S 中位数（胜出比例）\n")
-        P("| 人群 | K | π_lo | 按名义 K 分配 | 按平均 π 分配 | 按各自 π_i 分配 |")
+        P("\n## Enforcement probability varies by jurisdiction: half of the licensed institutions have π=1, the other half π=π_lo; C_T/C_S median (fraction of wins)\n")
+        P("| population | K | π_lo | allocated by nominal K | allocated by mean π | allocated by individual π_i |")
         P("|---|---|---|---|---|---|")
         for name, c in MAIN.items():
             for K in (0.05, 0.1, 0.2):
@@ -223,7 +223,7 @@ def main():
                     cells = []
                     for k in ("nominal", "average", "per_entity"):
                         a_ = np.array([o[k] for o in out])
-                        cells.append(f"{np.median(a_):.2f}（{np.mean(a_ > 1):.0%}）")
+                        cells.append(f"{np.median(a_):.2f} ({np.mean(a_ > 1):.0%})")
                         hrows.append(dict(population=name, K=K, pi_lo=pi_lo, weighting=k,
                                           median=float(np.median(a_)), win=float(np.mean(a_ > 1))))
                     P(f"| {name} | {K} | {pi_lo} | " + " | ".join(cells) + " |")
@@ -249,7 +249,7 @@ def figure(main_res, brows):
         plt.rcParams["font.family"] = font_manager.FontProperties(fname=f).get_name()
     plt.rcParams["axes.unicode_minus"] = False
     col = {"n31": "#2a78d6", "n100": "#eb6834"}
-    lab = {"n31": "n=31（10 家持牌，上限 10%）", "n100": "n=100（20 家持牌，上限 5%）"}
+    lab = {"n31": "n=31 (10 licensed, cap 10%)", "n100": "n=100 (20 licensed, cap 5%)"}
     fig, (a1, a2) = plt.subplots(1, 2, figsize=(12.5, 4.8))
     Ks = np.geomspace(0.005, 0.5, 400)
     for name in MAIN:
@@ -258,31 +258,31 @@ def figure(main_res, brows):
         a1.fill_between(Ks, np.minimum(r["ci_lo"] / Ks, 1.05), np.minimum(r["ci_hi"] / Ks, 1.05),
                         color=col[name], alpha=0.18, lw=0)
         a1.plot(Ks, np.where(r["piK_star"] / Ks <= 1.05, r["piK_star"] / Ks, np.nan), color=col[name], lw=2,
-                label=f"{lab[name]}：πK* = {r['piK_star']:.3f}")
+                label=f"{lab[name]}: πK* = {r['piK_star']:.3f}")
     a1.set_xscale("log")
     a1.set_xticks([0.01, 0.02, 0.05, 0.1, 0.2, 0.5], ["0.01", "0.02", "0.05", "0.1", "0.2", "0.5"])
     a1.set_ylim(0, 1.02)
     a1.set_xlim(0.005, 0.5)
-    a1.set_xlabel("单张牌照价值 K（全网质押 = 1，对数轴）")
-    a1.set_ylabel("执行概率 π")
-    a1.set_title("曲线右上方：过半人群中 T_tru 的最低收买成本高于纯质押\n（曲线 π = πK*/K，阴影为 95% 置信带）", fontsize=10)
+    a1.set_xlabel("value of one license K (total stake = 1, log scale)")
+    a1.set_ylabel("enforcement probability π")
+    a1.set_title("above and right of the curve: in more than half of the populations the minimum bribery cost of T_tru exceeds pure stake\n(curve π = πK*/K, shading: 95% confidence band)", fontsize=10)
     a1.legend(fontsize=8, loc="upper right", frameon=False)
     a1.grid(alpha=0.25, lw=0.5)
     for name, res in main_res.items():
         R = matrix(res, "ct_cs")
         whale = np.array([p["whale"] for p in res])
         a2.fill_between(XS, np.percentile(R, 10, 0), np.percentile(R, 90, 0), color=col[name], alpha=0.15, lw=0)
-        a2.plot(XS, np.median(R, 0), color=col[name], lw=2, label=f"{name} 相对纯质押：中位数（阴影 10%–90%）")
-        a2.plot(XS, np.median(R[~whale], 0), color=col[name], lw=1.2, ls="--", label=f"{name} 相对纯质押：非鲸鱼人群中位数")
+        a2.plot(XS, np.median(R, 0), color=col[name], lw=2, label=f"{name} vs. pure stake: median (shading 10%–90%)")
+        a2.plot(XS, np.median(R[~whale], 0), color=col[name], lw=1.2, ls="--", label=f"{name} vs. pure stake: median of non-whale populations")
         a2.plot(XS, np.median(matrix(res, "ct_cv"), 0), color=col[name], lw=1.2, ls=":",
-                label=f"{name} 相对按价值成比例（上限的代价）")
+                label=f"{name} vs. value-proportional (cost of the caps)")
     a2.axhline(1, color="#555", lw=0.8)
     a2.set_yscale("log")
     a2.set_yticks([0.25, 0.5, 1, 2, 4], ["0.25", "0.5", "1", "2", "4"])
     a2.minorticks_off()
-    a2.set_xlabel("每家持牌机构的可执行牌照价值 πK（全网质押 = 1）")
-    a2.set_ylabel("最低收买成本之比 C_T / C_对照（对数轴）")
-    a2.set_title("T_tru 的最低收买成本，逐个人群与对照比较", fontsize=10)
+    a2.set_xlabel("enforceable license value per licensed institution πK (total stake = 1)")
+    a2.set_ylabel("ratio of minimum bribery costs C_T / C_control (log scale)")
+    a2.set_title("Minimum bribery cost of T_tru against each control, population by population", fontsize=10)
     a2.legend(fontsize=7, loc="lower right", frameon=True, framealpha=0.9, edgecolor="none")
     a2.grid(alpha=0.25, lw=0.5)
     fig.tight_layout()

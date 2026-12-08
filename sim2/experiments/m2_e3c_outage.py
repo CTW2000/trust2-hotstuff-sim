@@ -110,7 +110,7 @@ def main():
         with Pool(8) as pool:
             rows = pool.map(job_a, jobs)
         path = os.path.join(OUT, "m2_e3c_outage_A.csv")
-        print("| 协议 | 区域数（每区诚实约） | 同伙 f0 | 无中断 | 领导者在中断区域内 | 在区域外，区域内诚实 ≥ q−f0 | 在区域外，区域内诚实 < q−f0 |")
+        print("| protocol | regions (honest per region about) | colluders f0 | no outage | leader inside the failed region | outside, honest inside ≥ q−f0 | outside, honest inside < q−f0 |")
         print("|---|---|---|---|---|---|---|")
         for k in sorted({(r["protocol"], r["regions"], r["f0"]) for r in rows}):
             g = [r for r in rows if (r["protocol"], r["regions"], r["f0"]) == k]
@@ -119,17 +119,17 @@ def main():
                 n = sum(r[f"n_{c}"] for r in g)
                 if n == 0:
                     return "—"
-                return f"{np.nansum([r[f'acc_{c}'] * r[f'n_{c}'] for r in g]) / n:.3f}（{n}）"
-            print(f"| {k[0]} | {k[1]}（{(N - k[2]) // k[1]}） | {k[2]} | {cell('none')} | {cell('inside')} | "
+                return f"{np.nansum([r[f'acc_{c}'] * r[f'n_{c}'] for r in g]) / n:.3f} ({n})"
+            print(f"| {k[0]} | {k[1]} ({(N - k[2]) // k[1]}) | {k[2]} | {cell('none')} | {cell('inside')} | "
                   f"{cell('outside_big')} | {cell('outside_small')} |")
     else:
         jobs = [(R, cap, f0, s) for R in (2, 3, 6) for cap in (None, 0.5, "static") for f0 in (0, 9) for s in range(3)]
         with Pool(8) as pool:
             rows = pool.map(job_b, jobs)
         path = os.path.join(OUT, "m2_e3c_outage_B.csv")
-        print("| 区域数 | 同伙 f0 | 排除上限 | 被排除的诚实节点比例（平均 / 最大） | 同伙领导份额 | 成功率 | 最差 500 视图窗口的成功率 |")
+        print("| regions | colluders f0 | exclusion cap | honest nodes excluded (mean / max) | colluding leader share | success rate | success rate of the worst 500-view window |")
         print("|---|---|---|---|---|---|---|")
-        label = {"none": "无上限", 0.5: "上限 0.5", "static": "静态轮换（无信誉）"}
+        label = {"none": "no cap", 0.5: "cap 0.5", "static": "static rotation (no reputation)"}
         for k in sorted({(r["regions"], r["f0"], str(r["cap"])) for r in rows}):
             g = [r for r in rows if (r["regions"], r["f0"], str(r["cap"])) == k]
             m = lambda c: np.mean([r[c] for r in g])

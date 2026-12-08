@@ -1,4 +1,4 @@
-"""Cost of the forensic rules (理论_可问责安全与纪元交接 §4 第 6 条, 命题 3(d)): certificate and evidence sizes,
+"""Cost of the forensic rules (theory notes §4, item 6, Proposition 3(d)): certificate and evidence sizes,
 verification work, and how often a block must embed a TC. Abstract models only; nothing contacts a real
 system.
 
@@ -76,19 +76,19 @@ def main():
              ("slow", 0.0), ("frame_withhold", 0.1)]
     with Pool(int(os.environ.get("SIM_PROCS", "8"))) as pool:
         rows = pool.map(job, [(m, e, s) for m, e in cells for s in range(SEEDS)], chunksize=1)
-    names = {"none": "无对手", "silent": "沉默领导者", "targeted": "定向部分发送", "slow": "慢领导者（1.8 s）",
-             "frame_withhold": "扣票 + 谎报 NR"}
-    L = ["# 取证规则的开销（证书与证据大小、验证量、块内嵌 TC 的频率）\n",
-         "## 证书与证据大小（字节；BLS12-381 minpk，最小编码）\n",
-         "| n | QC | TC（逐签名者 hq） | E1 证据（整组罪犯） | E3 证据（整组罪犯） | TC 验证的配对数（d 个不同 hq） |",
+    names = {"none": "no adversary", "silent": "silent leaders", "targeted": "targeted partial sending", "slow": "slow leaders (1.8 s)",
+             "frame_withhold": "vote withholding + false NR"}
+    L = ["# Overhead of the forensic rules (certificate and evidence sizes, verification work, frequency of blocks embedding a TC)\n",
+         "## Certificate and evidence sizes (bytes; BLS12-381 minpk, minimal encoding)\n",
+         "| n | QC | TC (per-signer hq) | E1 evidence (all culprits) | E3 evidence (all culprits) | pairings to verify a TC (d distinct hq) |",
          "|---|---|---|---|---|---|"]
     for n in (31, 100, 200):
         q, t = qc_bytes(n), tc_bytes(n)
-        L.append(f"| {n} | {q} | {t} | {2 * q} | {q + t + 2 * HEADER} | d + 1，另加所附 QC 的 2 次（QC 本身为 2） |")
-    L += ["\n说明：字节数是最小编码，Aptos 的实际结构（例如 VoteData 带两份 BlockInfo）更大，所以内嵌 TC 的相对开销在实际中更小；"
-          "配对数指按消息分组聚合公钥之后的代价；签名者数按等权的 2n/3+1 计。\n",
-          "\n## 需要内嵌 TC 的块所占比例（仿真，n=31，每格 8 个人群，后半段视图）\n",
-          "| 场景 | ε | 内嵌 TC 的块比例（均值 [最小–最大]） | 以超时结束的视图比例 | n=100 时每块平均多出的字节 | n=200 时 |",
+        L.append(f"| {n} | {q} | {t} | {2 * q} | {q + t + 2 * HEADER} | d + 1, plus 2 for the attached QC (the QC itself is 2) |")
+    L += ["\nNote: byte counts use the minimal encoding; the actual structures of Aptos (e.g. VoteData carries two BlockInfo) are larger, so the relative overhead of embedding a TC is smaller in practice; "
+          "pairings are counted after aggregating public keys per message; the number of signers is 2n/3+1 with equal weights.\n",
+          "\n## Fraction of blocks that must embed a TC (simulation, n=31, 8 populations per cell, second half of the views)\n",
+          "| scenario | ε | fraction of blocks embedding a TC (mean [min–max]) | fraction of views ending in a timeout | extra bytes per block at n=100 | at n=200 |",
           "|---|---|---|---|---|---|"]
     for m, e in cells:
         g = [r for r in rows if (r[0], r[1]) == (m, e)]
@@ -96,9 +96,9 @@ def main():
         tv = np.mean([r[3] for r in g])
         L.append(f"| {names[m]} | {e} | {f.mean():.4f} [{f.min():.4f}–{f.max():.4f}] | {tv:.4f} | "
                  f"{f.mean() * tc_bytes(100):.1f} | {f.mean() * tc_bytes(200):.1f} |")
-    L.append("\n说明：每块平均多出的字节 = 内嵌 TC 的块比例 × TC 大小。块的负载按仿真设定为 250 kB 时，"
-             "即使在每个块都内嵌 TC 的极端情形下，n=200 的 TC 也只占块大小的约 "
-             f"{tc_bytes(200) / 250e3 * 100:.2f}%。")
+    L.append("\nNote: extra bytes per block = fraction of blocks embedding a TC × TC size. With the simulated block payload of 250 kB, "
+             "even if every block embeds a TC, the share of the block taken by the TC at n=200 is only about "
+             f"{tc_bytes(200) / 250e3 * 100:.2f}%.")
     with open(os.path.join(OUT, "overhead.md"), "w") as fh:
         fh.write("\n".join(L) + "\n")
     print("\n".join(L))

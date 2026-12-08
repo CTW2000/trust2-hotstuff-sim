@@ -1,4 +1,4 @@
-"""Cross-epoch quorum intersection: exhaustive check of the two conditions in 信任2.0_协议级验证 §5.
+"""Cross-epoch quorum intersection: exhaustive check of the two conditions in protocol-level validation notes §5.
 
 Model: base weights b (sum 1), Byzantine set Z with share beta0. Between two epochs the reputation cut
 removes c <= B_rep of weight from honest replicas (r_i >= r_min, removed weight not redistributed) and the
@@ -54,15 +54,15 @@ def instance(rng, n, beta0):
 
 def main():
     rng = np.random.default_rng(7)
-    lines = ["# 跨纪元法定集合相交：穷举检验（每格随机权重实例；n 为节点数）\n",
-             "| n | B_rep | r_min | β0 | 条件 | 实例数 | 单表（交接）违背 | 两表（不交接）违背 |",
+    lines = ["# Quorum intersection across epochs: exhaustive check (random weight instances per cell; n is the number of nodes)\n",
+             "| n | B_rep | r_min | β0 | condition | instances | one-table (handover) violations | two-table (no handover) violations |",
              "|---|---|---|---|---|---|---|---|"]
     bad = 0
     for n in (7, 9, 11):
         for B, r_min in ((0.10, 0.7), (0.20, 0.5)):
             lo, hi = (1 - 2 * B) / 3, (1 - B) / 3
-            for beta0, tag in ((lo - 0.01, "< (1−2B)/3"), (lo + 0.005, "略高于 (1−2B)/3"), ((lo + hi) / 2, "两条件之间"),
-                               (hi - 0.002, "略低于 (1−B)/3")):
+            for beta0, tag in ((lo - 0.01, "< (1−2B)/3"), (lo + 0.005, "slightly above (1−2B)/3"), ((lo + hi) / 2, "between the two conditions"),
+                               (hi - 0.002, "slightly below (1−B)/3")):
                 trials = 300 if n <= 9 else 80
                 v1 = v2 = 0
                 for _ in range(trials):
@@ -76,15 +76,15 @@ def main():
     for n in (9,):
         for B, r_min in ((0.10, 0.9),):
             lo = (1 - 2 * B) / 3
-            for beta0, tag in ((lo + 0.005, "略高于 (1−2B)/3，r_min=0.9"), (0.305, "0.305，r_min=0.9"), (0.32, "0.32，r_min=0.9")):
+            for beta0, tag in ((lo + 0.005, "slightly above (1−2B)/3, r_min=0.9"), (0.305, "0.305, r_min=0.9"), (0.32, "0.32, r_min=0.9")):
                 v1 = v2 = 0
                 for _ in range(300):
                     b, byz = instance(rng, n, beta0)
                     v1 += violation(b, byz, B, r_min, one_table=True)
                     v2 += violation(b, byz, B, r_min)
                 lines.append(f"| {n} | {B} | {r_min} | {beta0:.4f} | {tag} | 300 | {v1} | {v2} |")
-    lines.append("\n判据：单表（降权后、交接规则下）违背必须为 0；β0 < (1−2B)/3 时两表违背必须为 0。" + ("全部通过。" if not bad else f"失败 {bad} 格。"))
-    lines.append("(1−2B)/3 的紧性依赖 r_min：要把预算 B 全部压到提交 QC 的诚实部分上，需要 (1−r_min)·b(H1∪H3) ≥ B；r_min 接近 1 时阈值上移（末三行）。")
+    lines.append("\nCriterion: one-table violations (after weight reduction, under the handover rule) must be 0; two-table violations must be 0 when β0 < (1−2B)/3." + ("All passed." if not bad else f"Failed: {bad} cells."))
+    lines.append("(1−2B)/3 is tight only if r_min allows it: placing the whole budget B on the honest part of the commit QC needs (1−r_min)·b(H1∪H3) ≥ B; as r_min approaches 1 the threshold moves up (last three rows).")
     os.makedirs(OUT, exist_ok=True)
     with open(os.path.join(OUT, "epoch_check.md"), "w") as fh:
         fh.write("\n".join(lines) + "\n")

@@ -5,7 +5,7 @@
 - reputation budget in the closed loop with the scaling branch exercised (b_rep small): the removed
   weight never exceeds b_rep and the colluder share stays below base / (1 - b_rep);
 - leaders come from final facts (schedule.verify_leaders == 0) in weighted runs;
-- targeted partial send (known property, 信任2.0_协议级验证 §3): with the AT threshold at 2/3 one
+- targeted partial send (known property, protocol-level validation notes §3): with the AT threshold at 2/3 one
   heavy honest recipient evades AT when its share exceeds 1/3 - beta; with the threshold at 1/2 the
   same leader is accused.
 Run from the repository root:  python -m sim2.tests.test_weighted   (or pytest: test_weighted)"""

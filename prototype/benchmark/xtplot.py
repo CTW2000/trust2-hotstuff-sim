@@ -8,7 +8,7 @@ from math import log10
 from statistics import median
 
 IN, OUT = "results-p5/xt.csv", "results-p5/xt.svg"
-SERIES = (("baseline", "基线", "#2a78d6"), ("trust2", "信任 2.0", "#eb6834"))
+SERIES = (("baseline", "Baseline", "#2a78d6"), ("trust2", "Trust 2.0", "#eb6834"))
 PANELS = ((4, 400_000, 100_000), (10, 200_000, 50_000), (31, 80_000, 20_000))
 Y_TICKS, Y_LOW, Y_HIGH = (300, 500, 1000, 2000, 5000), 250, 8000
 W, H, LEFT, TOP, PLOT_W, PLOT_H, GAP = 1000, 372, 62, 58, 278, 248, 28
@@ -66,7 +66,7 @@ def panel(data, index, nodes, x_max, x_step):
         out.append(f'<polyline points="{points}" fill="none" stroke="{color}" stroke-width="2" '
                    'stroke-linejoin="round" stroke-linecap="round"/>')
         for rate, tps, ms, count in line:
-            tip = f"n = {nodes}，{SERIES[shape][1]}，输入 {rate:,} tx/s：{tps:,.0f} tx/s，{ms:,.0f} ms（{count} 次）"
+            tip = f"n = {nodes}, {SERIES[shape][1]}, input {rate:,} tx/s: {tps:,.0f} tx/s, {ms:,.0f} ms ({count} runs)"
             out.append(marker(to_x(tps), to_y(ms), color, shape, tip))
     return out
 
@@ -81,12 +81,12 @@ def main():
         out.append(marker(x + 5, 20, color, shape, name))
         out.append(text(x + 16, 24, name, 13))
         x += 92
-    out.append(text(x + 8, 24, "粗线是 3 次的中位数，小点是单次运行；线回折处是单台服务器过载", 12, MUTED))
+    out.append(text(x + 8, 24, "Thick lines: median of 3 runs; dots: single runs; where a line folds back, the single server is overloaded", 12, MUTED))
     for index, (nodes, x_max, x_step) in enumerate(PANELS):
         out += panel(data, index, nodes, x_max, x_step)
-    out.append(text(LEFT + (3 * PLOT_W + 2 * GAP) / 2, H - 8, "端到端吞吐（tx/s）", 12, INK, "middle"))
+    out.append(text(LEFT + (3 * PLOT_W + 2 * GAP) / 2, H - 8, "End-to-end throughput (tx/s)", 12, INK, "middle"))
     out.append(f'<text transform="translate(16 {TOP + PLOT_H / 2}) rotate(-90)" font-size="12" fill="{INK}" '
-               'text-anchor="middle">端到端时延（ms，对数轴）</text>')
+               'text-anchor="middle">End-to-end latency (ms, log scale)</text>')
     out.append("</svg>\n")
     with open(OUT, "w") as fh:
         fh.write("\n".join(out))

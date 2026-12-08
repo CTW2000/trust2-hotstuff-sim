@@ -1,4 +1,4 @@
-"""Experiments for the v0.12 scheme (信任2.0_方案重构说明 v0.12): formula A base weights
+"""Experiments for the v0.12 scheme (scheme notes v0.12): formula A base weights
 b = CapNorm(stake) (no license value), graded G1 punishment with the 10% cap on suspended base share,
 and the AT exclusion doubling (off / on; off is the default). Evictions recompute CapNorm only for fork
 culprits; entities waiting in the suspension queue are barred from leading. Same populations as dirTtru (n = 31: 10 licensed, 12
@@ -381,16 +381,16 @@ def m(g, c, d=3):
 
 
 def report():
-    L = ["# 新方案（v0.12）的协议级仿真\n",
-         "公式 A：基础权重 = CapNorm(质押)，不计牌照价值；分级处罚（L1–L4、同时暂停份额上限 10%、L4 经治理确认）；"
-         "AT 排除期加倍分\"关\"与\"开\"。其余同推荐协议：P2；AT 份额 > 2/3、CUSUM q=0.5、ρ̄=0.1、γ=300（2026-11-22 起；此前 10²，2026-11-05 前为 10⁴）、D=500、排除上限按权重 0.5；"
-         "r_min=0.7、步长 0.1、每纪元（100 视图）恢复 0.02、B_rep=0.10；NR 含块；R3。n=31（10 家持牌、12 家未认证、9 个小节点），"
-         "cap=0.10、u_max=0.25。区间为对人群的自助法 95% 区间。\n"]
+    L = ["# Protocol-level simulation of the new scheme (v0.12)\n",
+         "Formula A: base weight = CapNorm(stake), without license value; graded penalties (L1–L4, cap of 10% on the simultaneously suspended share, L4 confirmed by governance); "
+         "AT exclusion-period doubling \"off\" and \"on\". Otherwise as the recommended protocol: P2; AT share > 2/3, CUSUM q=0.5, ρ̄=0.1, γ=300 (since 2026-11-22; 10² before, 10⁴ before 2026-11-05), D=500, exclusion cap 0.5 by weight; "
+         "r_min=0.7, step 0.1, recovery 0.02 per epoch (100 views), B_rep=0.10; NR covers the block; R3. n=31 (10 licensed, 12 uncertified, 9 small nodes), "
+         "cap=0.10, u_max=0.25. Intervals are bootstrap 95% intervals over populations.\n"]
     fr = load("frame")
     if fr:
-        L += ["## 陷害：同伙谎报 NR、在诚实视图扣票，叠加独立迟到\n",
-              "| 同伙份额 | 网络 | ε | 诚实视图被 AT 指控的比例 | 诚实定罪 / 千个诚实领导视图（合并 Poisson 95% 上界） | "
-              "出现诚实定罪的人群（上界） | 诚实被降权重最大 | 同伙份额最大 / 单表界（最大超界） |", "|---|---|---|---|---|---|---|---|"]
+        L += ["## Framing: colluders misreport NR and withhold votes in honest views, plus independent lateness\n",
+              "| colluder share | network | ε | honest views accused by AT | honest convictions / thousand honest-led views (pooled Poisson 95% upper bound) | "
+              "populations with an honest conviction (upper bound) | max honest weight reduction | max colluder share / single-table bound (max excess) |", "|---|---|---|---|---|---|---|---|"]
         for tg in (0.2, 0.25):
             for nt in NETS:
                 for e in (0.1, 0.2, 0.3):
@@ -401,56 +401,56 @@ def report():
                     tc, tv = sum(r["honest_conv"] for r in g), sum(r["honest_led"] for r in g)
                     over = max(r["colluder_share_max"] - r["bound"] for r in g)
                     L.append(f"| {m(g, 'beta', 2)} | {nt} | {e} | {fmt([r['acc_honest'] for r in g])} | "
-                             f"{1000 * tc / tv:.3f}（≤ {1000 * poisson_upper(int(tc)) / tv:.3f}） | {k}/{len(g)}（{wilson_upper(k, len(g)):.3f}） | "
-                             f"{fmt([r['honest_cut_max'] for r in g])} | {m(g, 'colluder_share_max')} / {m(g, 'bound')}（{over:+.4f}） |")
+                             f"{1000 * tc / tv:.3f} (≤ {1000 * poisson_upper(int(tc)) / tv:.3f}) | {k}/{len(g)} ({wilson_upper(k, len(g)):.3f}) | "
+                             f"{fmt([r['honest_cut_max'] for r in g])} | {m(g, 'colluder_share_max')} / {m(g, 'bound')} ({over:+.4f}) |")
         tot = sum(r["honest_conv"] for r in fr)
         tv = sum(r["honest_led"] for r in fr)
-        L.append(f"\n合计 {len(fr)} 次运行、{int(tv)} 个诚实领导视图，诚实定罪 {int(tot)} 次（每千视图 95% 上界 "
-                 f"{1000 * poisson_upper(int(tot)) / tv:.4f}）。")
+        L.append(f"\nIn total {len(fr)} runs, {int(tv)} honest-led views, honest convictions {int(tot)} (95% upper bound per thousand views "
+                 f"{1000 * poisson_upper(int(tot)) / tv:.4f}).")
     sl = load("silent")
     if sl:
-        L += ["\n## 沉默领导者（AT 排除期加倍：关 / 开）\n",
-              "| 同伙份额 | ε | 加倍 | 同伙被定罪比例 | 定罪前的领导次数 | 后半段同伙当领导者的比例 | 提交比例 | 诚实定罪 | 同伙份额：基础 → 期末 |",
+        L += ["\n## Silent leaders (AT exclusion-period doubling: off / on)\n",
+              "| colluder share | ε | doubling | colluders convicted | leads before conviction | colluder leader share, second half | commit fraction | honest convictions | colluder share: base → final |",
               "|---|---|---|---|---|---|---|---|---|"]
         for tg in (0.2, 0.25):
             for e in (0.0, 0.1):
                 for d in (0, 1):
                     g = [r for r in sl if (r["target"], r["eps"], r["double"]) == (tg, e, d)]
                     if g:
-                        L.append(f"| {m(g, 'beta', 2)} | {e} | {'开' if d else '关'} | {fmt([r['byz_convicted'] for r in g])} | "
+                        L.append(f"| {m(g, 'beta', 2)} | {e} | {'on' if d else 'off'} | {fmt([r['byz_convicted'] for r in g])} | "
                                  f"{fmt([r['leads_to_conviction'] for r in g], 1)} | {fmt([r['byz_lead_late'] for r in g])} | "
                                  f"{fmt([r['commit'] for r in g])} | {int(sum(r['honest_conv'] for r in g))} | "
                                  f"{m(g, 'beta')} → {m(g, 'colluder_share_end')} |")
     ch = load("chaos")
     if ch:
-        L += ["\n## GST 之前的混乱期（GST = 视图 3000，共 5000 视图；同伙陷害；加倍：关 / 开）\n",
-              "| 混乱期网络 | 加倍 | 诚实定罪：GST 前 / 后（总数） | GST 后诚实领导视图的 AT 指控 | 诚实被降权重最大 | "
-              "同伙份额最大 / 单表界（最大超界） | 诚实被排除的最后视图（最大） | GST 后同时被排除的诚实权重（最大） | GST+D 后 QC 率 | GST+D 后提交比例 |",
+        L += ["\n## Disordered period before GST (GST = view 3000, 5000 views in all; colluders framing; doubling: off / on)\n",
+              "| network of the disordered period | doubling | honest convictions: before / after GST (total) | AT accusations of honest-led views after GST | max honest weight reduction | "
+              "max colluder share / single-table bound (max excess) | last view with an honest node excluded (max) | honest weight excluded at once after GST (max) | QC rate after GST+D | commit fraction after GST+D |",
               "|---|---|---|---|---|---|---|---|---|---|"]
         for nm in ("iid", "outage", "adv"):
             for d in (0, 1):
                 g = [r for r in ch if (r["net"], r["double"]) == (nm, d)]
                 if g:
                     over = max(r["colluder_share_max"] - r["bound"] for r in g)
-                    L.append(f"| {nm} | {'开' if d else '关'} | {int(sum(r['honest_conv_pre'] for r in g))} / {int(sum(r['honest_conv_post'] for r in g))} | "
-                             f"{int(sum(r['honest_acc_post'] for r in g))} | {fmt([r['honest_cut_max'] for r in g])}（最大 {max(r['honest_cut_max'] for r in g):.3f}） | "
-                             f"{m(g, 'colluder_share_max')} / {m(g, 'bound')}（{over:+.4f}） | {int(max(r['last_honest_excl'] for r in g))} | "
+                    L.append(f"| {nm} | {'on' if d else 'off'} | {int(sum(r['honest_conv_pre'] for r in g))} / {int(sum(r['honest_conv_post'] for r in g))} | "
+                             f"{int(sum(r['honest_acc_post'] for r in g))} | {fmt([r['honest_cut_max'] for r in g])} (max {max(r['honest_cut_max'] for r in g):.3f}) | "
+                             f"{m(g, 'colluder_share_max')} / {m(g, 'bound')} ({over:+.4f}) | {int(max(r['last_honest_excl'] for r in g))} | "
                              f"{max(r['honest_excl_post_max'] for r in g):.3f} | {fmt([r['qc_post'] for r in g])} | {fmt([r['commit_post'] for r in g])} |")
     bu = load("budget")
     if bu:
-        L += ["\n## 预算界（P1 收集者陷害、ρ̄=0.01、不开 R3；B_rep = 0.10）\n",
-              "| 证据 | 同伙份额最大 / 单表界（最大超界） | 诚实被降权重最大 | 同伙被降权重最大 |", "|---|---|---|---|"]
+        L += ["\n## Budget bound (P1 collector framing, ρ̄=0.01, R3 off; B_rep = 0.10)\n",
+              "| evidence | max colluder share / single-table bound (max excess) | max honest weight reduction | max colluder weight reduction |", "|---|---|---|---|"]
         for ev in ("failed", "at"):
             g = [r for r in bu if r["evidence"] == ev]
             if g:
                 over = max(r["colluder_share_max"] - r["bound"] for r in g)
-                L.append(f"| {'失败提议者（可被陷害）' if ev == 'failed' else 'AT（抗陷害）'} | {m(g, 'colluder_share_max', 4)} / "
-                         f"{m(g, 'bound', 4)}（{over:+.5f}） | {fmt([r['honest_cut_max'] for r in g], 4)} | {fmt([r['colluder_cut_max'] for r in g], 4)} |")
+                L.append(f"| {'failed proposer (frameable)' if ev == 'failed' else 'AT (framing-resistant)'} | {m(g, 'colluder_share_max', 4)} / "
+                         f"{m(g, 'bound', 4)} ({over:+.5f}) | {fmt([r['honest_cut_max'] for r in g], 4)} | {fmt([r['colluder_cut_max'] for r in g], 4)} |")
     gl = load("g1live")
     if gl:
-        L += ["\n## 活性类 G1（贪心 NR 说谎者）：分级处罚与旧规则（首次证实即清零）对比\n",
-              "| 贪心比例 | 网络 | 规则 | 被证实的同伙 / 同伙数 | 被证实的诚实节点 | 同伙份额：基础 → 期末（最低） | 同伙被暂停的纪元比例 | "
-              "最高级别 | 后半段同伙当领导者的比例 | 诚实视图被 AT 指控的比例 | QC 率 | 提交比例 |",
+        L += ["\n## Liveness-class G1 (greedy NR liars): graded penalties against the old rule (zero on first proof)\n",
+              "| greedy fraction | network | rule | colluders proven / colluders | honest nodes proven | colluder share: base → final (min) | fraction of epochs with colluders suspended | "
+              "highest grade | colluder leader share, second half | honest views accused by AT | QC rate | commit fraction |",
               "|---|---|---|---|---|---|---|---|---|---|---|---|"]
         for gr in (0.5, 1.0):
             for nt in G1NETS:
@@ -459,18 +459,18 @@ def report():
                     if not g:
                         continue
                     gd = mo == "graded"
-                    L.append(f"| {gr} | {nt} | {'分级' if gd else '旧规则'} | {m(g, 'caught', 1)} / {m(g, 'n_byz', 1)} | "
-                             f"{int(sum(r['honest_caught'] for r in g))} | {m(g, 'beta')} → {m(g, 'colluder_share_end')}（{m(g, 'colluder_share_min')}） | "
+                    L.append(f"| {gr} | {nt} | {'graded' if gd else 'old rule'} | {m(g, 'caught', 1)} / {m(g, 'n_byz', 1)} | "
+                             f"{int(sum(r['honest_caught'] for r in g))} | {m(g, 'beta')} → {m(g, 'colluder_share_end')} ({m(g, 'colluder_share_min')}) | "
                              f"{m(g, 'byz_suspended_frac') if gd else '—'} | {('L%d' % max(r['max_level'] for r in g)) if gd else '—'} | "
                              f"{m(g, 'byz_lead_late')} | {m(g, 'honest_accused', 4)} | {m(g, 'qc_rate')} | {m(g, 'commit')} |")
     gs = load("g1safe")
     if gs:
-        names = dict(iso="孤立失误（每纪元 10%）", repeat="同一实体三次失误（逐出后不重算，现行规则）",
-                     repeat_all="同一实体三次失误（逐出后重算上限，对照）", decoy="诱饵暂停", bug="客户端缺陷（≥40% 权重）",
-                     fork="分叉（罪犯 > 1/3，重算上限）")
-        L += ["\n## 注入安全类 G1（同伙同时陷害）\n",
-              "| 场景 | 被注入份额 | 同时暂停份额最大 | 排队最长（纪元） | 定级 L2 / L3 / L4（实体数，均值） | 治理降级 | 被逐出（诚实） | "
-              "CapNorm 不可行 | 同伙份额最大 / 界一 / 界二 | 未认证类份额最大 | 单实体份额最大 | QC 率：事件前 / 事件后 | 提交比例 |",
+        names = dict(iso="isolated faults (10% per epoch)", repeat="three faults by one entity (no recomputation after eviction, current rule)",
+                     repeat_all="three faults by one entity (caps recomputed after eviction, control)", decoy="decoy suspensions", bug="client defect (≥40% of the weight)",
+                     fork="fork (culprits > 1/3, caps recomputed)")
+        L += ["\n## Injected safety-class G1 (colluders framing at the same time)\n",
+              "| scenario | injected share | max simultaneously suspended share | longest queue (epochs) | graded L2 / L3 / L4 (entities, mean) | lowered by governance | evicted (honest) | "
+              "CapNorm infeasible | max colluder share / bound 1 / bound 2 | max uncertified share | max entity share | QC rate: before / after the event | commit fraction |",
               "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
         for sc in ("iso", "repeat", "repeat_all", "decoy", "bug", "fork"):
             g = [r for r in gs if r["scen"] == sc]
@@ -478,16 +478,16 @@ def report():
                 continue
             L.append(f"| {names[sc]} | {m(g, 'injected_share')} | {max(r['suspended_max'] for r in g):.3f} | {int(max(r['wait_max'] for r in g))} | "
                      f"{m(g, 'n_L2', 1)} / {m(g, 'n_L3', 1)} / {m(g, 'n_L4', 1)} | {m(g, 'downgraded', 1)} | "
-                     f"{m(g, 'evicted', 1)}（{int(sum(r['honest_evicted'] for r in g))}） | {int(sum(r['infeasible'] for r in g))}/{len(g)} | "
-                     f"{max(r['colluder_share_max'] for r in g):.3f} / {m(g, 'bound1')} / {m(g, 'bound2')}（逐次比较超界二最大 "
-                     f"{max(r['colluder_share_max'] - r['bound2'] for r in g):+.4f}） | {max(r['unc_share_max'] for r in g):.3f} | "
+                     f"{m(g, 'evicted', 1)} ({int(sum(r['honest_evicted'] for r in g))}) | {int(sum(r['infeasible'] for r in g))}/{len(g)} | "
+                     f"{max(r['colluder_share_max'] for r in g):.3f} / {m(g, 'bound1')} / {m(g, 'bound2')} (max excess over bound 2, compared run by run "
+                     f"{max(r['colluder_share_max'] - r['bound2'] for r in g):+.4f}) | {max(r['unc_share_max'] for r in g):.3f} | "
                      f"{max(r['entity_share_max'] for r in g):.3f} | {m(g, 'qc_pre')} / {m(g, 'qc_post')} | {m(g, 'commit')} |")
-        L.append("\n界一 = β0/(1−B_rep)，界二 = β0/(1−B_rep−L_max)（被暂停的是诚实权重时）。")
+        L.append("\nBound 1 = β0/(1−B_rep), bound 2 = β0/(1−B_rep−L_max) (when the suspended weight is honest).")
     de = load("deposit")
     if de:
-        L += ["\n## 保证金分配（静态，每种规模 500 个人群，基础权重按公式 A）\n",
-              "凑齐基础份额 > θ 所需的最低保证金（占全网保证金，中位数 [最小, 最大]）。引理：按权重成比例时 > θ；其他分配下 ≤ θ + cap。\n",
-              "| 规模 | θ | 按权重成比例 | 按家平摊 | 按原始质押 | 只有持牌机构交 | 其他分配低于成比例的人群 |", "|---|---|---|---|---|---|---|"]
+        L += ["\n## Deposit allocation (static, 500 populations per size, base weights by formula A)\n",
+              "Minimum deposit needed to assemble a base share > θ (fraction of all deposits, median [min, max]). Lemma: > θ when proportional to weight; ≤ θ + cap under other allocations.\n",
+              "| size | θ | proportional to weight | equal per entity | by raw stake | licensed institutions only | populations where another allocation is below proportional |", "|---|---|---|---|---|---|---|"]
         q = lambda xs: f"{np.median(xs):.3f} [{np.min(xs):.3f}, {np.max(xs):.3f}]"  # noqa: E731
         for nm in ("n31", "n100"):
             g = [r for r in de if r["pop"] == nm]

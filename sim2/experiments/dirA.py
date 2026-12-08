@@ -83,7 +83,7 @@ def main():
         jobs = [(f0, e, s) for f0 in (9, 10) for e in (0.0, 0.01, 0.05) for s in range(2)]
         with Pool(8) as pool:
             rows = pool.map(attr_job, jobs)
-        print("| 同伙 f0（f=10） | ε | 诚实领导者被记失败：旧证据 | 方向 A 证据 | 诚实收集者被追究 | 同伙收集者被追究 |")
+        print("| colluders f0 (f=10) | ε | honest leaders recorded as failed: old evidence | Direction A evidence | honest collectors blamed | colluding collectors blamed |")
         print("|---|---|---|---|---|---|")
         for k in sorted({(r["f0"], r["eps"]) for r in rows}):
             g = [r for r in rows if (r["f0"], r["eps"]) == k]
@@ -94,7 +94,7 @@ def main():
         jobs = [(ev, f0, s) for ev in ("old", "A") for f0 in (1, 2, 3, 4, 6, 9) for s in range(2)]
         with Pool(8) as pool:
             rows = pool.map(collapse_job, jobs, chunksize=1)
-        print("| β0 | 旧证据：同伙领导份额（后半段 / 最后 10%） | 方向 A 证据 + 追究收集者 |")
+        print("| β0 | old evidence: colluding leader share (second half / last 10%) | Direction A evidence + collector blame |")
         print("|---|---|---|")
         for f0 in (1, 2, 3, 4, 6, 9):
             cell = lambda ev: (lambda g: f"{np.mean([r['lam_half'] for r in g]):.3f} / {np.mean([r['lam_last10'] for r in g]):.3f}")(

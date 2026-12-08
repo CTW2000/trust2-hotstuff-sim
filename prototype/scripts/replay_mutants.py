@@ -134,21 +134,21 @@ def m_one_ahead(self, terminal):  # the old handover: W_{e+1} computed at G_e
 
 
 MUTANTS = [
-    ("后缀块内容计入", lambda: setattr(R.Replay, "feed", m_suffix)),
-    ("不留滞后（lag 0）", lambda: setattr(R, "G2Params", g2(lag=0))),
-    ("滞后取 5", lambda: setattr(R, "G2Params", g2(lag=5))),
-    ("纪元号按 8 字节编码", lambda: setattr(R, "draw", m_draw8)),
-    ("恢复按每纪元 0.02（未折算）", lambda: setattr(R, "G2Params", g2(recover=20_000))),
-    ("G1 签名窗口未折算（1 个纪元）", lambda: setattr(R, "G1Params", g1(sign_window=1))),
-    ("L1 时长未折算（1 个纪元）", lambda: setattr(R, "G1Params", g1(lead_bar=1))),
-    ("L2 时长未折算（4 个纪元）", lambda: setattr(R, "G1Params", g1(suspend_l2=4))),
-    ("排除期 400 个视图", lambda: setattr(R, "G2Params", g2(exclusion=400))),
-    ("排除上限 40%", lambda: setattr(R, "G2Params", g2(cap=R.ONE * 2 // 5))),
-    ("成员余数归最后一个成员", lambda: setattr(R.Replay, "split", m_split_last)),
-    ("U 不取 n_U·cap", lambda: setattr(R, "base_weights", m_base_no_nu)),
-    ("新纪元首视图不保留旧领导者", lambda: setattr(R.Replay, "enter_next", m_no_handover)),
-    ("新表不等本纪元的第一个块就开始领导", lambda: setattr(R.Replay, "feed", m_fixed_boundary)),
-    ("下一张表在 G_e 才算（只提前一个纪元）", lambda: setattr(R.Replay, "enter_next", m_one_ahead)),
+    ("suffix block content counted", lambda: setattr(R.Replay, "feed", m_suffix)),
+    ("no lag (lag 0)", lambda: setattr(R, "G2Params", g2(lag=0))),
+    ("lag of 5", lambda: setattr(R, "G2Params", g2(lag=5))),
+    ("epoch number encoded in 8 bytes", lambda: setattr(R, "draw", m_draw8)),
+    ("recovery of 0.02 per epoch (not rescaled)", lambda: setattr(R, "G2Params", g2(recover=20_000))),
+    ("G1 signing window not rescaled (1 epoch)", lambda: setattr(R, "G1Params", g1(sign_window=1))),
+    ("L1 duration not rescaled (1 epoch)", lambda: setattr(R, "G1Params", g1(lead_bar=1))),
+    ("L2 duration not rescaled (4 epochs)", lambda: setattr(R, "G1Params", g1(suspend_l2=4))),
+    ("exclusion period of 400 views", lambda: setattr(R, "G2Params", g2(exclusion=400))),
+    ("exclusion cap 40%", lambda: setattr(R, "G2Params", g2(cap=R.ONE * 2 // 5))),
+    ("rounding remainder assigned to the last member", lambda: setattr(R.Replay, "split", m_split_last)),
+    ("U not set to n_U·cap", lambda: setattr(R, "base_weights", m_base_no_nu)),
+    ("first view of a new epoch does not keep the old leader", lambda: setattr(R.Replay, "enter_next", m_no_handover)),
+    ("new table leads before the first block of its epoch", lambda: setattr(R.Replay, "feed", m_fixed_boundary)),
+    ("next table computed only at G_e (one epoch ahead only)", lambda: setattr(R.Replay, "enter_next", m_one_ahead)),
 ]
 
 

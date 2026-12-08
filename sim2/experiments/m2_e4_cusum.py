@@ -92,7 +92,7 @@ def main():
     worst = RHO_NAT + (1 - RHO_NAT) * F0 / N
     theory = {"AT": math.log(GAMMA) / kl(Q_B, RHO_NAT), "failed*": math.log(GAMMA) / kl(Q_B, worst),
               "failed": float("nan")}
-    print("| 规则 | 检出的同伙（共 9 个/种子） | 检测延迟（含触发的那一次；均值 ± 标准误） | T3 一阶近似 ln γ / I | 被排除前同伙领导的失败视图（原始数） | 诚实误排除（每万次机会） |")
+    print("| rule | colluders detected (of 9 per seed) | detection delay (including the triggering lead; mean ± s.e.) | T3 first-order approximation ln γ / I | failed colluder-led views before exclusion (raw count) | honest false exclusions (per 10,000 opportunities) |")
     print("|---|---|---|---|---|---|")
     for name in ("AT", "failed*", "failed"):
         g = [r for r in rows if r["rule"] == name]

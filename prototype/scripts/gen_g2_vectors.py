@@ -2,7 +2,7 @@
 
 The leader rule (sim2/schedule.py `CusumExclusion`: AT evidence, CUSUM, exclusion cap on base weight, a
 conviction without room discarded -- queue=False, prototype/DESIGN.md §15.31) and the reputation update (sim2/ttru.py `TtruWeights`: step, r_min, recovery, budget b_rep) run on
-synthetic accusation facts with the recommended parameters (信任2.0_协议级验证 §4.4). Leaders follow the
+synthetic accusation facts with the recommended parameters (protocol-level validation notes §4.4). Leaders follow the
 prototype's schedule (prototype/DESIGN.md §12.2): in each epoch, round robin by member index over the members
 not excluded when the epoch starts. Epochs are E rounds long; at the terminal round kE the facts of rounds
 <= kE + 1 - lag are processed and the table of the next epoch is computed.

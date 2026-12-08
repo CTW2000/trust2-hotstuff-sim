@@ -1,4 +1,4 @@
-"""Shared helpers for the T_tru experiments (review 信任2.0_v05_审查_实验与文档 #2, #4, #11). Abstract only.
+"""Shared helpers for the T_tru experiments (review v0.5 review of experiments and documentation #2, #4, #11). Abstract only.
 
 perf(): throughput metrics instead of the per-view "QC rate" (qc_exists counts views whose QC formed at
 any time, including after every honest replica left the view; failed views also last a full timeout):

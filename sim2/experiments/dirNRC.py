@@ -1,5 +1,5 @@
-"""NR self-contradiction (G1; 证据扩展_NR矛盾与包含证言_设计.md, part 1). Abstract models only.
-v0.2 (after review/NR矛盾_审查.md): presence over views with a proposal and from receipts no single
+"""NR self-contradiction (G1; evidence extension design: NR contradiction and inclusion attestations.md, part 1). Abstract models only.
+v0.2 (after review/NR_contradiction_review.md): presence over views with a proposal and from receipts no single
 assembler can drop; slot-score metrics report honest-led and colluder-led scores and their gap.
 v0.1 results: results/dirNRC_tight_v01.csv, dirNRC_dilemma_v01.csv.
 
@@ -140,7 +140,7 @@ def main():
                 for g in (0.0, 1 / 3, 2 / 3, 1.0) for s in range(SEEDS)]
         with Pool(PROCS) as pool:
             rows = pool.map(tight_job, jobs, chunksize=1)
-        print("| 协议 | f0 | ε | 贪心比例 | 期末 |K| | 部分发送检出：原 AT / 收紧 | 诚实领导者被指控：原 / 收紧 | NR 重复计数视图 |")
+        print("| protocol | f0 | ε | greedy fraction | final |K| | partial sending detected: original AT / tightened | honest leaders accused: original / tightened | views with NR counted twice |")
         print("|---|---|---|---|---|---|---|---|")
         for p, _ in PROTOS:
             for f0 in (3, 6, 10):
@@ -156,7 +156,7 @@ def main():
                 for g in (0.0, 1 / 3, 2 / 3, 1.0) for s in range(SEEDS)]
         with Pool(PROCS) as pool:
             rows = pool.map(slot_job, jobs, chunksize=1)
-        print("| 协议 | f0 | ε | 贪心比例 | |K| | 如实：诚实 / 同伙 | 原（全部报告）：诚实 / 同伙 | 清洗 K、保留第 f+1 小 | 清洗 K、改取第 f−k+1 小 |")
+        print("| protocol | f0 | ε | greedy fraction | |K| | truthful: honest / colluding | original (all reports): honest / colluding | K cleaned, keep (f+1)-th smallest | K cleaned, take (f−k+1)-th smallest |")
         print("|---|---|---|---|---|---|---|---|---|")
         for p, _ in PROTOS:
             for f0 in (3, 6, 10):
@@ -173,7 +173,7 @@ def main():
                 for stn in STRATS for s in range(SEEDS)]
         with Pool(PROCS) as pool:
             rows = pool.map(dilemma_job, jobs, chunksize=1)
-        print("| 协议 | f0 | ε | 同伙策略 | 被证明说谎 | 同伙在场分（均值 / 最高） | 诚实在场分最低（不含 0 号） | 0 号诚实节点 | 诚实领导视图失败 | 诚实领导者被 AT 指控 | 平均槽位 ms |")
+        print("| protocol | f0 | ε | colluder strategy | proven liars | colluder presence score (mean / max) | lowest honest presence score (excluding node 0) | honest node 0 | honest-led views failed | honest leaders accused by AT | mean slot ms |")
         print("|---|---|---|---|---|---|---|---|---|---|---|")
         for p, _ in PROTOS:
             for f0 in (3, 6, 10):

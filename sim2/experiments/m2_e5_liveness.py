@@ -13,7 +13,7 @@ Pre-GST settings (how honest leaders come to be accused before GST):
                     colluders truthful: every honest proposal is missed by everybody
   lie_mild          late w.p. 0.7, colluders lie from the start, shorter commit-count period
 Variants of the Phase-1 module (CUSUM on AT evidence, constant share among non-excluded):
-  nocap/commit  no cap, exclusion ends after D further successful views  -> DQ扩展 Lemma D: halt
+  nocap/commit  no cap, exclusion ends after D further successful views  -> DQ extension Lemma D: halt
   nocap/view    no cap, exclusion ends D views after it started           -> stall, then recovery
   cap/view      cap x_L = 0.5 (< 1 - beta0), view-number expiry           -> Theorem L: no stall
   cap/commit    cap x_L = 0.5, success-count expiry
@@ -109,14 +109,14 @@ def main():
         w = csv.DictWriter(fh, fieldnames=list(rows[0].keys()))
         w.writeheader()
         w.writerows(rows)
-    print("| 变体 | GST 时被排除的诚实节点（共 22） | 永久停机（GST 后再无成功） | GST 后首次成功（视图数） | 成功率：GST 后 0–500 | 500–2000 | 最后 1000 |")
+    print("| variant | honest nodes excluded at GST (of 22) | permanent halt (no success after GST) | first success after GST (views) | success rate: 0–500 after GST | 500–2000 | last 1000 |")
     print("|---|---|---|---|---|---|---|")
     for v in variants():
         g = [r for r in rows if r["variant"] == v]
         fs = [r["first_success_after_gst"] for r in g]
         done = sorted(x for x in fs if x >= 0)
-        fs_txt = "从未" if not done else f"中位数 {np.median(done):.0f}，最大 {done[-1]}" + \
-            (f"（{sum(x < 0 for x in fs)} 个种子从未）" if any(x < 0 for x in fs) else "")
+        fs_txt = "never" if not done else f"median {np.median(done):.0f}, max {done[-1]}" + \
+            (f" ({sum(x < 0 for x in fs)} seeds never)" if any(x < 0 for x in fs) else "")
         m = lambda c: np.mean([r[c] for r in g])
         print(f"| {v} | {m('honest_excluded_at_gst'):.1f} | {sum(r['halted'] for r in g)}/{len(g)} | {fs_txt} | {m('succ_gst_0_500'):.3f} | "
               f"{m('succ_gst_500_2000'):.3f} | {m('succ_last_1000'):.3f} |")

@@ -74,12 +74,12 @@ def main():
     m = lambda rn, sc, c: np.mean([r[c] for r in rows if r["rule"] == rn and r["scenario"] == sc])
     base = m("uniform", "clean", "slot_ms")
     print(f"wall {time.time() - t0:.0f}s")
-    print("| 规则 | 无同伙：平均槽位（相对均匀随机） | 暴露（同伙 9 个，基础 0.29） | 上限 c·β0 | 部分发送 | 拖慢 600 | 扣数据 | 最坏 |")
+    print("| rule | no colluders: mean slot (vs. uniform random) | exposure (9 colluders, base 0.29) | cap c·β0 | partial sending | slowdown 600 | data withholding | worst |")
     print("|---|---|---|---|---|---|---|---|")
     for rn, spec in rules().items():
         cap = f"{spec[2] * 9 / N:.2f}" if spec and spec[0] == "R7" else "—"
         worst = max(m(rn, sc, "slot_ms") for sc in ("partial", "slow600", "data0"))
-        print(f"| {rn} | {m(rn, 'clean', 'slot_ms'):.1f}（{100 * (m(rn, 'clean', 'slot_ms') / base - 1):+.1f}%） | "
+        print(f"| {rn} | {m(rn, 'clean', 'slot_ms'):.1f} ({100 * (m(rn, 'clean', 'slot_ms') / base - 1):+.1f}%) | "
               f"{m(rn, 'exposure', 'colluder_share'):.3f} | {cap} | {m(rn, 'partial', 'slot_ms'):.0f} | "
               f"{m(rn, 'slow600', 'slot_ms'):.0f} | {m(rn, 'data0', 'slot_ms'):.0f} | {worst:.0f} |")
 

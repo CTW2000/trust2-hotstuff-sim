@@ -93,7 +93,7 @@ def main():
         w.writerows(rows)
     print(f"wrote {path}; wall {time.time() - t0:.0f}s, compute {sum(r['secs'] for r in rows):.0f}s")
     keys = sorted({(r["kind"], r["n"], r["f0"], r["param"], r["W"]) for r in rows})
-    print("| 剖面 | n | β0 | 参数 | W | 同伙领导份额（后半段） | 最后 10% | 平均场 D4 | 有限记忆 D4-W |")
+    print("| profile | n | β0 | parameter | W | colluding leader share (second half) | last 10% | mean-field D4 | finite memory D4-W |")
     print("|---|---|---|---|---|---|---|---|---|")
     for k in keys:
         g = [r for r in rows if (r["kind"], r["n"], r["f0"], r["param"], r["W"]) == k]

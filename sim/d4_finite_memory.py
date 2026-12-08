@@ -147,9 +147,9 @@ def collapse_point(G, lo=0.001, hi=0.33, step=0.0005, level=LAM_DAGGER):
 
 
 def main():
-    lines = ["## D4-W 有限记忆修正（v2：重要性抽样 / 精确乘积）\n\n",
-             "崩塌点定义为平均场不动点首次达到 λ†（q=0.5 时为 0.495）的 β0（网格 0.0005）。\n\n",
-             "| θ | W | 崩塌点 β0 | 该点诚实失败率 ρ | 估计标准差 σ_W | 余量 z=(θ−ρ)/σ_W | 该点 q_L 相对误差 |\n",
+    lines = ["## D4-W Finite-memory correction (v2: importance sampling / exact product)\n\n",
+             "The collapse point is the β0 at which the mean-field fixed point first reaches λ† (0.495 for q=0.5), on a grid of 0.0005.\n\n",
+             "| θ | W | collapse point β0 | honest failure rate ρ there | estimated std. dev. σ_W | margin z=(θ−ρ)/σ_W | relative error of q_L there |\n",
              "|---|---|---|---|---|---|---|\n"]
     for theta, W in [(0.1, 50), (0.1, 200), (0.1, 800), (0.2, 200)]:
         prof = ThresholdProfile(W, theta)
@@ -159,8 +159,8 @@ def main():
         _, rse = tail_prob(rho, W, theta)
         lines.append(f"| {theta} | {W} | {bc:.4f} | {rho:.4f} | {sig:.4f} | {(theta - rho) / sig:.2f} | {rse:.1%} |\n")
         print(lines[-1], end="", flush=True)
-    lines.append("\n## 指数剖面（W=200）：s_crit（λ* 首次达到 λ†，网格 0.01）\n\n"
-                 "| β0 | 平均场（W=∞） | D4-W（精确） |\n|---|---|---|\n")
+    lines.append("\n## Exponential profile (W=200): s_crit (λ* first reaches λ†, grid 0.01)\n\n"
+                 "| β0 | mean field (W=∞) | D4-W (exact) |\n|---|---|---|\n")
     for beta0 in [0.1, 0.2, 0.3]:
         s_mf = s_w = float("nan")
         for i in range(0, 801):

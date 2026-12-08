@@ -200,20 +200,20 @@ def rejected(rows):
 
 
 def report():
-    L = ["# cap、u_max、B_rep、r_min 的敏感性\n",
-         "每次只改一个参数，其余取默认值（cap 0.10、u_max 0.25、B_rep 0.10、r_min 0.7）；其余同 dirTtruV12（公式 A、"
-         "γ = 300、按本文交接规则），n = 31（10 家持牌、12 家未认证、9 个小节点）。加粗行为默认值。\n"]
+    L = ["# Sensitivity to cap, u_max, B_rep and r_min\n",
+         "One parameter changed at a time, the others at their defaults (cap 0.10, u_max 0.25, B_rep 0.10, r_min 0.7); otherwise as dirTtruV12 (formula A, "
+         "γ = 300, handover rules of the paper), n = 31 (10 licensed, 12 uncertified, 9 small nodes). Bold rows are the defaults.\n"]
     st = load("static")
     for pop in POPS if st else ():
         nl, nu, na = POPS[pop][0]
-        L += [f"## 基础权重：n = {nl + nu + na}（{nl} 家持牌、{nu} 家未认证、{na} 个小节点；cap 默认 {POPS[pop][1]:g}；静态，每个取值 500 个人群）\n",
-              "可容忍 β0 = (1 − B_rep)/3。“至少要多少质押”：基础份额超过可容忍 β0 的最便宜实体集合占全部质押的比例（中位数，"
-              "括号为 5%–95% 分位）；不封顶、按质押计票时这个比例就等于可容忍 β0。“罪犯中至少几家持牌”：基础份额超过阈值的任何集合"
-              "至少含几家持牌实体，公式 ⌊(θ − u_max)/cap⌋ + 1 / 500 个人群中的最少值；θ 取 (1 − B_rep)/3，计入 L_max 时取 "
-              "(1 − B_rep − L_max)/3。\n",
-              "“被拒名册”：CapNorm 拒绝的人群数 / 人群总数（上限装不下，即 n_L·cap < 1 − U）；其余各列只统计被接受的人群。\n",
-              "| 参数 | 取值 | 被拒名册 | 可容忍 β0 | 未认证类份额 | 单实体最大份额 | 超过 1/3 至少几个实体 | 至少要多少质押 | "
-              "罪犯中至少几家持牌：公式 / 实测 | 计入 L_max 时 |", "|---|---|---|---|---|---|---|---|---|---|"]
+        L += [f"## Base weights: n = {nl + nu + na} ({nl} licensed, {nu} uncertified, {na} small nodes; cap default {POPS[pop][1]:g}; static, 500 populations per value)\n",
+              "Tolerable β0 = (1 − B_rep)/3. “Minimum stake”: the stake fraction of the cheapest entity set whose base share exceeds the tolerable β0 (median, "
+              "5%–95% quantiles in parentheses); without caps and with stake voting this fraction equals the tolerable β0. “Minimum licensed culprits”: any set whose base share exceeds the threshold "
+              "contains at least this many licensed entities, formula ⌊(θ − u_max)/cap⌋ + 1 / minimum over 500 populations; θ = (1 − B_rep)/3, and with L_max counted "
+              "(1 − B_rep − L_max)/3.\n",
+              "“Rejected rosters”: populations rejected by CapNorm / all populations (the caps cannot fit, i.e. n_L·cap < 1 − U); the other columns count accepted populations only.\n",
+              "| parameter | value | rejected rosters | tolerable β0 | uncertified share | max entity share | min entities above 1/3 | minimum stake | "
+              "minimum licensed culprits: formula / measured | with L_max counted |", "|---|---|---|---|---|---|---|---|---|---|"]
         for key, v, allg in groups(st, pop):
             b = "**" if v == default(pop)[key] else ""
             g = ok(allg)
@@ -223,19 +223,19 @@ def report():
             stake = [r["stake_to_tol"] for r in g]
             L.append(f"| {b}{NAMES[key]}{b} | {b}{v:g}{b} | {rejected(allg)} | {g[0]['beta_tol']:.3f} | {q([r['unc_share'] for r in g])} | "
                      f"{q([r['max_share'] for r in g], np.max)} | {q([r['nakamoto'] for r in g], d=0)} | "
-                     f"{np.median(stake):.3f}（{np.quantile(stake, 0.05):.3f}–{np.quantile(stake, 0.95):.3f}） | "
+                     f"{np.median(stake):.3f} ({np.quantile(stake, 0.05):.3f}–{np.quantile(stake, 0.95):.3f}) | "
                      f"{int(g[0]['lic_formula'])} / {int(min(r['lic_min'] for r in g))} | "
                      f"{int(g[0]['lic_formula_lmax'])} / {int(min(r['lic_min_lmax'] for r in g))} |")
     sl, ch, bu, fr = load("silent"), load("chaos"), load("budget"), load("frame")
     if sl or ch or bu or fr:
-        L += ["\n## 协议级（每格：沉默与陷害 2 × 50 个人群，混乱期 2 × 25，预算 2 × 50）\n",
-              "沉默：同伙为沉默领导者，基础份额约 0.2 / 0.25，无迟到，2000 个视图；“末尾份额 / 基础份额”为最后三张表里同伙投票份额与其"
-              "基础份额之比（中位数）。混乱期：GST 在视图 3000（共 5000），对抗调度与区域故障两种网络合并；“越界最大”= 同伙份额最大 − "
-              "β0/(1 − B_rep)，≤ 0 表示没有越界。预算：可陷害证据（提案失败）下同伙份额最大与界之差（均值 / 最大），AT 下诚实被降权最大。"
-              "陷害：30% 迟到，同伙谎报 NR 并扣票。“被拒名册”为各部分中被 CapNorm 拒绝的运行数 / 运行总数，其余各列只统计被接受的运行。\n",
-              "| 参数 | 取值 | 被拒名册 | 沉默：同伙被定罪比例 | 沉默：末尾份额 / 基础份额 | 沉默：提交比例 | 混乱期：诚实降权最大 / B_rep | "
-              "混乱期：越界最大 | 混乱期：GST 后提交比例 | 预算：可陷害证据 份额 − 界（均值 / 最大） | 预算：AT 诚实降权最大 | "
-              "陷害 30%：诚实定罪 / 千视图（95% 上界） | 陷害 30%：诚实降权最大 |",
+        L += ["\n## Protocol level (per cell: silent and framing 2 × 50 populations, disordered period 2 × 25, budget 2 × 50)\n",
+              "Silent: colluders are silent leaders, base share about 0.2 / 0.25, no lateness, 2000 views; “final share / base share” is the ratio of the colluder voting share in the last three tables to their "
+              "base share (median). Disordered period: GST at view 3000 (of 5000), adversarial scheduling and regional failures pooled; “max excess” = max colluder share − "
+              "β0/(1 − B_rep), ≤ 0 means no excess. Budget: max colluder share minus the bound under frameable evidence (failed proposal) (mean / max), and the max honest weight reduction under AT. "
+              "Framing: 30% late, colluders misreport NR and withhold votes. “Rejected rosters” is the number of runs rejected by CapNorm / all runs in each part; the other columns count accepted runs only.\n",
+              "| parameter | value | rejected rosters | silent: colluders convicted | silent: final share / base share | silent: commit fraction | disordered: max honest reduction / B_rep | "
+              "disordered: max excess | disordered: commit fraction after GST | budget: frameable evidence, share − bound (mean / max) | budget: AT max honest reduction | "
+              "framing 30%: honest convictions / thousand views (95% upper bound) | framing 30%: max honest reduction |",
               "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
         for key, vals in GRID:
             for v in vals:
@@ -263,7 +263,7 @@ def report():
                            f"{max(r['honest_cut_max'] for r in at):.3f}" if at else "—"]
                 if f_:
                     tc, tv = sum(r["honest_conv"] for r in f_), sum(r["honest_led"] for r in f_)
-                    cells_ += [f"{1000 * tc / tv:.3f}（≤ {1000 * poisson_upper(int(tc)) / tv:.3f}）",
+                    cells_ += [f"{1000 * tc / tv:.3f} (≤ {1000 * poisson_upper(int(tc)) / tv:.3f})",
                                f"{max(r['honest_cut_max'] for r in f_):.4f}"]
                 else:
                     cells_ += ["—"] * 2

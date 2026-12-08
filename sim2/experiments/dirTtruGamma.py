@@ -93,14 +93,14 @@ def load(part):
 
 
 def report():
-    L = ["# G2 CUSUM 阈值扫描\n",
-         "h = ln γ，q = 0.5、ρ̄ = 0.1 时连续坏事实在下列次数的领导后定罪；推荐协议取 γ = 300（2026-11-22 起；此前 10²，更早 "
-         "10⁴）。其余同 dirTtruV12（公式 A、"
-         "按本文交接规则），n = 31。区间为对人群的自助法 95% 区间。\n"]
+    L = ["# G2 CUSUM threshold sweep\n",
+         "h = ln γ; with q = 0.5 and ρ̄ = 0.1, conviction follows the number of consecutive leads with adverse facts given below; the recommended protocol uses γ = 300 (since 2026-11-22; before that 10², earlier "
+         "10⁴). Otherwise as dirTtruV12 (formula A, "
+         "handover rules of the paper), n = 31. Intervals are bootstrap 95% intervals over populations.\n"]
     sl = load("silent")
     if sl:
-        L += ["## 沉默领导者\n",
-              "| γ | 连续坏事实几次定罪 | ε | 同伙被定罪比例 | 定罪前的领导次数 | 后半段同伙当领导者的比例 | 提交比例 | 诚实定罪 |",
+        L += ["## silent leaders\n",
+              "| γ | consecutive adverse facts to convict | ε | colluders convicted | leads before conviction | colluder leader share, second half | commit fraction | honest convictions |",
               "|---|---|---|---|---|---|---|---|"]
         for g in GAMMAS:
             for e in (0.0, 0.1):
@@ -111,9 +111,9 @@ def report():
                              f"{fmt([r['commit'] for r in grp])} | {int(sum(r['honest_conv'] for r in grp))} |")
     fr = load("frame")
     if fr:
-        L += ["\n## 陷害加迟到（base 网络）\n",
-              "| γ | ε | 诚实定罪 / 千个诚实领导视图（Poisson 95% 上界） | 出现诚实定罪的人群（上界） | 诚实被降权重最大 | "
-              "同伙份额最大 / 单表界（最大超界） |", "|---|---|---|---|---|---|"]
+        L += ["\n## framing plus lateness (base network)\n",
+              "| γ | ε | honest convictions / thousand honest-led views (Poisson 95% upper bound) | populations with an honest conviction (upper bound) | max honest weight reduction | "
+              "max colluder share / single-table bound (max excess) |", "|---|---|---|---|---|---|"]
         for g in GAMMAS:
             for e in (0.1, 0.2, 0.3):
                 grp = [r for r in fr if (r["gamma"], r["eps"]) == (g, e)]
@@ -122,13 +122,13 @@ def report():
                 k = sum(r["honest_conv"] > 0 for r in grp)
                 tc, tv = sum(r["honest_conv"] for r in grp), sum(r["honest_led"] for r in grp)
                 over = max(r["colluder_share_max"] - r["bound"] for r in grp)
-                L.append(f"| {g:g} | {e} | {1000 * tc / tv:.3f}（≤ {1000 * poisson_upper(int(tc)) / tv:.3f}） | "
-                         f"{k}/{len(grp)}（{wilson_upper(k, len(grp)):.3f}） | {fmt([r['honest_cut_max'] for r in grp])} | "
-                         f"{V.m(grp, 'colluder_share_max')} / {V.m(grp, 'bound')}（{over:+.4f}） |")
+                L.append(f"| {g:g} | {e} | {1000 * tc / tv:.3f} (≤ {1000 * poisson_upper(int(tc)) / tv:.3f}) | "
+                         f"{k}/{len(grp)} ({wilson_upper(k, len(grp)):.3f}) | {fmt([r['honest_cut_max'] for r in grp])} | "
+                         f"{V.m(grp, 'colluder_share_max')} / {V.m(grp, 'bound')} ({over:+.4f}) |")
     ch = load("chaos")
     if ch:
-        L += ["\n## GST 之前的混乱期（GST = 视图 3000，共 5000 视图，同伙陷害）\n",
-              "| γ | 混乱期网络 | 诚实定罪：GST 前 / 后 | 诚实被降权重最大 | 同伙份额最大 / 单表界（最大超界） | GST+D 后提交比例 |",
+        L += ["\n## Disordered period before GST (GST = view 3000, 5000 views in all; colluders framing)\n",
+              "| γ | network of the disordered period | honest convictions: before / after GST | max honest weight reduction | max colluder share / single-table bound (max excess) | commit fraction after GST+D |",
               "|---|---|---|---|---|---|"]
         for g in GAMMAS:
             for nm in ("iid", "outage", "adv"):
@@ -137,7 +137,7 @@ def report():
                     over = max(r["colluder_share_max"] - r["bound"] for r in grp)
                     L.append(f"| {g:g} | {nm} | {int(sum(r['honest_conv_pre'] for r in grp))} / "
                              f"{int(sum(r['honest_conv_post'] for r in grp))} | {fmt([r['honest_cut_max'] for r in grp])} | "
-                             f"{V.m(grp, 'colluder_share_max')} / {V.m(grp, 'bound')}（{over:+.4f}） | "
+                             f"{V.m(grp, 'colluder_share_max')} / {V.m(grp, 'bound')} ({over:+.4f}) | "
                              f"{fmt([r['commit_post'] for r in grp])} |")
     with open(os.path.join(V.OUT, f"dirTtru_gamma{ttru.suffix()}.md"), "w") as fh:
         fh.write("\n".join(L) + "\n")

@@ -57,17 +57,17 @@ def load(path, keep=lambda r: True):
 
 
 def report():
-    L = ["# 信誉进入投票权的消融\n",
-         "现行规则（B_rep = 0.10）对只排除领导资格（B_rep = 0，定罪仍排除领导资格，信誉不降）；其余同 dirTtruV12（γ = 300、"
-         "按本文交接规则），n = 31，同一批种子逐次对照。“同伙份额 / 基础份额”为同伙投票份额与其基础份额之比，期末取最后三张表，"
-         "全程取所有表的均值（按表份额发放参与收益时，它就是同伙收益相对不降权时的比例）。\n",
-         "| 场景 | 规则 | 运行数 | 同伙被定罪比例 | 同伙份额 / 基础份额：期末（全程） | 提交比例 | 诚实被降权最大 | 同伙份额最大 − 1/3 |",
+    L = ["# Ablation: reputation in the voting power\n",
+         "Current rule (B_rep = 0.10) against exclusion from leadership only (B_rep = 0: conviction still removes leader eligibility, reputation does not drop); otherwise as dirTtruV12 (γ = 300, "
+         "handover rules of the paper), n = 31, the same seeds compared run by run. “Colluder share / base share” is the voting share of the colluders divided by their base share; “final” takes the last three tables, "
+         "“whole run” the mean over all tables (when participation rewards are paid by table share, this is the reward of the colluders relative to no weight reduction).\n",
+         "| scenario | rule | runs | colluders convicted | colluder share / base share: final (whole run) | commit fraction | max honest weight reduction | max colluder share − 1/3 |",
          "|---|---|---|---|---|---|---|---|"]
     for part in PARTS:
         rows_all = load(name(part))
         base = [r for r in rows_all if r["param"] == "default"]
         abl = [r for r in rows_all if r["param"] == "b_rep"]
-        for label, rows in (("现行规则", base), ("只排除领导资格", abl)):
+        for label, rows in (("current rule", base), ("leader exclusion only", abl)):
             if not rows:
                 continue
             conv = np.mean([r["byz_convicted"] for r in rows]) if "byz_convicted" in rows[0] else float("nan")
@@ -77,7 +77,7 @@ def report():
                 np.mean([r["commit_post"] for r in rows]) if "commit_post" in rows[0] else float("nan"))
             cut = max(r["honest_cut_max"] for r in rows)
             over = max(r["colluder_share_max"] for r in rows) - 1 / 3
-            L.append(f"| {part} | {label} | {len(rows)} | {conv:.3f} | {end:.3f}（{mean:.3f}） | {commit:.3f} | "
+            L.append(f"| {part} | {label} | {len(rows)} | {conv:.3f} | {end:.3f} ({mean:.3f}) | {commit:.3f} | "
                      f"{cut:.3f} | {over:+.3f} |")
     with open(os.path.join(V.OUT, f"dirTtru_ablation{ttru.suffix()}.md"), "w") as fh:
         fh.write("\n".join(L) + "\n")

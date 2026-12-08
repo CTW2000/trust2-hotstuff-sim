@@ -1,8 +1,8 @@
-"""Regression checks for the v0.5 features (review 信任2.0_v05_审查_代码 #1-#4, #8, #10):
+"""Regression checks for the v0.5 features (review v0.5 code review #1-#4, #8, #10):
 - CusumExclusion soft queue: a hard conviction after a dropped soft entry is logged as hard and lowers
   T_tru reputation; the soft CUSUM is capped while queued and reset on a drop; soft history never raises
   the hard CUSUM; the weight-based cap queue is strict FIFO;
-- e3_violators on synthetic positive and negative records, and on the adversarial schedule of 理论 命题 3(b);
+- e3_violators on synthetic positive and negative records, and on the adversarial schedule of theory notes, Proposition 3(b);
 - vote_monotone (R3): no vote for a view at or below a view the replica already signed;
 - soft evidence ("noqc") runs compute leaders from final facts (verify_leaders == 0);
 - weighted slot-duration evidence ("slot"): slow leaders score far above honest views, and slot runs

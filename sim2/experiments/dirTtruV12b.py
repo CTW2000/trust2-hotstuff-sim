@@ -1,4 +1,4 @@
-"""Supplementary experiments for the v0.12 scheme (验证 v0.13 §4.6 follow-up): long horizons, parameter
+"""Supplementary experiments for the v0.12 scheme (validation notes v0.13 §4.6 follow-up): long horizons, parameter
 sensitivity of the graded G1 punishment, and n = 100. Same recommended protocol and graded punishment as
 dirTtruV12 (P2, AT share > 2/3, CUSUM q = 0.5, rho_bar = 0.1, gamma = ttru.GAMMA, D = 500, weight cap 0.5; r_min 0.7, step 0.1,
 recovery 0.02 per epoch of 100 views, B_rep = 0.10; NR with data; R3; AT doubling off; evictions recompute
@@ -458,8 +458,8 @@ def mx(g, c, d=3):
 def evicted_cell(g, sc, d=2):
     """Evicted entities (honest among them); fork culprits added beyond the colluders are labelled honest in
     the simulator but are culprits, so they are not counted as honest."""
-    hon = "罪犯" if sc == "fork" else str(int(sum(r["honest_evicted"] for r in g)))
-    return f"{m(g, 'evicted', d)}（{hon}）"
+    hon = "culprits" if sc == "fork" else str(int(sum(r["honest_evicted"] for r in g)))
+    return f"{m(g, 'evicted', d)} ({hon})"
 
 
 def bounds_cell(g):
@@ -470,28 +470,28 @@ def bounds_cell(g):
 
 
 def report():
-    L = ["# 新方案（v0.12）补充仿真：长时程、参数敏感性、n=100\n",
-         "推荐协议与分级处罚同 `dirTtru_v12.md`（AT 排除期加倍关闭；只在分叉逐出时重算 CapNorm；"
-         + (u"排队实体先取消出块资格" if G1_BAR_QUEUED else u"排队实体在暂停开始前照常出块") + u"）。"
-         "同伙为单位基础权重质押最低的节点，基础份额 0.2；注入场景上叠加同伙陷害。区间为对人群的自助法 95% 区间。"
-         "默认参数：L_max 0.10、暂停 4 / 32 个纪元、上链窗口 32、回看期 64、治理延迟 2 个纪元。\n"]
+    L = ["# Supplementary simulations of the new scheme (v0.12): long horizons, parameter sensitivity, n=100\n",
+         "Recommended protocol and graded penalties as in `dirTtru_v12.md` (AT exclusion-period doubling off; CapNorm recomputed only on eviction for a fork; "
+         + (u"queued entities lose proposing rights first" if G1_BAR_QUEUED else u"queued entities keep proposing until their suspension starts") + u"). "
+         "Colluders are the nodes with the least stake per unit of base weight, base share 0.2; in the injection scenarios colluders also frame. Intervals are bootstrap 95% intervals over populations. "
+         "Default parameters: L_max 0.10, suspension 4 / 32 epochs, on-chain window 32, look-back period 64, governance delay 2 epochs.\n"]
     lo = load("long")
     if lo:
-        L += ["## 长时程（n=31，10000 个视图 = 100 个纪元，默认参数；按原规则：非恶意再犯也逐出）\n"]
+        L += ["## Long horizon (n=31, 10000 views = 100 epochs, default parameters; old rule: non-malicious repeat offenders are also evicted)\n"]
         g = [r for r in lo if r["exp"] == "live"]
         if g:
-            L += ["**活性类 G1（贪心 NR 说谎者）**\n",
-                  "| 同伙被暂停的纪元比例 | 每个同伙被暂停次数 | 最高级别 | 被罚的诚实节点 | 同伙份额：基础 → 后半段均值（最大） | "
-                  "同时暂停份额最大 | 排队最长（纪元） | 后半段同伙当领导者的比例 | 提交比例 | 同伙份额最大 / 超界一 / 超界二 / 距 1/3 |", "|---|---|---|---|---|---|---|---|---|---|",
+            L += ["**Liveness-class G1 (greedy NR liars)**\n",
+                  "| fraction of epochs with colluders suspended | suspensions per colluder | highest grade | honest nodes penalized | colluder share: base → second-half mean (max) | "
+                  "max simultaneously suspended share | longest queue (epochs) | colluder leader share, second half | commit fraction | max colluder share / excess 1 / excess 2 / distance to 1/3 |", "|---|---|---|---|---|---|---|---|---|---|",
                   f"| {fmt([r['byz_suspended_frac'] for r in g])} | {m(g, 'suspensions_per_liar', 1)} | L{int(max(r['max_level'] for r in g))} | "
-                  f"{int(sum(r['honest_punished'] for r in g))} | {m(g, 'beta')} → {m(g, 'colluder_share_late')}（{mx(g, 'colluder_share_max')}） | "
+                  f"{int(sum(r['honest_punished'] for r in g))} | {m(g, 'beta')} → {m(g, 'colluder_share_late')} ({mx(g, 'colluder_share_max')}) | "
                   f"{mx(g, 'suspended_max')} | {int(max(r['wait_max'] for r in g))} | {m(g, 'byz_lead_late')} | {fmt([r['commit'] for r in g])} | {bounds_cell(g)} |"]
-        names = dict(iso="孤立失误（每纪元 10%）", spaced="同一诚实实体，纪元 3、75（间隔超过回看期）",
-                     close="同一诚实实体，纪元 3、40、90", bug="客户端缺陷（≥40% 权重，纪元 10）",
-                     drepeat="同伙诱饵每 6 个纪元再犯（恶意）")
-        L += ["\n**注入安全类 G1**\n",
-              "| 场景 | 目标实体的定级序列（示例） | 目标实体被逐出比例 | 被逐出（诚实） | 同时暂停份额最大 | 排队最长 / 期末仍排队 | "
-              "全部生效 / 全部恢复（事件后纪元，最大） | 诚实被暂停或逐出的份额：均值 / 最大 | 同伙份额最大 / 超界一 / 超界二 / 距 1/3 | 提交比例 |",
+        names = dict(iso="isolated faults (10% per epoch)", spaced="one honest entity, epochs 3, 75 (gap longer than the look-back period)",
+                     close="one honest entity, epochs 3, 40, 90", bug="client defect (≥40% of the weight, epoch 10)",
+                     drepeat="colluding decoy reoffends every 6 epochs (malicious)")
+        L += ["\n**Injected safety-class G1**\n",
+              "| scenario | grade sequence of the target entity (example) | target entity evicted | evicted (honest) | max simultaneously suspended share | longest queue / still queued at the end | "
+              "all in effect / all restored (epochs after the event, max) | honest share suspended or evicted: mean / max | max colluder share / excess 1 / excess 2 / distance to 1/3 | commit fraction |",
               "|---|---|---|---|---|---|---|---|---|---|"]
         for sc in ("iso", "spaced", "close", "bug", "drepeat"):
             g = [r for r in lo if r["exp"] == sc]
@@ -511,22 +511,22 @@ def report():
         g = [r for r in lo if r["exp"] == "iso"]
         if g:
             nf, cf = sum(r["n_first_honest"] for r in g), sum(r["corr_first_honest"] for r in g)
-            L.append(f"\n孤立失误场景中，诚实实体的首次失误共 {int(nf)} 次，因巧合被算作关联（定为 L3 及以上）{int(cf)} 次；"
-                     f"{len(g)} 个人群中共有 {int(sum(r['honest_evicted'] for r in g))} 个诚实实体因再犯被逐出。")
-        L.append("\n超界一、超界二为逐次比较的最大超出量：界一 = β0/(1−B_rep)，界二 = β0/(1−B_rep−L_max)；距 1/3 为同伙份额与 1/3 的最小差距。"
-                 "\"诚实被暂停或逐出的份额\"含因再犯被逐出的诚实实体。")
+            L.append(f"\nIn the isolated-fault scenario, of the {int(nf)} first faults of honest entities, the number counted as correlated by coincidence (graded L3 or above) was {int(cf)}; across "
+                     f"{len(g)} populations, {int(sum(r['honest_evicted'] for r in g))} honest entities in total were evicted for repeat offenses.")
+        L.append("\nExcess 1 and excess 2 are the largest excesses compared run by run: bound 1 = β0/(1−B_rep), bound 2 = β0/(1−B_rep−L_max); distance to 1/3 is the smallest gap between the colluder share and 1/3. "
+                 "\"Honest share suspended or evicted\" includes honest entities evicted for repeat offenses.")
     se = load("sens")
     if se:
-        L += ["\n## 参数敏感性（n=31，10000 个视图，每次只改一个参数，其余为默认值；按原规则：非恶意再犯也逐出）\n"]
-        titles = dict(l_max="同时暂停份额上限 L_max（约束：cap = 0.10 ≤ L_max < 1 − B_rep − 3u_max = 0.15）",
-                      sus="暂停时长 L2 / L3（纪元）", win_chain="上链窗口 W（纪元；方案要求 W 不短于最长暂停期）",
-                      lookback="回看期（纪元）", gov_delay="治理延迟（纪元）")
+        L += ["\n## Parameter sensitivity (n=31, 10000 views, one parameter changed at a time, the others at their defaults; old rule: non-malicious repeat offenders are also evicted)\n"]
+        titles = dict(l_max="cap on the simultaneously suspended share L_max (constraint: cap = 0.10 ≤ L_max < 1 − B_rep − 3u_max = 0.15)",
+                      sus="suspension length L2 / L3 (epochs)", win_chain="on-chain window W (epochs; the scheme requires W to be at least the longest suspension)",
+                      lookback="look-back period (epochs)", gov_delay="governance delay (epochs)")
         ok = lambda x: isinstance(x, float) and not np.isnan(x)  # noqa: E731
         for key, values, scs in SENS:
             L += [f"\n**{titles[key]}**\n",
-                  "| 取值 | 场景 | 同时暂停份额最大 | 排队最长 / 期末仍排队 | 全部生效 / 全部恢复（事件后纪元，最大） | "
-                  "诚实被暂停或逐出的份额：均值 / 最大 | 同伙被暂停的纪元比例 | 首次失误定为关联：诚实（次） / 目标组（比例） | "
-                  "被逐出（诚实） | 同伙份额最大 / 超界一 / 超界二 / 距 1/3 | 提交比例 |",
+                  "| value | scenario | max simultaneously suspended share | longest queue / still queued at the end | all in effect / all restored (epochs after the event, max) | "
+                  "honest share suspended or evicted: mean / max | fraction of epochs with colluders suspended | first faults graded as correlated: honest (count) / target group (fraction) | "
+                  "evicted (honest) | max colluder share / excess 1 / excess 2 / distance to 1/3 | commit fraction |",
                   "|---|---|---|---|---|---|---|---|---|---|---|"]
             for v in values:
                 dflt = v == DEFAULTS[key]
@@ -543,7 +543,7 @@ def report():
                     who = [r["who_l3"] for r in g if ok(r.get("who_l3"))]
                     corr = f"{int(hf)}/{int(hn)}" if sc in ("iso", "flaky") else "—"
                     corr += f" / {np.mean(who):.2f}" if sc == "stagger" and who else ""
-                    L.append(f"| {shown}{'（默认）' if dflt else ''} | {sc} | {mx(g, 'suspended_max')} | "
+                    L.append(f"| {shown}{' (default)' if dflt else ''} | {sc} | {mx(g, 'suspended_max')} | "
                              f"{int(max(r['wait_max'] for r in g))} / {int(max(r['queue_end'] for r in g))} | "
                              f"{int(max(served)) if served else '—'} / {int(max(rec)) if rec else '—'} | "
                              f"{m(g, 'honest_susp_mean')} / {mx(g, 'honest_susp_max')} | {m(g, 'byz_suspended_frac')} | {corr} | "
@@ -551,24 +551,24 @@ def report():
                              f"{bounds_cell(g)} | {fmt([r['commit'] for r in g])} |")
     rv = load("rev")
     if rv:
-        L += ["\n## 非恶意再犯降为 L3（2026-10-28 采纳的规则，n=31，10000 个视图）\n",
-              "只靠再犯升到 L4、没有恶意证据也没有分叉的，治理默认降为 L3、进入暂停队列；分叉与确认恶意的仍逐出。与原规则（再犯即逐出）的同一批人群对比。\n",
-              "| 场景 | 规则 | 人群数 | 被逐出（诚实） | 同时暂停份额最大 | 排队最长 / 期末仍排队 | 诚实被暂停或逐出的份额：均值 / 最大 | "
-              "同伙份额最大 / 超界一 / 超界二 / 距 1/3 | 提交比例 |", "|---|---|---|---|---|---|---|---|---|"]
+        L += ["\n## Non-malicious repeat offenders lowered to L3 (rule adopted on 2026-10-28, n=31, 10000 views)\n",
+              "An entity that reaches L4 by repeat offenses alone, with neither evidence of malice nor a fork, is lowered to L3 by governance by default and enters the suspension queue; forks and confirmed malice are still evicted. Compared with the old rule (eviction on repeat offense) on the same populations.\n",
+              "| scenario | rule | populations | evicted (honest) | max simultaneously suspended share | longest queue / still queued at the end | honest share suspended or evicted: mean / max | "
+              "max colluder share / excess 1 / excess 2 / distance to 1/3 | commit fraction |", "|---|---|---|---|---|---|---|---|---|"]
         for sc in ("iso", "flaky", "repeat"):
             new = [r for r in rv if r["exp"] == sc]
             seeds = {r["seed"] for r in new}
             old = [r for r in lo if r["exp"] == sc and r["seed"] in seeds] or \
                   [r for r in se if r["label"] == "default" and r["exp"] == sc and r["seed"] in seeds]
-            for name, g in (("原规则（再犯即逐出）", old), ("现行规则（非恶意再犯降为 L3）", new)):
+            for name, g in (("old rule (eviction on repeat offense)", old), ("current rule (non-malicious repeat offenses lowered to L3)", new)):
                 if g:
                     L.append(f"| {sc} | {name} | {len(g)} | {evicted_cell(g, sc, 2)} | {mx(g, 'suspended_max')} | "
                              f"{int(max(r['wait_max'] for r in g))} / {int(max(r['queue_end'] for r in g))} | "
                              f"{m(g, 'honest_susp_mean')} / {mx(g, 'honest_susp_max')} | {bounds_cell(g)} | {fmt([r['commit'] for r in g])} |")
     n1 = load("n100")
     if n1:
-        L += ["\n## n=100（20 家持牌、50 家未认证、30 个小节点；cap = 0.05、u_max = 0.25）\n",
-              "持股分布：帕累托尾 α = 1.16（同 n=31）与更重的尾 α = 0.8。\n"]
+        L += ["\n## n=100 (20 licensed, 50 uncertified, 30 small nodes; cap = 0.05, u_max = 0.25)\n",
+              "Stake distribution: Pareto tail α = 1.16 (as for n=31) and a heavier tail α = 0.8.\n"]
         for a in (1.16, 0.8):
             ga = [r for r in n1 if r["alpha"] == a]
             if not ga:
@@ -576,9 +576,9 @@ def report():
             L.append(f"\n### α = {a}\n")
             fr = [r for r in ga if r["exp"] == "frame"]
             if fr:
-                L += ["**陷害（同伙谎报 NR、扣票，叠加独立迟到；2000 个视图）**\n",
-                      "| 同伙份额 | ε | 诚实视图被 AT 指控的比例 | 诚实定罪 / 千个诚实领导视图（95% 上界） | 出现诚实定罪的人群 | "
-                      "诚实被降权重最大 | 同伙份额最大 / 单表界（最大超界） | 提交比例 |", "|---|---|---|---|---|---|---|---|"]
+                L += ["**Framing (colluders misreport NR and withhold votes, plus independent lateness; 2000 views)**\n",
+                      "| colluder share | ε | honest views accused by AT | honest convictions / thousand honest-led views (95% upper bound) | populations with an honest conviction | "
+                      "max honest weight reduction | max colluder share / single-table bound (max excess) | commit fraction |", "|---|---|---|---|---|---|---|---|"]
                 for tg in (0.2, 0.25):
                     for e in (0.1, 0.3):
                         g = [r for r in fr if (r["target"], r["eps"]) == (tg, e)]
@@ -588,13 +588,13 @@ def report():
                         tc, tv = sum(r["honest_conv"] for r in g), sum(r["honest_led"] for r in g)
                         over = max(r["colluder_share_max"] - r["bound"] for r in g)
                         L.append(f"| {m(g, 'beta', 2)} | {e} | {fmt([r['acc_honest'] for r in g])} | "
-                                 f"{1000 * tc / tv:.3f}（≤ {1000 * poisson_upper(int(tc)) / tv:.3f}） | {k}/{len(g)}（{wilson_upper(k, len(g)):.3f}） | "
-                                 f"{fmt([r['honest_cut_max'] for r in g])} | {m(g, 'colluder_share_max')} / {m(g, 'bound')}（{over:+.4f}） | "
+                                 f"{1000 * tc / tv:.3f} (≤ {1000 * poisson_upper(int(tc)) / tv:.3f}) | {k}/{len(g)} ({wilson_upper(k, len(g)):.3f}) | "
+                                 f"{fmt([r['honest_cut_max'] for r in g])} | {m(g, 'colluder_share_max')} / {m(g, 'bound')} ({over:+.4f}) | "
                                  f"{fmt([r['commit'] for r in g])} |")
             sl = [r for r in ga if r["exp"] == "silent"]
             if sl:
-                L += ["\n**沉默领导者（3000 个视图）**\n",
-                      "| 同伙份额 | 同伙被定罪比例 | 定罪前的领导次数 | 后半段同伙当领导者的比例 | 提交比例 | 诚实定罪 | 同伙份额：基础 → 期末 |",
+                L += ["\n**Silent leaders (3000 views)**\n",
+                      "| colluder share | colluders convicted | leads before conviction | colluder leader share, second half | commit fraction | honest convictions | colluder share: base → final |",
                       "|---|---|---|---|---|---|---|"]
                 for tg in (0.2, 0.25):
                     g = [r for r in sl if r["target"] == tg]
@@ -604,37 +604,37 @@ def report():
                                  f"{int(sum(r['honest_conv'] for r in g))} | {m(g, 'beta')} → {m(g, 'colluder_share_end')} |")
             bu = [r for r in ga if r["exp"] == "budget"]
             if bu:
-                L += ["\n**预算界（P1 收集者陷害、ρ̄=0.01、不开 R3）**\n",
-                      "| 证据 | 同伙份额最大 / 单表界（最大超界） | 诚实被降权重最大 | 同伙被降权重最大 |", "|---|---|---|---|"]
+                L += ["\n**Budget bound (P1 collector framing, ρ̄=0.01, R3 off)**\n",
+                      "| evidence | max colluder share / single-table bound (max excess) | max honest weight reduction | max colluder weight reduction |", "|---|---|---|---|"]
                 for ev in ("failed", "at"):
                     g = [r for r in bu if r["evidence"] == ev]
                     if g:
                         over = max(r["colluder_share_max"] - r["bound"] for r in g)
-                        L.append(f"| {'失败提议者（可被陷害）' if ev == 'failed' else 'AT（抗陷害）'} | {m(g, 'colluder_share_max', 4)} / "
-                                 f"{m(g, 'bound', 4)}（{over:+.5f}） | {fmt([r['honest_cut_max'] for r in g], 4)} | "
+                        L.append(f"| {'failed proposer (frameable)' if ev == 'failed' else 'AT (framing-resistant)'} | {m(g, 'colluder_share_max', 4)} / "
+                                 f"{m(g, 'bound', 4)} ({over:+.5f}) | {fmt([r['honest_cut_max'] for r in g], 4)} | "
                                  f"{fmt([r['colluder_cut_max'] for r in g], 4)} |")
             lv = [r for r in ga if r["exp"] == "live"]
             if lv:
-                L += ["\n**活性类 G1（贪心 NR 说谎者，3000 个视图）**\n",
-                      "| 规则 | 被证实的同伙 / 同伙数 | 被证实的诚实节点 | 同伙份额：基础 → 后半段（最大） | 同伙被暂停的纪元比例 | 最高级别 | "
-                      "同时暂停份额最大 | 后半段同伙当领导者的比例 | 提交比例 |", "|---|---|---|---|---|---|---|---|---|"]
+                L += ["\n**Liveness-class G1 (greedy NR liars, 3000 views)**\n",
+                      "| rule | colluders proven / colluders | honest nodes proven | colluder share: base → second half (max) | fraction of epochs with colluders suspended | highest grade | "
+                      "max simultaneously suspended share | colluder leader share, second half | commit fraction |", "|---|---|---|---|---|---|---|---|---|"]
                 for mo in ("old", "graded"):
                     g = [r for r in lv if r["mode"] == mo]
                     if not g:
                         continue
                     gd = mo == "graded"
                     late = m(g, "colluder_share_late") if gd else m(g, "colluder_share_end")
-                    L.append(f"| {'分级' if gd else '旧规则'} | {m(g, 'caught', 1)} / {m(g, 'n_byz', 1)} | {int(sum(r['honest_caught'] for r in g))} | "
-                             f"{m(g, 'beta')} → {late}（{mx(g, 'colluder_share_max')}） | {m(g, 'byz_suspended_frac') if gd else '—'} | "
+                    L.append(f"| {'graded' if gd else 'old rule'} | {m(g, 'caught', 1)} / {m(g, 'n_byz', 1)} | {int(sum(r['honest_caught'] for r in g))} | "
+                             f"{m(g, 'beta')} → {late} ({mx(g, 'colluder_share_max')}) | {m(g, 'byz_suspended_frac') if gd else '—'} | "
                              f"{('L%d' % max(r['max_level'] for r in g)) if gd else '—'} | {mx(g, 'suspended_max') if gd else '—'} | "
                              f"{m(g, 'byz_lead_late')} | {fmt([r['commit'] for r in g])} |")
             gs = [r for r in ga if r["exp"] in ("iso", "repeat", "decoy", "bug", "fork")]
             if gs:
-                names = dict(iso="孤立失误（每纪元 10%）", repeat="同一实体三次失误", decoy="诱饵暂停",
-                             bug="客户端缺陷（≥40% 权重）", fork="分叉（罪犯 > 1/3）")
-                L += ["\n**注入安全类 G1（4000 个视图）**\n",
-                      "| 场景 | 被注入份额 | 同时暂停份额最大 | 排队最长（纪元） | 被逐出（诚实） | CapNorm 不可行 / 放宽后单家上限 | "
-                      "同伙份额最大 / 超界一 / 超界二 / 距 1/3 | 提交比例 |", "|---|---|---|---|---|---|---|---|"]
+                names = dict(iso="isolated faults (10% per epoch)", repeat="three faults by one entity", decoy="decoy suspensions",
+                             bug="client defect (≥40% of the weight)", fork="fork (culprits > 1/3)")
+                L += ["\n**Injected safety-class G1 (4000 views)**\n",
+                      "| scenario | injected share | max simultaneously suspended share | longest queue (epochs) | evicted (honest) | CapNorm infeasible / entity cap after relaxing | "
+                      "max colluder share / excess 1 / excess 2 / distance to 1/3 | commit fraction |", "|---|---|---|---|---|---|---|---|"]
                 for sc in ("iso", "repeat", "decoy", "bug", "fork"):
                     g = [r for r in gs if r["exp"] == sc]
                     if g:

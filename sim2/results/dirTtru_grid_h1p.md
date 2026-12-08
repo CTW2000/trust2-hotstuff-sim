@@ -1,10 +1,10 @@
-# 权重参数的二维扫描
+# Two-dimensional sweep of the weight parameters
 
-每格：任一份额超过 θ = (1 − B_rep)/3 的联盟至少含几家持牌实体（200 个人群中的最坏值，括号内为公式 ⌊(θ − u_max)/cap_eff⌋ + 1）/ 计入 L_max 时 θ' = (1 − B_rep − L_max)/3 的同一数 / 使基础份额超过 θ 所需的最少质押占比（中位数）。cap_eff = max(cap, (1 − u_max)/n_L)：持牌家数太少时 CapNorm 只能放宽 cap，带 * 的格子即放宽过。0 表示未认证类单独即可越线（u_max ≥ θ）。按质押直接计票时最后一项为 θ 本身。
+Per cell: the minimum number of licensed entities in any coalition whose share exceeds θ = (1 − B_rep)/3 (worst value over 200 populations; in parentheses the formula ⌊(θ − u_max)/cap_eff⌋ + 1) / the same number for θ' = (1 − B_rep − L_max)/3, counting L_max / the smallest stake fraction (median) that gives a base share above θ. cap_eff = max(cap, (1 − u_max)/n_L): with too few licensed entities CapNorm can only relax cap; cells marked * were relaxed. 0 means the uncertified class alone crosses the line (u_max ≥ θ). With plain stake voting the last item is θ itself.
 
-## n = 31（10 家持牌、12 家未认证、9 个小节点）
+## n = 31 (10 licensed, 12 uncertified, 9 small nodes)
 
-### cap × u_max（B_rep = 0.10）
+### cap × u_max (B_rep = 0.10)
 
 | cap \ u_max | 0.05 | 0.1 | 0.15 | 0.2 | 0.25 | 0.27 | 0.29 |
 |---|---|---|---|---|---|---|---|
@@ -13,7 +13,7 @@
 | 0.15 | 2 (2) / 2 (2) / 0.132 | 2 (2) / 2 (2) / 0.144 | 2 (2) / 1 (1) / 0.156 | 1 (1) / 1 (1) / 0.172 | 1 (1) / 1 (1) / 0.184 | 1 (1) / 0 (0) / 0.189 | 1 (1) / 0 (0) / 0.192 |
 | 0.2 | 2 (2) / 2 (2) / 0.153 | 2 (2) / 1 (1) / 0.163 | 1 (1) / 1 (1) / 0.175 | 1 (1) / 1 (1) / 0.188 | 1 (1) / 1 (1) / 0.204 | 1 (1) / 0 (0) / 0.207 | 1 (1) / 0 (0) / 0.213 |
 
-### B_rep × u_max（cap = 0.1）
+### B_rep × u_max (cap = 0.1)
 
 | B_rep \ u_max | 0.05 | 0.1 | 0.15 | 0.2 | 0.25 | 0.27 | 0.29 |
 |---|---|---|---|---|---|---|---|
@@ -23,9 +23,9 @@
 | 0.15 | 3 (3) / 3 (3) / 0.087 | 2 (2) / 2 (2) / 0.101 | 2 (2) / 2 (2) / 0.108 | 1 (1) / 1 (1) / 0.122 | 1 (1) / 0 (0) / 0.134 | 1 (1) / 0 (0) / 0.140 |  |
 | 0.2 | 3 (3) / 2 (2) / 0.079 | 2 (2) / 2 (2) / 0.095 | 2 (2) / 1 (1) / 0.103 | 1 (1) / 1 (1) / 0.115 | 1 (1) / 0 (0) / 0.129 |  |  |
 
-## n = 100（20 家持牌、50 家未认证、30 个小节点）
+## n = 100 (20 licensed, 50 uncertified, 30 small nodes)
 
-### cap × u_max（B_rep = 0.10）
+### cap × u_max (B_rep = 0.10)
 
 | cap \ u_max | 0.05 | 0.1 | 0.15 | 0.2 | 0.25 | 0.27 | 0.29 |
 |---|---|---|---|---|---|---|---|
@@ -36,7 +36,7 @@
 | 0.1 | 3 (3) / 3 (3) / 0.094 | 3 (3) / 2 (2) / 0.103 | 2 (2) / 2 (2) / 0.113 | 2 (2) / 1 (1) / 0.124 | 1 (1) / 1 (1) / 0.135 | 1 (1) / 0 (0) / 0.140 | 1 (1) / 0 (0) / 0.145 |
 | 0.15 | 2 (2) / 2 (2) / 0.113 | 2 (2) / 2 (2) / 0.121 | 2 (2) / 1 (1) / 0.132 | 1 (1) / 1 (1) / 0.143 | 1 (1) / 1 (1) / 0.154 | 1 (1) / 0 (0) / 0.160 | 1 (1) / 0 (0) / 0.165 |
 
-### B_rep × u_max（cap = 0.05）
+### B_rep × u_max (cap = 0.05)
 
 | B_rep \ u_max | 0.05 | 0.1 | 0.15 | 0.2 | 0.25 | 0.27 | 0.29 |
 |---|---|---|---|---|---|---|---|
@@ -46,8 +46,8 @@
 | 0.15 | 5 (5) / 5 (5) / 0.052 | 4 (4) / 4 (4) / 0.058 | 3 (3) / 3 (3) / 0.066 | 2 (2) / 2 (2) / 0.076 | 1 (1) / 0 (0) / 0.086 | 1 (1) / 0 (0) / 0.089 |  |
 | 0.2 | 5 (5) / 4 (4) / 0.047 | 4 (4) / 3 (3) / 0.054 | 3 (3) / 2 (2) / 0.062 | 2 (2) / 1 (1) / 0.071 | 1 (1) / 0 (0) / 0.081 |  |  |
 
-## 公式是否成立
+## Does the formula hold
 
-- 人群中持牌家数少于公式的：θ 下 0 个、θ' 下 0 个（共 26800 个人群）。
-- 最坏值恰好等于公式（紧）的格子：134 / 134。
+- Populations with fewer licensed entities than the formula: θ gives 0, θ' gives 0 (of 26800 populations).
+- Cells where the worst value equals the formula (tight): 134 / 134.
 

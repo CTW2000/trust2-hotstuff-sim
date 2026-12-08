@@ -1,4 +1,4 @@
-"""Graded G1 punishment for T_tru (信任2.0_方案重构说明 v0.12 §3.3). Abstract only.
+"""Graded G1 punishment for T_tru (scheme notes v0.12 §3.3). Abstract only.
 
 Evidence classes:
   liveness  NR self-contradiction (schedule.contradictions), read from the simulated views;
@@ -31,14 +31,14 @@ Effects (durations in epochs):
   L4  decided by governance `gov_delay` epochs later: a fork or malicious evidence leads to eviction (removed from the set, CapNorm recomputed over the rest). If CapNorm rejects the rest
       (no licensed entity of positive weight, or licensed count x cap < licensed class total 1 - U), the
       base is not recomputed: the old base is kept with the evicted entities at zero, flagged "infeasible"
-      (prototype/DESIGN.md §15.28; the cap is never relaxed, governance has to add members). recompute = "fork" (default, 方案 v0.12 §3.3):
+      (prototype/DESIGN.md §15.28; the cap is never relaxed, governance has to add members). recompute = "fork" (default, scheme v0.12 §3.3):
       only evictions of fork culprits recompute CapNorm; other evictions (repeat offences, confirmed
       malicious evidence) just zero the entity, like a permanent suspension, so its weight is not handed
       to the uncapped entities of its class (a recomputation can give all of it to colluders);
       recompute = "all" recomputes after every eviction (kept for comparison);
       evidence of a client fault (malicious = False, no fork) is downgraded to L2 and queued.
       an L4 reached only through repeats, without malicious evidence or a fork, is downgraded to L3 and
-      queued instead of evicted (方案 v0.12 §3.3, adopted 2026-10-28 after 验证 §4.7), so that evictions of
+      queued instead of evicted (scheme v0.12 §3.3, adopted 2026-10-28 after validation notes §4.7), so that evictions of
       honest-but-faulty entities do not shrink the honest weight outside l_max; repeat_evict = True restores
       the earlier rule (any repeat reaching L4 is evicted), used by the runs made before the adoption.
 Logs (entity, epoch) events in self.log: ("L1".."L4", i, k), ("queue", i, k), ("suspend", i, k),

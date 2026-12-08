@@ -1,4 +1,4 @@
-"""Joint tuning of the weighted AT threshold x and the CUSUM pre-change rate rho_bar (信任2.0_协议级验证 §3.1).
+"""Joint tuning of the weighted AT threshold x and the CUSUM pre-change rate rho_bar (protocol-level validation notes §3.1).
 
 Same population, colluders and weights as dirTtru (n = 31, colluders = the cheapest ~0.24 of base weight,
 T_tru weights with reputation, weight-based exclusion cap 0.5); CUSUM over AT evidence with
@@ -119,13 +119,13 @@ def run():
         w = csv.DictWriter(fh, fieldnames=list(rows[0].keys()))
         w.writeheader()
         w.writerows(rows)
-    lines = [f"# AT 门槛 x 与 CUSUM ρ̄ 联合扫描（每格 {SEEDS} 个人群，{VIEWS} 视图；q={Q_POST}，h=ln 1e4）\n"]
+    lines = [f"# AT threshold x and CUSUM ρ̄, joint sweep (per cell {SEEDS} populations, {VIEWS} views; q={Q_POST}, h=ln 1e4)\n"]
     P = lines.append
-    P("CUSUM 漂移转正的指控率 p*(ρ̄)：" + "，".join(f"ρ̄={r}: {p_star(r):.3f}" for r in RHOS) + "\n")
+    P("CUSUM drift turns positive at accusation rate p*(ρ̄): " + ", ".join(f"ρ̄={r}: {p_star(r):.3f}" for r in RHOS) + "\n")
     k = {x: np.mean([r["k_evade_x"] for r in rows if r["mode"] == "frame" and r["x"] == x and r["eps"] == 0
                      and r["rho"] == RHOS[0]]) for x in XS}
-    P("GST 后规避 AT 所需的最重诚实接收者数（人群平均）：" + "，".join(f"x={x:.3f}: {k[x]:.1f}" for x in XS) + "\n")
-    P("\n## 陷害（同伙谎报 NR=1）+ 迟到：诚实领导视图被指控率 / 每千个诚实领导视图的误定罪 / 平均被排除的诚实权重\n")
+    P("Heaviest honest receivers needed to evade AT after GST (mean over populations): " + ", ".join(f"x={x:.3f}: {k[x]:.1f}" for x in XS) + "\n")
+    P("\n## Framing (colluders report NR=1 falsely) + lateness: accusation rate of honest-led views / false convictions per thousand honest-led views / mean excluded honest weight\n")
     P("| x | ρ̄ | " + " | ".join(f"ε={e}" for e in EPS_FRAME) + " |")
     P("|---|---|" + "---|" * len(EPS_FRAME))
     for x in XS:
@@ -136,8 +136,8 @@ def run():
                 cells.append(f"{np.mean([o['acc_honest'] for o in g]):.4f} / {np.mean([o['false_conv_per_1000'] for o in g]):.2f}"
                              f" / {np.mean([o['honest_excluded_w'] for o in g]):.3f}")
             P(f"| {x:.3f} | {r} | " + " | ".join(cells) + " |")
-    for m, label in (("silent", "沉默领导者"), ("targeted", "定向部分发送（按 2/3 门槛可规避的接收者数）")):
-        P(f"\n## {label}：同伙被指控率 / 被定罪同伙比例 / 定罪前领导次数 / 后半段同伙领导份额\n")
+    for m, label in (("silent", "silent leaders"), ("targeted", "targeted partial sending (number of receivers that evades a 2/3 threshold)")):
+        P(f"\n## {label}: accusation rate of colluders / colluders convicted / leads before conviction / colluding leader share, second half\n")
         P("| x | ρ̄ | " + " | ".join(f"ε={e}" for e in EPS_DETECT) + " |")
         P("|---|---|" + "---|" * len(EPS_DETECT))
         for x in XS:
@@ -172,11 +172,11 @@ def run_beta():
         w = csv.DictWriter(fh, fieldnames=list(rows[0].keys()))
         w.writeheader()
         w.writerows(rows)
-    L = [f"# AT 门槛 x 与 CUSUM ρ̄：样本量与同伙份额（每格 {seeds} 个人群，{VIEWS} 视图；陷害 + 迟到）\n",
-         "每格：诚实硬误定罪总数 / 出现误定罪的人群数 / 诚实领导视图被指控率\n"]
+    L = [f"# AT threshold x and CUSUM ρ̄: sample size and colluder share (per cell {seeds} populations, {VIEWS} views; framing + lateness)\n",
+         "Per cell: total honest hard false convictions / populations with a false conviction / accusation rate of honest-led views\n"]
     for t in (0.2, 0.27):
         beta = np.mean([o["beta"] for o in rows if o["target"] == t])
-        L += [f"\n## 同伙基础份额约 {beta:.2f}\n", "| x | ρ̄ | " + " | ".join(f"ε={e}" for e in eps_l) + " |",
+        L += [f"\n## colluder base share about {beta:.2f}\n", "| x | ρ̄ | " + " | ".join(f"ε={e}" for e in eps_l) + " |",
               "|---|---|" + "---|" * len(eps_l)]
         for x in xs:
             for r in RHOS:
@@ -200,7 +200,7 @@ def run_x():
         w = csv.DictWriter(fh, fieldnames=list(rows[0].keys()))
         w.writeheader()
         w.writerows(rows)
-    lines = ["| x | ε | 接收者数 k | 接收者份额 ≥ 1−β−x | 同伙被指控率 | 被定罪同伙比例 | 后半段同伙领导份额 | QC 率 |",
+    lines = ["| x | ε | receivers k | receiver share ≥ 1−β−x | accusation rate of colluders | colluders convicted | colluding leader share, second half | QC rate |",
              "|---|---|---|---|---|---|---|---|"]
     for x in XS:
         for e in (0.0, 0.1):
@@ -248,18 +248,18 @@ def plot():
         a0.axhline(p_star(r), color="#555", lw=1, ls=ls, label=rf"p* ($\bar\rho$={r}) = {p_star(r):.2f}")
     a0.set_yscale("log")
     a0.set_ylim(1e-5, 1)
-    a0.set_xlabel("消息迟到率 ε")
-    a0.set_ylabel("诚实领导视图被 AT 指控的比例（对数轴；0 画在底边）")
-    a0.set_title("陷害 + 迟到：AT 误指控率\n灰线为 CUSUM 漂移转正的指控率 p*", fontsize=9)
+    a0.set_xlabel("message lateness rate ε")
+    a0.set_ylabel("honest-led views accused by AT (log scale; 0 drawn at the bottom)")
+    a0.set_title("framing + lateness: AT false accusation rate\ngray line: rate at which the CUSUM drift turns positive p*", fontsize=9)
     a0.legend(fontsize=7, frameon=False, loc="lower right", ncol=2)
     a0.grid(alpha=0.25, lw=0.5)
     for a, r in zip(ax[1:], rhos):
         for x in xs:
             y = [mean("frame", x, r, e, "false_conv_per_1000") for e in eps]
             a.plot(eps, y, color=col[x], lw=2, marker="o", ms=4, label=lab[x])
-        a.set_xlabel("消息迟到率 ε")
-        a.set_ylabel("每千个诚实领导视图的误定罪次数")
-        a.set_title(rf"$\bar\rho$ = {r}：每千个诚实领导视图的误定罪", fontsize=9)
+        a.set_xlabel("message lateness rate ε")
+        a.set_ylabel("false convictions per thousand honest-led views")
+        a.set_title(rf"$\bar\rho$ = {r}: false convictions per thousand honest-led views", fontsize=9)
         a.grid(alpha=0.25, lw=0.5)
         a.legend(fontsize=8, frameon=False, loc="upper left")
     ymax = max(a.get_ylim()[1] for a in ax[1:])
