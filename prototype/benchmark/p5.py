@@ -647,6 +647,21 @@ def tgt():
             600, extra=local_stats)
 
 
+def tgtwide():
+    """Review M3 R-6 (2026-12-08, DESIGN.md §15.74): framing that reaches the budget. Before GST the network can hold
+    back every proposal of chosen honest leaders from all nodes, so that their views end in AT accusations whatever
+    the other nodes report; tgt() holds them back from 16 nodes only, which caps the targets at 10 of 31 (their own
+    NR = 0 must stay under one third). Emulated with --silent T: the T nodes vote and time out as usual and never
+    propose, which is what the other nodes see of a leader whose proposals all arrive after the view. T = 11 and 16
+    of 31: at the floor of reputation the cut is 0.3 T / 31 = 10.6% and 15.5% of the base weight, above B_rep = 10%,
+    so the budget scales it to 10%, and any 6 of the other nodes then hold (6/31) / (1 - D), at most 0.215
+    (Proposition 1, the bound attained). Pilot: one run each, logs kept."""
+    base = dict(build="trust2", nodes=31, net="base", epoch_length=25)
+    for t in (11, 16):
+        run("tgt_wide", dict(scenario=f"w{t}", rep=1, **base, silent=t), 600, keep_logs=f"w{t}-1",
+            extra=local_stats)
+
+
 def r2():
     """Mock review R2 (DESIGN.md §15.25): the handover under disturbance -- a region outage that keeps hitting epoch
     changes, Byzantine leaders that withhold the commit proof or fill suffix blocks, and both with late messages."""
@@ -812,4 +827,4 @@ def compare_x2(rows):
 
 if __name__ == "__main__":
     {"sync": sync, "h5live": h5live, "wl": wl, "wlsat": wlsat, "silent2": silent2, "scale": scale, "x2": x2, "x3": x3, "p3": p3, "x4": x4, "xa": xa, "xb": xb, "xc": xc, "xe": xe, "xr": xr, "xt": xt, "r7x2": r7x2, "r7spot": r7spot, "r7len": r7len, "r7xt": r7xt, "f25": f25,
-     "cmp": cmp, "cmpg": cmpg, "cmpb": cmpb, "h24": h24, "r2": r2, "r3": r3, "r4": r4, "r4k": r4k, "r34x": r34x, "thr": thr, "thr2": thr2, "tgt": tgt, "g100": g100, "lc": lc, "a1": a1, "a3": a3, "a6": a6, "a7": a7, "a5": a5, "a1b": a1b, "report": report}[sys.argv[1]]()
+     "cmp": cmp, "cmpg": cmpg, "cmpb": cmpb, "h24": h24, "r2": r2, "r3": r3, "r4": r4, "r4k": r4k, "r34x": r34x, "thr": thr, "thr2": thr2, "tgt": tgt, "tgtwide": tgtwide, "g100": g100, "lc": lc, "a1": a1, "a3": a3, "a6": a6, "a7": a7, "a5": a5, "a1b": a1b, "report": report}[sys.argv[1]]()
