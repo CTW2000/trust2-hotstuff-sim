@@ -671,6 +671,16 @@ def tgtwide2():
         extra=local_stats)
 
 
+def tgtrep():
+    """DESIGN.md §15.76: repetitions of the framing that reaches the budget (§15.74), brought forward at the author's
+    request. T = 11 and 16 of 31 silent, 1800 s each, 5 blocks; each block makes new keys shared by its two runs, and
+    the order of the two alternates between blocks. Logs kept; statistics by widestat.py."""
+    base = dict(build="trust2", nodes=31, net="base", epoch_length=25)
+    for b in range(1, 6):
+        for t in ((11, 16) if b % 2 else (16, 11)):
+            run("tgt_rep", dict(scenario=f"w{t}", rep=b, **base, silent=t, keys_dir=f"keys-tgtrep/b{b}"), 1800,
+                keep_logs=f"w{t}-b{b}", extra=local_stats)
+
 def r2():
     """Mock review R2 (DESIGN.md §15.25): the handover under disturbance -- a region outage that keeps hitting epoch
     changes, Byzantine leaders that withhold the commit proof or fill suffix blocks, and both with late messages."""
@@ -836,4 +846,4 @@ def compare_x2(rows):
 
 if __name__ == "__main__":
     {"sync": sync, "h5live": h5live, "wl": wl, "wlsat": wlsat, "silent2": silent2, "scale": scale, "x2": x2, "x3": x3, "p3": p3, "x4": x4, "xa": xa, "xb": xb, "xc": xc, "xe": xe, "xr": xr, "xt": xt, "r7x2": r7x2, "r7spot": r7spot, "r7len": r7len, "r7xt": r7xt, "f25": f25,
-     "cmp": cmp, "cmpg": cmpg, "cmpb": cmpb, "h24": h24, "r2": r2, "r3": r3, "r4": r4, "r4k": r4k, "r34x": r34x, "thr": thr, "thr2": thr2, "tgt": tgt, "tgtwide": tgtwide, "tgtwide2": tgtwide2, "g100": g100, "lc": lc, "a1": a1, "a3": a3, "a6": a6, "a7": a7, "a5": a5, "a1b": a1b, "report": report}[sys.argv[1]]()
+     "cmp": cmp, "cmpg": cmpg, "cmpb": cmpb, "h24": h24, "r2": r2, "r3": r3, "r4": r4, "r4k": r4k, "r34x": r34x, "thr": thr, "thr2": thr2, "tgt": tgt, "tgtwide": tgtwide, "tgtwide2": tgtwide2, "tgtrep": tgtrep, "g100": g100, "lc": lc, "a1": a1, "a3": a3, "a6": a6, "a7": a7, "a5": a5, "a1b": a1b, "report": report}[sys.argv[1]]()
