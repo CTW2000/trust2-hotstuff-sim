@@ -10,7 +10,7 @@ This file maps the claims of the paper (PVLDB submission, December 2026) to the 
 
 | Claim | Where |
 |---|---|
-| Bounded model checking of accountable safety on one table: 4 nodes of equal weight, 4 views, 58.8 million states, no violation; a counterexample within 3 views without monotonic signing views | `formal/mc_jolteon.py`, `formal/JolteonAccountability.tla` and its configurations; `formal/results/` |
+| Bounded model checking of accountable safety on one table: 4 nodes of equal weight, 4 views, 58.8 million states, no violation; a counterexample within 3 views without monotonic signing views | `formal/JolteonAccountability.tla` and its configurations (TLC), `formal/mc_jolteon.py`; `formal/results/jolteon.md` and the TLC logs in `formal/results/jolteon_logs/`; DESIGN §15.79 |
 | Two-epoch model: the fork at a handover within 5 views without H5, no violation with it | `formal/mc_handover.py`, `formal/Handover.tla`, `formal/MCHandover.tla`; `formal/results/handover.md` |
 | Table 4, last row: the chain halts at the 11th failed node of 31 without the budget and at the 13th with it | `results-margin/margin.csv` (`margin.py`); DESIGN §15.65 (pilot), §15.69–15.70 |
 | Proposition 10, proof of (d): facts shifted at handovers cause 1.3 convictions of honest entities per year in expectation at $n=31$ and 0.11 at $n=100$ (Byzantine base share 0.3, epochs of 25 views, 9 views per second) | `benchmark/shiftrate.py` (analytic, independence model); DESIGN §15.62, §15.75 |
