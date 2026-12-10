@@ -105,6 +105,9 @@ pub struct Punishment {
     queue: Vec<(usize, u64, EpochNumber)>,
     governance: Vec<(usize, EpochNumber, usize)>,
     evicted: Vec<bool>,
+    /// Base share of evicted entities that no CapNorm recomputation has handed to the rest: it counts against
+    /// L_max like a suspension until governance recomputes CapNorm (paper §4.1).
+    held: Vec<u128>,
     log: Vec<G1Event>,
     epoch: Option<EpochNumber>,
 }
@@ -137,6 +140,7 @@ impl Punishment {
             queue: Vec::new(),
             governance: Vec::new(),
             evicted: vec![false; n],
+            held: vec![0; n],
             log: Vec::new(),
             epoch: None,
         }
@@ -280,7 +284,9 @@ impl Punishment {
         self.queue.retain(|q| q.0 != i);
         self.log.push(G1Event::Evict(i, k));
         if !fork {
-            // Other evictions just zero the entity, like a permanent suspension.
+            // Other evictions just zero the entity, like a permanent suspension, and its share stays counted
+            // against L_max.
+            self.held[i] = self.base[i];
             self.base[i] = 0;
             return;
         }
@@ -296,8 +302,12 @@ impl Punishment {
                 for (i, share) in keep.into_iter().zip(shares) {
                     self.base[i] = share;
                 }
+                self.held = vec![0; self.classes.len()];
             }
-            Err(_) => self.base[i] = 0,
+            Err(_) => {
+                self.held[i] = self.base[i];
+                self.base[i] = 0;
+            }
         }
     }
 
@@ -363,7 +373,7 @@ impl Punishment {
         let mut keep = Vec::new();
         let mut blocked = false;
         for (i, length, t) in std::mem::take(&mut self.queue) {
-            if !blocked && self.suspended_share(k) + self.base[i] <= self.config.l_max {
+            if !blocked && self.suspended_share(k) + self.held_share() + self.base[i] <= self.config.l_max {
                 self.sus_until[i] = Some(k + length as EpochNumber);
                 self.sus_length[i] = length;
                 self.log.push(G1Event::Suspend(i, k));
@@ -381,6 +391,11 @@ impl Punishment {
             .filter(|i| matches!(self.sus_until[*i], Some(until) if until > k))
             .map(|i| self.base[i])
             .sum()
+    }
+
+    /// Base share of evicted entities still counted against L_max (no CapNorm recomputation since).
+    fn held_share(&self) -> u128 {
+        self.held.iter().sum()
     }
 
     fn suspended(&self, i: usize) -> bool {

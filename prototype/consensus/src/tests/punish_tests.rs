@@ -93,6 +93,33 @@ fn suspended_share_never_exceeds_l_max() {
 }
 
 #[test]
+fn evicted_share_counts_against_l_max() {
+    // Paper §4.1: the share of an entity evicted without a fork stays counted against L_max until governance
+    // recomputes CapNorm. Ten equal members (0.1 each, L_max 0.1): members 0-3 sign conflicting messages with
+    // malicious intent in one window (c = 0.4 > 1/3, L4, evicted by governance at epoch 4 without a fork). An L2
+    // offence of member 5 outside their chain window (so not correlated with them) then waits in the queue instead
+    // of suspending a further 0.1 of the base weight.
+    let (classes, weights) = (vec![Class::Licensed; 10], vec![1; 10]);
+    let mut punishment = Punishment::new(classes, weights, from_ppm(100_000), ONE, PunishConfig::default());
+    for i in 0..4 {
+        punishment.record(i, Kind::Safety, 1, 1, true, false);
+    }
+    for k in 2..=4 {
+        punishment.update(k);
+    }
+    assert!((0..4).all(|i| punishment.evicted[i] && punishment.base()[i] == 0));
+    assert_eq!(punishment.held_share(), 4 * from_ppm(100_000));
+    for k in 5..=40 {
+        punishment.update(k);
+    }
+    punishment.record(5, Kind::Safety, 40, 40, false, false);
+    let events = punishment.update(41).to_vec();
+    assert!(events.contains(&G1Event::Level(2, 5, 41)), "{:?}", events);
+    assert_eq!(punishment.queue(), vec![5]);
+    assert!(punishment.z()[5]);
+}
+
+#[test]
 fn repeats_count_only_within_the_lookback() {
     // 5.6: a repeat raises the level only if the earlier offence went on chain within the last `lookback` (64) epochs.
     // The vectors stop before that window is ever crossed. A second liveness offence 10 epochs after the first is

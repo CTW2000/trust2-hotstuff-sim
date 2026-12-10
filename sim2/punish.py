@@ -34,7 +34,8 @@ Effects (durations in epochs):
       (prototype/DESIGN.md §15.28; the cap is never relaxed, governance has to add members). recompute = "fork" (default, scheme v0.12 §3.3):
       only evictions of fork culprits recompute CapNorm; other evictions (repeat offences, confirmed
       malicious evidence) just zero the entity, like a permanent suspension, so its weight is not handed
-      to the uncapped entities of its class (a recomputation can give all of it to colluders);
+      to the uncapped entities of its class (a recomputation can give all of it to colluders); the share
+      of an entity zeroed without recomputation stays counted against l_max (paper §4.1);
       recompute = "all" recomputes after every eviction (kept for comparison);
       evidence of a client fault (malicious = False, no fork) is downgraded to L2 and queued.
       an L4 reached only through repeats, without malicious evidence or a fork, is downgraded to L3 and
@@ -80,6 +81,7 @@ class GradedPunishment:
         self.queue = []                     # [i, duration, epoch queued]
         self.gov = []                       # [i, decide epoch, item index]
         self.evicted = np.zeros(n, bool)
+        self.held = np.zeros(n)             # base of evicted entities not recomputed away: counts against l_max
         self.infeasible = False
         self.cap_used = cap
         self.log = []
@@ -176,17 +178,20 @@ class GradedPunishment:
         self.log.append(("evict", i, k))
         keep = ~self.evicted
         if self.recompute == "fork" and not fork:
+            self.held[i] = self.base[i]
             self.base = np.where(keep, self.base, 0.0)
             return
         try:
             shares = ttru.base_weights(self.cls[keep], self.stake[keep], 0.0, 0.0, self.cap, self.u_max)
         except ValueError:
             self.infeasible = True
+            self.held[i] = self.base[i]
             self.base = np.where(keep, self.base, 0.0)
             return
         b = np.zeros(len(self.cls))
         b[keep] = shares
         self.base = b
+        self.held[:] = 0.0
 
     def update(self, st, k, horizon):
         """State for the table of epoch k; returns (z, base)."""
@@ -223,7 +228,7 @@ class GradedPunishment:
         keep = []
         blocked = False
         for i, dur, t in self.queue:                    # strict FIFO under the l_max cap
-            room = self.base[self.sus_until > k].sum() + self.base[i] <= self.l_max + 1e-12
+            room = self.base[self.sus_until > k].sum() + self.held.sum() + self.base[i] <= self.l_max + 1e-12
             if not blocked and room:
                 self.sus_until[i] = k + dur
                 self._cur_dur[i] = dur
