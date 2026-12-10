@@ -1404,6 +1404,52 @@ async fn a_leader_that_entered_on_the_commit_proof_proposes_at_once() {
 }
 
 #[tokio::test]
+async fn a_held_back_proposal_asks_for_its_block_once() {
+    // DESIGN.md §15.73. The leader of round 12 holds B11, the child of the terminal block (epochs of 10
+    // rounds), but not B10: the votes for B11 give it a QC that may be the commit proof, so it holds its proposal
+    // back and asks the signers for B11 (propose). The answers are copies of B11, and each makes it try again. It
+    // used to ask again on each of them: three more answers per answer, 2,094 requests in 3.6 s in one run, with a
+    // leader whose ledger stood still and which then handled its messages seconds late.
+    let committee = committee_with_base_port(19_600);
+    let at = |qc: QC, round: Round| {
+        let (author, secret) = leader_keys(round);
+        let block = Block::new_from_key(qc, author, round, Vec::new(), &secret);
+        if round == 10 || round == 11 { naming_next(block, &secret) } else { block }
+    };
+    let b9 = at(QC::genesis(), 9);
+    let b10 = at(qc_for(&b9), 10);
+    let b11 = at(qc_for(&b10), 11);
+
+    let (name, secret) = leader_keys(12);
+    let voters: Vec<_> = keys().into_iter().filter(|(key, _)| *key != name).take(3).collect();
+    let expected = Bytes::from(bincode::serialize(&ConsensusMessage::SyncRequest(b11.digest(), name)).unwrap());
+    // The synchronizer connects to the signer first, for the parent of B11.
+    let mut received = all_frames(committee.address(&voters[0].0).unwrap());
+    tokio::time::sleep(Duration::from_millis(20)).await;
+    let store_path = ".db_test_a_held_back_proposal_asks_for_its_block_once";
+    let (tx_core, mut rx_proposer, _rx_commit) = core_with_epochs(name, secret, committee.clone(), store_path, 10);
+    tokio::spawn(async move { while rx_proposer.recv().await.is_some() {} });
+    tx_core.send(ConsensusMessage::Propose(b11.clone())).await.unwrap();
+    for (author, secret) in &voters {
+        let vote = Vote::new_from_key(b11.digest(), b11.round, *author, secret);
+        tx_core.send(ConsensusMessage::Vote(vote)).await.unwrap();
+    }
+    for _ in 0..3 {
+        tx_core.send(ConsensusMessage::Propose(b11.clone())).await.unwrap();
+    }
+    let mut asks = 0;
+    let _ = timeout(Duration::from_millis(500), async {
+        while let Some(frame) = received.recv().await {
+            if frame == expected {
+                asks += 1;
+            }
+        }
+    })
+    .await;
+    assert_eq!(asks, 1);
+}
+
+#[tokio::test]
 async fn a_timeout_of_the_next_epoch_fetches_the_block_its_qc_certifies() {
     // The commit proof of the terminal block can reach a lagging node inside a timeout of the next epoch, when no
     // block comes (the round is stalling, and its vote may be the one missing). Without the block it certifies the

@@ -573,7 +573,7 @@ impl Core {
         matches!(self.requested.get(digest), Some(at) if at.elapsed() < REQUEST_AGAIN_AFTER)
     }
 
-    /// Whether to ask for a block of a later epoch now (and note that we do): not asked for in the last
+    /// Whether to ask for a block now, outside the synchronizer (and note that we do): not asked for in the last
     /// REQUEST_AGAIN_AFTER, and within MAX_REQUESTED blocks.
     fn ask_now(&mut self, digest: &Digest) -> bool {
         if self.asked_recently(digest) || (!self.requested.contains_key(digest) && self.requested.len() >= MAX_REQUESTED) {
@@ -1147,6 +1147,11 @@ impl Core {
     /// Near the end of an epoch our high QC may be the commit proof of the terminal block, which we can
     /// only tell once we hold the block it certifies and that block's parent (votes can arrive before the
     /// block). Then propose only when they are here, so that our block carries the right epoch; ask for them.
+    /// We ask at most once per REQUEST_AGAIN_AFTER (DESIGN.md §15.73): every block past the end of the epoch that
+    /// arrives brings us here again (handle_proposal), and the answers to the request are such blocks. While the
+    /// parent is missing -- the ledger stands still for want of an older block -- each answer would bring a request
+    /// to three signers and three more answers, thousands within seconds, and the node would handle everything else
+    /// late.
     async fn propose(&mut self, tc: Option<TC>) {
         let qc = self.high_qc.clone();
         let missing = match self.block_or_header(&qc.hash).await {
@@ -1156,7 +1161,9 @@ impl Core {
         if self.epochs.may_end(qc.round) && missing {
             debug!("Proposal for round {} waits for {}", self.round, qc.hash);
             self.pending_proposal = Some((self.round, tc));
-            self.request_certified(&qc).await;
+            if self.ask_now(&qc.hash) {
+                self.request_certified(&qc).await;
+            }
             return;
         }
         self.generate_proposal(tc).await;

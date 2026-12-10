@@ -41,8 +41,9 @@ log "start: margin 1-5"
 python3 margin.py 1-5 > results-margin/run-1-5.log 2>&1 || log "FAILED: margin.py"
 log "end:   margin 1-5 ($(grep -c FAILED results-margin/run-1-5.log) failed runs)"
 
-# 2. The drawn-leader control at n = 10 and 31.
-for nodes in 10 31; do
+# 2. The drawn-leader control at n = 10 and 31 (skipped with TTRU_N4=0: none of its runs had a timeout, DESIGN.md §15.78).
+[ "${TTRU_N4:-1}" = 0 ] && log "control n = 10, 31: skipped (TTRU_N4=0)"
+[ "${TTRU_N4:-1}" = 0 ] || for nodes in 10 31; do
   log "start: control n = $nodes, blocks 3-12"
   python3 n4pilot.py 3-12 $nodes > results-n4/run-n$nodes-rep.log 2>&1 || log "FAILED: n4pilot.py $nodes"
   log "end:   control n = $nodes ($(grep -c FAILED results-n4/run-n$nodes-rep.log) failed runs)"

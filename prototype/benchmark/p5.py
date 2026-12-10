@@ -676,7 +676,8 @@ def tgtrep():
     request. T = 11 and 16 of 31 silent, 1800 s each, 5 blocks; each block makes new keys shared by its two runs, and
     the order of the two alternates between blocks. Logs kept; statistics by widestat.py."""
     base = dict(build="trust2", nodes=31, net="base", epoch_length=25)
-    for b in range(1, 6):
+    first, _, last = (sys.argv[2] if len(sys.argv) > 2 else "1-5").partition("-")   # blocks: `1`, `2-5` (§15.78)
+    for b in range(int(first), int(last or first) + 1):
         for t in ((11, 16) if b % 2 else (16, 11)):
             run("tgt_rep", dict(scenario=f"w{t}", rep=b, **base, silent=t, keys_dir=f"keys-tgtrep/b{b}"), 1800,
                 keep_logs=f"w{t}-b{b}", extra=local_stats)
