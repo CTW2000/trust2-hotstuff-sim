@@ -1,5 +1,5 @@
-scenario,build,nodes,net,epoch_length,rep,frame,late_p,consensus_tps,consensus_latency_ms,e2e_tps,e2e_latency_ms,timeouts,client_misses,timeout_rounds,top_round,rounds_per_s,epochs,lag_median_ms,lag_max_ms,accusations_honest,honest_cut,faulty_share_end,accusations_faulty
-framers+late,trust2,10,base,25,1,2,0.1,7579,2530,7547,3137,188,0,298,464,1.9,19,166,1064,3,0,0.2,
-late,trust2,10,base,25,1,,0.1,9981,533,9940,943,101,0,191,1204,4.8,49,181,2001,3,0,,
-framers+late,trust2,10,base,25,2,2,0.1,7140,2810,7110,3490,192,0,303,452,1.8,18,217,1082,2,0,0.2,1
-late,trust2,10,base,25,2,,0.1,9780,563,9750,1016,109,0,215,1129,4.5,46,207,1192,5,0,,
+scenario,build,nodes,net,epoch_length,rep,frame,late_p,consensus_tps,consensus_latency_ms,e2e_tps,e2e_latency_ms,timeouts,client_misses,timeout_rounds,top_round,rounds_per_s,epochs,lag_median_ms,lag_max_ms,honest_cut,faulty_share_end,accusations_honest
+framers+late,trust2,10,base,25,1,2,0.1,6626,2774,6555,3354,188,0,300,455,1.8,19,295,4827,0,0.2,
+late,trust2,10,base,25,1,,0.1,9940,485,9911,860,93,0,183,1244,5.0,50,219,4668,0,,2
+framers+late,trust2,10,base,25,2,2,0.1,6933,2333,6911,2905,188,0,288,491,2.0,19,286,1067,0,0.2,1
+late,trust2,10,base,25,2,,0.1,9873,562,9868,994,107,0,201,1134,4.5,45,242,1971,0,,4

@@ -2,58 +2,55 @@
 ====================================================================================================
 Commit and progress
 ====================================================================================================
-2026-12-02 04:03:20 commit b468e48
-2026-12-02 04:03:24 kept from the fourth rerun (/home/bcds/h2h4_cache/benchmark/results-final): r7_x2 scale sync wl, the unit-test measurements
-2026-12-02 04:03:24 start: margin 1-5
-2026-12-02 08:48:06 end:   margin 1-5 (0 failed runs)
-2026-12-02 08:48:06 start: control n = 10, blocks 3-12
-2026-12-02 09:31:01 end:   control n = 10 (0 failed runs)
-2026-12-02 09:31:01 start: control n = 31, blocks 3-12
-2026-12-02 10:14:56 end:   control n = 31 (0 failed runs)
-2026-12-02 10:14:56 start: p5 r7xt
-2026-12-02 11:39:56 end:   p5 r7xt
-2026-12-02 11:39:56 start: python3 cpustat.py
-2026-12-02 11:48:05 end:   python3 cpustat.py
-2026-12-02 11:48:05 start: p5 h5live
-2026-12-02 12:42:02 end:   p5 h5live
-2026-12-02 12:42:02 start: p5 wlsat
-2026-12-02 13:19:35 end:   p5 wlsat
-2026-12-02 13:19:35 start: p5 f25
-2026-12-02 14:54:14 end:   p5 f25
-2026-12-02 14:54:14 start: p5 silent2
-2026-12-02 15:11:54 end:   p5 silent2
-2026-12-02 15:11:54 start: p5 lc
-2026-12-02 16:07:16 end:   p5 lc
-2026-12-02 16:07:16 start: p5 a3
-2026-12-02 16:44:42 end:   p5 a3
-2026-12-02 16:44:42 start: g1
-2026-12-02 16:49:24 end:   g1
-2026-12-02 16:49:24 start: p5 a1
-2026-12-02 18:10:45 end:   p5 a1
-2026-12-02 18:11:01 start: p5 r2
-2026-12-02 18:25:47 end:   p5 r2
-2026-12-02 18:25:47 start: p5 r3
-2026-12-02 19:52:47 end:   p5 r3
-2026-12-02 19:52:47 start: p5 r3
-2026-12-02 21:19:53 end:   p5 r3
-2026-12-02 21:19:53 start: p5 r4
-2026-12-02 21:34:48 end:   p5 r4
-2026-12-02 21:34:48 start: p5 r4k
-2026-12-02 21:39:56 end:   p5 r4k
-2026-12-02 21:39:56 start: p5 r34x
-2026-12-02 21:58:19 end:   p5 r34x
-2026-12-02 21:58:19 start: python3 otxcpu.py
-2026-12-02 22:01:12 end:   python3 otxcpu.py
-2026-12-02 22:01:12 start: p5 thr
-2026-12-02 23:04:55 end:   p5 thr
-2026-12-02 23:04:55 start: p5 thr2
-2026-12-02 23:48:25 end:   p5 thr2
-2026-12-02 23:48:25 start: p5 tgt
-2026-12-03 00:21:13 end:   p5 tgt
-2026-12-03 00:21:13 start: forks within one epoch
-2026-12-03 00:39:28 end:   forks within one epoch
-2026-12-03 00:39:28 start: forks across epochs with packages
-2026-12-03 01:04:59 end:   forks across epochs with packages
+2026-12-10 16:04:58 commit 19ba7a9
+2026-12-10 16:04:59 kept from the fourth rerun (/home/bcds/h2h4_cache/benchmark/results-final): r7_x2 scale sync wl, the unit-test measurements
+2026-12-10 16:04:59 start: margin 1-5
+2026-12-10 20:49:37 end:   margin 1-5 (0 failed runs)
+2026-12-10 20:49:37 control n = 10, 31: skipped (TTRU_N4=0)
+2026-12-10 20:49:37 start: p5 r7xt
+2026-12-10 22:14:34 end:   p5 r7xt
+2026-12-10 22:14:34 start: python3 cpustat.py
+2026-12-10 22:22:42 end:   python3 cpustat.py
+2026-12-10 22:22:42 start: p5 h5live
+2026-12-10 23:16:41 end:   p5 h5live
+2026-12-10 23:16:41 start: p5 wlsat
+2026-12-10 23:54:22 end:   p5 wlsat
+2026-12-10 23:54:22 start: p5 f25
+2026-12-11 01:29:05 end:   p5 f25
+2026-12-11 01:29:05 start: p5 silent2
+2026-12-11 01:46:45 end:   p5 silent2
+2026-12-11 01:46:45 start: p5 lc
+2026-12-11 02:42:10 end:   p5 lc
+2026-12-11 02:42:10 start: p5 a3
+2026-12-11 03:19:39 end:   p5 a3
+2026-12-11 03:19:39 start: g1
+2026-12-11 03:24:21 end:   g1
+2026-12-11 03:24:21 start: p5 a1
+2026-12-11 04:45:54 end:   p5 a1
+2026-12-11 04:46:12 start: p5 r2
+2026-12-11 05:00:59 end:   p5 r2
+2026-12-11 05:00:59 start: p5 r3
+2026-12-11 06:28:01 end:   p5 r3
+2026-12-11 06:28:01 start: p5 r3
+2026-12-11 07:55:04 end:   p5 r3
+2026-12-11 07:55:04 start: p5 r4
+2026-12-11 08:10:02 end:   p5 r4
+2026-12-11 08:10:02 start: p5 r4k
+2026-12-11 08:15:11 end:   p5 r4k
+2026-12-11 08:15:11 start: p5 r34x
+2026-12-11 08:33:33 end:   p5 r34x
+2026-12-11 08:33:33 start: python3 otxcpu.py
+2026-12-11 08:36:26 end:   python3 otxcpu.py
+2026-12-11 08:36:26 start: p5 thr
+2026-12-11 09:40:08 end:   p5 thr
+2026-12-11 09:40:08 start: p5 thr2
+2026-12-11 10:23:40 end:   p5 thr2
+2026-12-11 10:23:40 start: p5 tgt
+2026-12-11 10:56:25 end:   p5 tgt
+2026-12-11 10:56:25 start: forks within one epoch
+2026-12-11 11:14:39 end:   forks within one epoch
+2026-12-11 11:14:39 start: forks across epochs with packages
+2026-12-11 11:40:09 end:   forks across epochs with packages
 
 ====================================================================================================
 §6.2 Overhead: normal case and throughput-latency curve (r7stat.py)
@@ -74,39 +71,39 @@ n=31 wide e2e 592 / 603 ms (+1.9%), timeouts max 0, e2e tx/s 9873-9922
 with delay: e2e change +0.3% to +17.1%
 
 ## Throughput-latency (108 runs)
-n=4    50000: baseline 49667 tx/s 327 ms timeouts [0, 0, 0]; trust2 49836 tx/s 336 ms timeouts [0, 0, 0]; change +2.8%
-n=4   100000: baseline 99483 tx/s 334 ms timeouts [0, 0, 0]; trust2 99530 tx/s 345 ms timeouts [0, 0, 0]; change +3.3%
-n=4   200000: baseline 198582 tx/s 365 ms timeouts [0, 0, 0]; trust2 198468 tx/s 375 ms timeouts [0, 0, 0]; change +2.7%
-n=4   300000: baseline 287357 tx/s 403 ms timeouts [5, 5, 4]; trust2 272275 tx/s 581 ms timeouts [5, 5, 5]
-n=4   350000: baseline 309667 tx/s 438 ms timeouts [13, 14, 14]; trust2 328205 tx/s 485 ms timeouts [13, 1, 13]
-n=4   400000: baseline 265410 tx/s 1009 ms timeouts [2, 18, 7]; trust2 28941 tx/s 0 ms timeouts [27, 28, 24]
+n=4    50000: baseline 49682 tx/s 328 ms timeouts [0, 0, 0]; trust2 49751 tx/s 331 ms timeouts [0, 0, 0]; change +0.9%
+n=4   100000: baseline 99448 tx/s 333 ms timeouts [0, 0, 0]; trust2 99592 tx/s 346 ms timeouts [0, 0, 0]; change +3.9%
+n=4   200000: baseline 198681 tx/s 364 ms timeouts [0, 0, 0]; trust2 198382 tx/s 377 ms timeouts [0, 0, 0]; change +3.6%
+n=4   300000: baseline 286566 tx/s 400 ms timeouts [5, 4, 5]; trust2 286247 tx/s 420 ms timeouts [5, 3, 5]
+n=4   350000: baseline 308672 tx/s 463 ms timeouts [12, 12, 14]; trust2 312892 tx/s 473 ms timeouts [6, 12, 2]
+n=4   400000: baseline 52269 tx/s 6588 ms timeouts [5, 22, 4]; trust2 - tx/s - ms timeouts [10, 23, 30]
 n=4  highest rate without timeouts: baseline 200000, trust2 200000
-n=10   25000: baseline 24771 tx/s 332 ms timeouts [0, 0, 0]; trust2 24833 tx/s 332 ms timeouts [0, 0, 0]; change +0.0%
-n=10   50000: baseline 49773 tx/s 328 ms timeouts [0, 0, 0]; trust2 49753 tx/s 334 ms timeouts [0, 0, 0]; change +1.8%
-n=10  100000: baseline 99308 tx/s 350 ms timeouts [0, 0, 0]; trust2 99492 tx/s 360 ms timeouts [0, 0, 0]; change +2.9%
-n=10  150000: baseline 148339 tx/s 509 ms timeouts [0, 0, 0]; trust2 147936 tx/s 572 ms timeouts [0, 0, 0]; change +12.4%
-n=10  175000: baseline 147005 tx/s 814 ms timeouts [13, 17, 20]; trust2 152874 tx/s 1046 ms timeouts [5, 20, 17]
-n=10  200000: baseline 56071 tx/s 2721 ms timeouts [24, 27, 21]; trust2 13327 tx/s 7857 ms timeouts [17, 26, 16]
+n=10   25000: baseline 24811 tx/s 327 ms timeouts [0, 0, 0]; trust2 24784 tx/s 332 ms timeouts [0, 0, 0]; change +1.5%
+n=10   50000: baseline 49686 tx/s 329 ms timeouts [0, 0, 0]; trust2 49766 tx/s 335 ms timeouts [0, 0, 0]; change +1.8%
+n=10  100000: baseline 99449 tx/s 343 ms timeouts [0, 0, 0]; trust2 99366 tx/s 362 ms timeouts [0, 0, 0]; change +5.5%
+n=10  150000: baseline 148240 tx/s 494 ms timeouts [0, 0, 0]; trust2 147415 tx/s 601 ms timeouts [0, 0, 0]; change +21.7%
+n=10  175000: baseline 138710 tx/s 894 ms timeouts [16, 19, 17]; trust2 68849 tx/s 1789 ms timeouts [11, 19, 18]
+n=10  200000: baseline 7762 tx/s 13410 ms timeouts [17, 21, 7]; trust2 48405 tx/s 3257 ms timeouts [26, 27, 4]
 n=10 highest rate without timeouts: baseline 150000, trust2 150000
-n=31   20000: baseline 19876 tx/s 331 ms timeouts [0, 0, 0]; trust2 19927 tx/s 342 ms timeouts [0, 0, 0]; change +3.3%
-n=31   30000: baseline 29832 tx/s 334 ms timeouts [0, 0, 0]; trust2 29841 tx/s 347 ms timeouts [0, 0, 0]; change +3.9%
-n=31   40000: baseline 39681 tx/s 355 ms timeouts [0, 0, 0]; trust2 39666 tx/s 374 ms timeouts [0, 0, 0]; change +5.4%
-n=31   50000: baseline 49702 tx/s 437 ms timeouts [0, 1, 1]; trust2 49664 tx/s 491 ms timeouts [2, 1, 1]
-n=31   60000: baseline 57267 tx/s 929 ms timeouts [4, 3, 3]; trust2 55052 tx/s 900 ms timeouts [6, 5, 6]
-n=31   70000: baseline 60748 tx/s 1035 ms timeouts [14, 11, 12]; trust2 57186 tx/s 1020 ms timeouts [11, 7, 21]
+n=31   20000: baseline 19891 tx/s 327 ms timeouts [0, 0, 0]; trust2 19861 tx/s 341 ms timeouts [0, 0, 0]; change +4.3%
+n=31   30000: baseline 29833 tx/s 345 ms timeouts [0, 0, 0]; trust2 29802 tx/s 352 ms timeouts [0, 0, 0]; change +2.0%
+n=31   40000: baseline 39668 tx/s 358 ms timeouts [0, 0, 0]; trust2 39697 tx/s 377 ms timeouts [0, 0, 0]; change +5.3%
+n=31   50000: baseline 49729 tx/s 653 ms timeouts [3, 3, 1]; trust2 49697 tx/s 440 ms timeouts [0, 0, 1]
+n=31   60000: baseline 56131 tx/s 742 ms timeouts [5, 5, 5]; trust2 54080 tx/s 898 ms timeouts [5, 7, 4]
+n=31   70000: baseline 48468 tx/s 950 ms timeouts [13, 11, 21]; trust2 47573 tx/s 1267 ms timeouts [15, 17, 14]
 n=31 highest rate without timeouts: baseline 40000, trust2 40000
-cells without timeouts in both builds: 10, latency change +0.0% to +12.4%
-  cpu: n=4 rate=200000 cores=7.35 throttled=0.0%
-  cpu: n=4 rate=350000 cores=10.57 throttled=19.5%
-  cpu: n=4 rate=400000 cores=10.08 throttled=60.5%
-  cpu: n=10 rate=100000 cores=6.91 throttled=20.0%
-  cpu: n=10 rate=150000 cores=11.12 throttled=76.0%
-  cpu: n=10 rate=175000 cores=11.89 throttled=96.0%
-  cpu: n=31 rate=40000 cores=6.94 throttled=16.0%
-  cpu: n=31 rate=50000 cores=8.48 throttled=30.0%
-  cpu: n=31 rate=60000 cores=9.47 throttled=51.5%
-  cpu: n=31 rate=70000 cores=10.35 throttled=73.5%
-  cpu: n=100 rate=2000 cores=4.24 throttled=0.0%
+cells without timeouts in both builds: 10, latency change +0.9% to +21.7%
+  cpu: n=4 rate=200000 cores=7.36 throttled=0.0%
+  cpu: n=4 rate=350000 cores=10.17 throttled=20.5%
+  cpu: n=4 rate=400000 cores=10.07 throttled=56.0%
+  cpu: n=10 rate=100000 cores=7.0 throttled=20.5%
+  cpu: n=10 rate=150000 cores=11.22 throttled=79.5%
+  cpu: n=10 rate=175000 cores=11.93 throttled=96.5%
+  cpu: n=31 rate=40000 cores=6.92 throttled=16.5%
+  cpu: n=31 rate=50000 cores=8.0 throttled=26.0%
+  cpu: n=31 rate=60000 cores=9.94 throttled=47.0%
+  cpu: n=31 rate=70000 cores=10.83 throttled=75.5%
+  cpu: n=100 rate=2000 cores=4.25 throttled=0.0%
 
 ====================================================================================================
 §6.2 Scale: baseline -> Trust 2.0
@@ -129,9 +126,9 @@ cells without timeouts in both builds: 10, latency change +0.0% to +12.4%
 ====================================================================================================
 §6.3 Two-table counting: H5 on -> off
 ====================================================================================================
-  scenario=framers+late (runs 5+5): rounds_per_s 1.7 [1.5-1.7] -> 1.5 [1.4-1.6] (-11.8%); timeouts 97 [96-101] -> 99 [96-101] (+2.1%); stalls 105 [105-110] -> 108 [105-111] (+2.9%); stalls_near 20 [17-24] -> 20 [15-22] (+0.0%); e2e_latency_ms 3762 [2611-4557] -> 3933 [2958-5477] (+4.5%)
-  scenario=none (runs 5+5): rounds_per_s 9 [8.9-9] -> 9 [8.9-9] (+0.0%); timeouts 0 -> 0 (-); stalls 0 -> 0 (-); stalls_near 0 -> 0 (-); e2e_latency_ms 340 [338-342] -> 340 [339-343] (+0.0%)
-  scenario=silent (runs 5+5): rounds_per_s 6.1 [6-6.6] -> 6.4 [5.9-6.6] (+4.9%); timeouts 25 [19-27] -> 24 [21-28] (-4.0%); stalls 33 [26-34] -> 30 [26-35] (-9.1%); stalls_near 7 [0-12] -> 8 [6-10] (+14.3%); e2e_latency_ms 727 [609-775] -> 790 [631-870] (+8.7%)
+  scenario=framers+late (runs 5+5): rounds_per_s 1.6 [1.5-1.6] -> 1.4 [1.4-1.6] (-12.5%); timeouts 98 [96-99] -> 99 [97-102] (+1.0%); stalls 107 [106-108] -> 108 [107-111] (+0.9%); stalls_near 19 [17-21] -> 21 [16-24] (+10.5%); e2e_latency_ms 4200 [3658-5988] -> 4386 [3907-5461] (+4.4%)
+  scenario=none (runs 5+5): rounds_per_s 9 -> 9 [8.9-9.1] (+0.0%); timeouts 0 -> 0 (-); stalls 0 -> 0 (-); stalls_near 0 -> 0 (-); e2e_latency_ms 339 [338-341] -> 342 [336-344] (+0.9%)
+  scenario=silent (runs 5+5): rounds_per_s 6 [5.2-6.2] -> 6.1 [5.7-6.6] (+1.7%); timeouts 28 [25-34] -> 27 [20-30] (-3.6%); stalls 34 [32-44] -> 33 [26-38] (-2.9%); stalls_near 6 [4-10] -> 6 [6-11] (+0.0%); e2e_latency_ms 871 [762-930] -> 737 [686-848] (-15.4%)
 
 ====================================================================================================
 §6.3 Database workloads: baseline -> Trust 2.0
@@ -153,33 +150,33 @@ cells without timeouts in both builds: 10, latency change +0.0% to +12.4%
 ====================================================================================================
 §6.3 Saturation under the workloads: baseline -> Trust 2.0
 ====================================================================================================
-  workload=smallbank, rate=20000 (runs 2+2): e2e_tps 19867 [19855-19879] -> 19876.5 [19870-19883] (+0.0%); e2e_latency_ms 340 [337-343] -> 349 [348-350] (+2.6%); consensus_latency_ms 234 [231-237] -> 238 [237-239] (+1.7%); timeouts 0 -> 0 (-); exec_us_per_tx 1.293 [1.281-1.305] -> 1.3125 [1.309-1.316] (+1.5%); exec_state_mismatches 0 -> 0 (-)
-  workload=smallbank, rate=30000 (runs 2+2): e2e_tps 29815 [29764-29866] -> 29875 [29858-29892] (+0.2%); e2e_latency_ms 353 [351-355] -> 370 [366-374] (+4.8%); consensus_latency_ms 241 [239-243] -> 251 [248-254] (+4.1%); timeouts 0 -> 0 (-); exec_us_per_tx 1.608 [1.556-1.66] -> 1.667 [1.639-1.695] (+3.7%); exec_state_mismatches 0 -> 0 (-)
-  workload=smallbank, rate=40000 (runs 2+2): e2e_tps 39543 [39542-39544] -> 39530 [39466-39594] (-0.0%); e2e_latency_ms 370 [365-375] -> 408 [406-410] (+10.3%); consensus_latency_ms 249.5 [246-253] -> 276 [273-279] (+10.6%); timeouts 0 -> 0 (-); exec_us_per_tx 2.3685 [2.349-2.388] -> 2.5325 [2.531-2.534] (+6.9%); exec_state_mismatches 0 -> 0 (-)
-  workload=smallbank, rate=50000 (runs 2+2): e2e_tps 34753 [19691-49815] -> 44456.5 [39281-49632] (+27.9%); e2e_latency_ms 1416.5 [668-2165] -> 708.5 [708-709] (-50.0%); consensus_latency_ms 970 [432-1508] -> 446.5 [442-451] (-54.0%); timeouts 8 [1-15] -> 4 [2-6] (-50.0%); exec_us_per_tx 10.336 [5.357-15.315] -> 5.8335 [5.419-6.248] (-43.6%); exec_state_mismatches 0 -> 0 (-)
-  workload=smallbank, rate=60000 (runs 2+2): e2e_tps 54698 [53761-55635] -> 48619 [48320-48918] (-11.1%); e2e_latency_ms 529.5 [511-548] -> 1039 [1030-1048] (+96.2%); consensus_latency_ms 355.5 [334-377] -> 644 [593-695] (+81.2%); timeouts 12.5 [11-14] -> 11.5 [11-12] (-8.0%); exec_us_per_tx 6.4125 [6.122-6.703] -> 9.797 [8.872-10.722] (+52.8%); exec_state_mismatches 0 -> 0 (-)
-  workload=smallbank, rate=70000 (runs 2+2): e2e_tps 32806 [0-65612] -> 22783.5 [0-45567] (-30.6%); e2e_latency_ms 1066 [0-2132] -> 1390 [0-2780] (+30.4%); consensus_latency_ms 787 [0-1574] -> 1042 [0-2084] (+32.4%); timeouts 21 [15-27] -> 11.5 [5-18] (-45.2%); exec_us_per_tx 15.0205 [10.001-20.04] -> 30.728 [14.665-46.791] (+104.6%); exec_state_mismatches 0 -> 0 (-)
-  workload=ycsb-a, rate=20000 (runs 2+2): e2e_tps 19850.5 [19843-19858] -> 19920 [19903-19937] (+0.4%); e2e_latency_ms 338 [335-341] -> 351 [347-355] (+3.8%); consensus_latency_ms 233 [230-236] -> 239 [237-241] (+2.6%); timeouts 0 -> 0 (-); exec_us_per_tx 1.316 [1.312-1.32] -> 1.334 [1.323-1.345] (+1.4%); exec_state_mismatches 0 -> 0 (-)
-  workload=ycsb-a, rate=30000 (runs 2+2): e2e_tps 29880 [29863-29897] -> 29842 [29807-29877] (-0.1%); e2e_latency_ms 342.5 [339-346] -> 368 (+7.4%); consensus_latency_ms 234 [231-237] -> 249.5 [249-250] (+6.6%); timeouts 0 -> 0 (-); exec_us_per_tx 1.687 [1.67-1.704] -> 1.7325 [1.73-1.735] (+2.7%); exec_state_mismatches 0 -> 0 (-)
-  workload=ycsb-a, rate=40000 (runs 2+2): e2e_tps 39384.5 [39319-39450] -> 39365 [39296-39434] (-0.0%); e2e_latency_ms 382 [374-390] -> 487 [400-574] (+27.5%); consensus_latency_ms 260 [253-267] -> 299.5 [269-330] (+15.2%); timeouts 0 -> 1.5 [0-3] (-); exec_us_per_tx 2.4485 [2.395-2.502] -> 2.822 [2.556-3.088] (+15.3%); exec_state_mismatches 0 -> 0 (-)
-  workload=ycsb-a, rate=50000 (runs 2+2): e2e_tps 45443 [41137-49749] -> 46357.5 [43040-49675] (+2.0%); e2e_latency_ms 891.5 [714-1069] -> 844.5 [696-993] (-5.3%); consensus_latency_ms 541.5 [451-632] -> 552.5 [438-667] (+2.0%); timeouts 4.5 [2-7] -> 5 [2-8] (+11.1%); exec_us_per_tx 5.113 [4.621-5.605] -> 6.306 [5.184-7.428] (+23.3%); exec_state_mismatches 0 -> 0 (-)
-  workload=ycsb-a, rate=60000 (runs 2+2): e2e_tps 45550.5 [41804-49297] -> 55494.5 [55069-55920] (+21.8%); e2e_latency_ms 919.5 [603-1236] -> 1069 [931-1207] (+16.3%); consensus_latency_ms 659 [451-867] -> 680.5 [565-796] (+3.3%); timeouts 14.5 [14-15] -> 11.5 [11-12] (-20.7%); exec_us_per_tx 8.232 [6.1-10.364] -> 11.134 [9.547-12.721] (+35.3%); exec_state_mismatches 0 -> 0 (-)
-  workload=ycsb-a, rate=70000 (runs 2+2): e2e_tps 33980 [0-67960] -> 12539.5 [0-25079] (-63.1%); e2e_latency_ms 519 [0-1038] -> 819.5 [0-1639] (+57.9%); consensus_latency_ms 414 [0-828] -> 484.5 [0-969] (+17.0%); timeouts 21 [16-26] -> 14 [5-23] (-33.3%); exec_us_per_tx 18.8185 [14.702-22.935] -> 11.9875 [9.058-14.917] (-36.3%); exec_state_mismatches 0 -> 0 (-)
+  workload=smallbank, rate=20000 (runs 2+2): e2e_tps 19900 [19889-19911] -> 19881.5 [19849-19914] (-0.1%); e2e_latency_ms 337 [332-342] -> 349.5 [347-352] (+3.7%); consensus_latency_ms 231.5 [227-236] -> 238 [236-240] (+2.8%); timeouts 0 -> 0 (-); exec_us_per_tx 1.305 [1.302-1.308] -> 1.3495 [1.335-1.364] (+3.4%); exec_state_mismatches 0 -> 0 (-)
+  workload=smallbank, rate=30000 (runs 2+2): e2e_tps 29816 [29804-29828] -> 29957.5 [29882-30033] (+0.5%); e2e_latency_ms 357.5 [357-358] -> 370 [369-371] (+3.5%); consensus_latency_ms 245.5 [245-246] -> 251.5 [251-252] (+2.4%); timeouts 0 -> 0 (-); exec_us_per_tx 1.654 [1.652-1.656] -> 1.691 [1.668-1.714] (+2.2%); exec_state_mismatches 0 -> 0 (-)
+  workload=smallbank, rate=40000 (runs 2+2): e2e_tps 39621 [39561-39681] -> 39742 [39624-39860] (+0.3%); e2e_latency_ms 377 [370-384] -> 409 [405-413] (+8.5%); consensus_latency_ms 256 [251-261] -> 277.5 [276-279] (+8.4%); timeouts 0 -> 0 (-); exec_us_per_tx 2.3585 [2.3-2.417] -> 2.3755 [2.364-2.387] (+0.7%); exec_state_mismatches 0 -> 0 (-)
+  workload=smallbank, rate=50000 (runs 2+2): e2e_tps 45993 [42196-49790] -> 45448.5 [43258-47639] (-1.2%); e2e_latency_ms 680.5 [597-764] -> 1301.5 [1085-1518] (+91.3%); consensus_latency_ms 423.5 [375-472] -> 755.5 [615-896] (+78.4%); timeouts 4 [3-5] -> 9 (+125.0%); exec_us_per_tx 5.8095 [4.967-6.652] -> 7.9515 [7.858-8.045] (+36.9%); exec_state_mismatches 0 -> 0 (-)
+  workload=smallbank, rate=60000 (runs 2+2): e2e_tps 52209 [49334-55084] -> 53990 [50056-57924] (+3.4%); e2e_latency_ms 1109.5 [1027-1192] -> 1379.5 [1198-1561] (+24.3%); consensus_latency_ms 690 [596-784] -> 875 [739-1011] (+26.8%); timeouts 13.5 [13-14] -> 14 [12-16] (+3.7%); exec_us_per_tx 10.9915 [10.591-11.392] -> 12.7235 [12.558-12.889] (+15.8%); exec_state_mismatches 0 -> 0 (-)
+  workload=smallbank, rate=70000 (runs 2+2): e2e_tps 26058 [0-52116] -> 48685 [37421-59949] (+86.8%); e2e_latency_ms 505 [0-1010] -> 2782 [1918-3646] (+450.9%); consensus_latency_ms 277.5 [0-555] -> 1811.5 [1203-2420] (+552.8%); timeouts 22 [19-25] -> 23.5 [23-24] (+6.8%); exec_us_per_tx 10.973 [7.902-14.044] -> 18.4165 [17.732-19.101] (+67.8%); exec_state_mismatches 0 -> 0 (-)
+  workload=ycsb-a, rate=20000 (runs 2+2): e2e_tps 19861.5 [19860-19863] -> 19862.5 [19846-19879] (+0.0%); e2e_latency_ms 331.5 [330-333] -> 349 (+5.3%); consensus_latency_ms 227.5 [226-229] -> 238.5 [238-239] (+4.8%); timeouts 0 -> 0 (-); exec_us_per_tx 1.2855 [1.285-1.286] -> 1.3485 [1.334-1.363] (+4.9%); exec_state_mismatches 0 -> 0 (-)
+  workload=ycsb-a, rate=30000 (runs 2+2): e2e_tps 29836 [29801-29871] -> 29811 [29777-29845] (-0.1%); e2e_latency_ms 350.5 [350-351] -> 367 [360-374] (+4.7%); consensus_latency_ms 240.5 [240-241] -> 249.5 [245-254] (+3.7%); timeouts 0 -> 0 (-); exec_us_per_tx 1.6965 [1.681-1.712] -> 1.78 [1.729-1.831] (+4.9%); exec_state_mismatches 0 -> 0 (-)
+  workload=ycsb-a, rate=40000 (runs 2+2): e2e_tps 39505.5 [39473-39538] -> 39605.5 [39498-39713] (+0.3%); e2e_latency_ms 375.5 [375-376] -> 406.5 [404-409] (+8.3%); consensus_latency_ms 255.5 [255-256] -> 274.5 [272-277] (+7.4%); timeouts 0 -> 0 (-); exec_us_per_tx 2.435 [2.312-2.558] -> 2.6325 [2.585-2.68] (+8.1%); exec_state_mismatches 0 -> 0 (-)
+  workload=ycsb-a, rate=50000 (runs 2+2): e2e_tps 46359.5 [46064-46655] -> 47016 [44979-49053] (+1.4%); e2e_latency_ms 1004.5 [976-1033] -> 913.5 [894-933] (-9.1%); consensus_latency_ms 647 [635-659] -> 570 [541-599] (-11.9%); timeouts 6.5 [6-7] -> 5.5 [4-7] (-15.4%); exec_us_per_tx 6.478 [5.906-7.05] -> 6.4835 [6.025-6.942] (+0.1%); exec_state_mismatches 0 -> 0 (-)
+  workload=ycsb-a, rate=60000 (runs 2+2): e2e_tps 49649.5 [45871-53428] -> 47276.5 [43833-50720] (-4.8%); e2e_latency_ms 913 [638-1188] -> 1114.5 [817-1412] (+22.1%); consensus_latency_ms 606.5 [439-774] -> 752.5 [544-961] (+24.1%); timeouts 16 -> 15.5 [13-18] (-3.1%); exec_us_per_tx 9.569 [8.395-10.743] -> 12.1775 [11.077-13.278] (+27.3%); exec_state_mismatches 0 -> 0 (-)
+  workload=ycsb-a, rate=70000 (runs 2+2): e2e_tps 45164 [27521-62807] -> 33445.5 [0-66891] (-25.9%); e2e_latency_ms 1853.5 [1306-2401] -> 1115 [0-2230] (-39.8%); consensus_latency_ms 1403.5 [946-1861] -> 816 [0-1632] (-41.9%); timeouts 12.5 [6-19] -> 24 [22-26] (+92.0%); exec_us_per_tx 15.898 [13.671-18.125] -> 14.0775 [5.7-22.455] (-11.5%); exec_state_mismatches 0 -> 0 (-)
 
 ====================================================================================================
 §6.2/§6.4 Late messages: effect sizes (stats_a4.py; batches f25_late and lc)
 ====================================================================================================
-10% late, Trust 2.0 vs baseline, e2e_latency_ms (batches f25_late, lc): +4.4% [+0.6%, +11.7%], stratified permutation p = 0.037, inside +-10%: no  (n = 10v10 + 10v10)
-10% late, Trust 2.0 vs baseline, rounds_per_s (batches f25_late, lc): -2.6% [-4.8%, +0.8%], stratified permutation p = 0.079, inside +-10%: yes  (n = 10v10 + 10v10)
-10% late, Trust 2.0 vs baseline, timeouts (batches f25_late, lc): +8.8% [-3.9%, +25.2%], stratified permutation p = 0.167, inside +-10%: no  (n = 10v10 + 10v10)
-10% late, Trust 2.0 single epoch vs baseline, e2e_latency_ms (lc): -3.0% [-8.0%, +3.7%], stratified permutation p = 0.437, inside +-10%: yes  (n = 10v10)
-10% late, Trust 2.0 single epoch vs baseline, rounds_per_s (lc): +2.3% [-4.5%, +4.7%], stratified permutation p = 0.541, inside +-10%: yes  (n = 10v10)
-10% late, Trust 2.0 single epoch vs baseline, timeouts (lc): -13.5% [-17.9%, +5.7%], stratified permutation p = 0.176, inside +-10%: no  (n = 10v10)
+10% late, Trust 2.0 vs baseline, e2e_latency_ms (batches f25_late, lc): +11.8% [+0.8%, +18.3%], stratified permutation p = 0.010, inside +-10%: no  (n = 10v10 + 10v10)
+10% late, Trust 2.0 vs baseline, rounds_per_s (batches f25_late, lc): -4.1% [-7.8%, -0.4%], stratified permutation p = 0.008, inside +-10%: yes  (n = 10v10 + 10v10)
+10% late, Trust 2.0 vs baseline, timeouts (batches f25_late, lc): +22.2% [+3.3%, +41.0%], stratified permutation p = 0.010, inside +-10%: no  (n = 10v10 + 10v10)
+10% late, Trust 2.0 single epoch vs baseline, e2e_latency_ms (lc): +0.9% [-7.0%, +10.1%], stratified permutation p = 0.859, inside +-10%: no  (n = 10v10)
+10% late, Trust 2.0 single epoch vs baseline, rounds_per_s (lc): +0.0% [-4.3%, +2.3%], stratified permutation p = 1.000, inside +-10%: yes  (n = 10v10)
+10% late, Trust 2.0 single epoch vs baseline, timeouts (lc): +0.0% [-22.9%, +20.0%], stratified permutation p = 1.000, inside +-10%: no  (n = 10v10)
 
 ====================================================================================================
 §6.4 Silent leaders, both builds (fin_silent): baseline -> Trust 2.0
 ====================================================================================================
-  scenario=silent (runs 5+5): timeouts 57 [57-60] -> 24 [22-29] (-57.9%); rounds_per_s 3.3 [3.2-3.3] -> 6.2 [5.9-6.3] (+87.9%); e2e_latency_ms 1732 [1170-1856] -> 793 [688-914] (-54.2%)
+  scenario=silent (runs 5+5): timeouts 57 [57-59] -> 25 [21-26] (-56.1%); rounds_per_s 3.4 [3.3-3.4] -> 6 [5.8-6.1] (+76.5%); e2e_latency_ms 1168 [1079-1176] -> 702 [594-778] (-39.9%)
 
 ====================================================================================================
 §6.4 Leader rules: see results-rmain/rmainstat.md and rmainextra.md (DESIGN.md §15.53)
@@ -189,24 +186,24 @@ cells without timeouts in both builds: 10, latency change +0.0% to +12.4%
 §6.5 Forks within one epoch
 ====================================================================================================
 fork.jsonl: 18 runs
-  s1 equal: runs 3, forked 3; adjudications 6, all Byzantine members named in 6, honest blamed 0, evidence E1 2 / E3 4 / E4 0 adjudications, cases ['B', 'C3'], no attribution 0, share 0.368421, licensed 7
-  s1 weighted: runs 3, forked 3; adjudications 6, all Byzantine members named in 6, honest blamed 0, evidence E1 2 / E3 4 / E4 0 adjudications, cases ['B', 'C3'], no attribution 0, share 0.363888, licensed 3
+  s1 equal: runs 3, forked 3; adjudications 6, all Byzantine members named in 6, honest blamed 0, evidence E1 4 / E3 2 / E4 0 adjudications, cases ['B', 'C1', 'C3'], no attribution 0, share 0.368421, licensed 7
+  s1 weighted: runs 3, forked 3; adjudications 6, all Byzantine members named in 6, honest blamed 0, evidence E1 2 / E3 4 / E4 0 adjudications, cases ['C1', 'C3'], no attribution 0, share 0.363888, licensed 3
   s2 equal: runs 3, forked 3; adjudications 6, all Byzantine members named in 6, honest blamed 0, evidence E1 0 / E3 6 / E4 0 adjudications, cases ['C3'], no attribution 0, share 0.368421, licensed 7
   s2 weighted: runs 3, forked 3; adjudications 6, all Byzantine members named in 6, honest blamed 0, evidence E1 0 / E3 6 / E4 0 adjudications, cases ['C3'], no attribution 0, share 0.363888, licensed 3
   s3 equal: runs 3, forked 3; adjudications 6, all Byzantine members named in 0, honest blamed 0, evidence E1 0 / E3 0 / E4 0 adjudications, cases ['C3'], no attribution 6, share -, licensed -
-  s3 weighted: runs 3, forked 2; adjudications 4, all Byzantine members named in 0, honest blamed 0, evidence E1 0 / E3 0 / E4 0 adjudications, cases ['C3'], no attribution 4, share -, licensed -
+  s3 weighted: runs 3, forked 3; adjudications 6, all Byzantine members named in 0, honest blamed 0, evidence E1 0 / E3 0 / E4 0 adjudications, cases ['C3'], no attribution 6, share -, licensed -
 
 ====================================================================================================
 §6.5 Forks across epochs, with evidence packages
 ====================================================================================================
 fork_package.jsonl: 18 runs
-  s1 equal: runs 6, forked 6; adjudications 12, all Byzantine members named in 12, honest blamed 0, evidence E1 4 / E3 8 / E4 0 adjudications, cases ['B', 'C1', 'C3'], no attribution 0, share 0.368421, licensed 7
-  s1 weighted: runs 6, forked 6; adjudications 12, all Byzantine members named in 12, honest blamed 0, evidence E1 8 / E3 4 / E4 0 adjudications, cases ['A', 'B', 'C1', 'C3'], no attribution 0, share 0.363888, licensed 3
+  s1 equal: runs 6, forked 6; adjudications 12, all Byzantine members named in 12, honest blamed 0, evidence E1 6 / E3 6 / E4 0 adjudications, cases ['B', 'C1', 'C2', 'C3'], no attribution 0, share 0.368421, licensed 7
+  s1 weighted: runs 6, forked 6; adjudications 12, all Byzantine members named in 12, honest blamed 0, evidence E1 4 / E3 8 / E4 0 adjudications, cases ['A', 'C2', 'C3'], no attribution 0, share 0.363888, licensed 3
   s2 equal: runs 6, forked 6; adjudications 12, all Byzantine members named in 12, honest blamed 0, evidence E1 0 / E3 12 / E4 0 adjudications, cases ['C3'], no attribution 0, share 0.368421, licensed 7
-  epochs of the fork: 255 [237-257]; tables agree in 36 of 36 adjudications
-  packages: 36, bytes 771066 [721710-787644], links 255 [237-257]; accepted 36 of 36, same as forensics 36, honest blamed 0, culprit weight 36.8 [36.4-36.8]%
-  H2 scan over 72 directions: blocks 3466, declaring the judge's table 2008, of those off the judge's terminal block 1518; runs with such blocks 17
-  E2 scan: blocks 1040, declaring another table 268, honest voters an own-table judgment would name 94, honest voters named by the declared table 0
+  epochs of the fork: 254 [242-258]; tables agree in 36 of 36 adjudications
+  packages: 36, bytes 769988 [733911-788902], links 254 [242-258]; accepted 36 of 36, same as forensics 36, honest blamed 0, culprit weight 36.8 [36.4-36.8]%
+  H2 scan over 72 directions: blocks 3122, declaring the judge's table 1952, of those off the judge's terminal block 1432; runs with such blocks 16
+  E2 scan: blocks 1058, declaring another table 280, honest voters an own-table judgment would name 108, honest voters named by the declared table 0
 
 ====================================================================================================
 Other batches: see the tables of `p5.py report` and the .stat files
