@@ -45,7 +45,7 @@ This file maps the claims of the paper (TruStuff, submitted to ACM CCS 2027; "Tr
 | End-to-end latency with injected delay: 10,000 tx/s for 4 to 31 members, 2,000 tx/s for 31 to 100 | `results-final/r7_x2.csv`, `scale.csv`; `results-n4/` (baselines with drawn leaders, `n4repstat.md`); DESIGN §15.70 |
 | The highest load without timeouts is the same for both versions | `results-final/r7_xt.csv`, `r7_xt.md` (`r7stat.py`) |
 | Without injected delay a view takes 0.4–1.2 ms longer, 0.3–0.8 ms of it for the synchronous write | `results-final/sync.csv`, `sync.md` |
-| Under 10% late messages the latency is 11.8% higher (95% interval 0.8% to 18.3%; the previous batch 4.4%, see DESIGN §15.80 for the comparison) | `results-final/f25_late.csv`, `lc.csv` (`stats_a4.py`); DESIGN §15.70, §15.80 |
+| Under 10% late messages the latency is 11.8% higher (95% interval 0.8% to 18.3%; the previous batch 4.4%, see DESIGN §15.80 for the comparison; a check with and without the ask-once limit found no effect of it, and the stalls added concentrate at epoch handovers) | `results-final/f25_late.csv`, `lc.csv` (`stats_a4.py`); the check in `results-ab/` (`abtest.py`, `abstat.py`, `abagree.py`, `abpos.py`); DESIGN §15.70, §15.80, §15.81 |
 | Epoch lengths of 25, 50, 100 and 400 views under 10% late messages and with 3 silent leaders; H5 on and off (8 key sets) | `results-epoch/epoch.csv`, `epochstat.md`, `facts.tgz` (`epochlen.py`, `epochstat.py`); DESIGN §15.56, §15.80 |
 | YCSB and SmallBank with a deterministic execution layer: the state digests agree in all 54 runs | `results-final/wl.csv`, `wl.md`, `wlsat.csv` |
 
